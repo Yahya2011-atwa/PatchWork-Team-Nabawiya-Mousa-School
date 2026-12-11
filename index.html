@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البرمجة والذكاء الاصطناعي | المشروع السادس: HTTPS/TLS</title>
+    <!-- خطوط Google Fonts العربية الفاخرة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#040814',
+                            900: '#070D1F',
+                            850: '#0C1530',
+                            800: '#122044',
+                            700: '#1B3163',
+                        },
+                        gold: {
+                            300: '#FDE68A',
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        },
+                        cyber: {
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        plex: ['IBM Plex Sans Arabic', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-primary: #040814;
+            --gold: #F59E0B;
+            --cyber: #38BDF8;
+            --emerald: #10B981;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: var(--bg-primary);
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 9px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #040814;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #F59E0B, #38BDF8, #10B981);
+            border-radius: 999px;
+        }
+
+        /* خلفية هندسية سيبرانية متعددة الطبقات */
+        .cyber-grid-bg {
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.11) 0%, transparent 42%),
+                radial-gradient(circle at 88% 32%, rgba(245, 158, 11, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.07) 0%, transparent 50%),
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+        }
+
+        /* البطاقات الزجاجية الفاخرة مع توهج ديناميكي */
+        .glass-card {
+            background: linear-gradient(155deg, rgba(18, 32, 68, 0.78) 0%, rgba(7, 13, 31, 0.92) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 26px 55px -12px rgba(56, 189, 248, 0.2), 0 0 28px rgba(245, 158, 11, 0.14);
+        }
+
+        /* ترويسة أقسام الكتاب */
+        .book-section-banner {
+            background: linear-gradient(110deg, rgba(18, 32, 68, 0.96) 0%, rgba(4, 8, 20, 0.96) 100%);
+            border-right: 6px solid #F59E0B;
+            border-top: 1px solid rgba(245, 158, 11, 0.3);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+        .book-section-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.08), transparent);
+            animation: bannerShine 6s ease-in-out infinite;
+        }
+        @keyframes bannerShine {
+            0%, 100% { left: -100%; }
+            50% { left: 140%; }
+        }
+
+        /* تحريكات الظهور المتدرج عند التمرير */
+        .reveal {
+            opacity: 0;
+            transform: translateY(34px) scale(0.985);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* تحريكات مستمرة */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-14px); }
+        }
+        @keyframes pulseAura {
+            0%, 100% { filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.45)); }
+            50% { filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.78)); }
+        }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -48; }
+        }
+        @keyframes packetMoveRTL {
+            0% { right: 5%; opacity: 0; transform: translateY(-50%) scale(0.75); }
+            15% { opacity: 1; transform: translateY(-50%) scale(1.05); }
+            50% { right: 50%; transform: translate(50%, -50%) scale(1.1); }
+            85% { opacity: 1; transform: translateY(-50%) scale(1.05); }
+            100% { right: 92%; opacity: 0; transform: translateY(-50%) scale(0.75); }
+        }
+        @keyframes radarSweep {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .animate-float { animation: floatY 5.2s ease-in-out infinite; }
+        .animate-aura { animation: pulseAura 3.6s ease-in-out infinite; }
+        .svg-flow { stroke-dasharray: 8 8; animation: dashFlow 1.4s linear infinite; }
+        .packet-animate { animation: packetMoveRTL 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        /* تنسيق الجداول الفاخرة */
+        .luxury-table th {
+            background: linear-gradient(90deg, #070D1F, #1B3163);
+            color: #FBBF24;
+            border-bottom: 2px solid #F59E0B;
+        }
+        .luxury-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background-color 0.25s ease;
+        }
+        .luxury-table tbody tr:hover {
+            background-color: rgba(56, 189, 248, 0.09);
+        }
+
+        /* نقاط التنقل الجانبية الذكية */
+        .side-dot.active-dot span.dot-circle {
+            background-color: #FBBF24;
+            transform: scale(1.5);
+            box-shadow: 0 0 14px #F59E0B;
+        }
+        .side-dot.active-dot span.dot-label {
+            opacity: 1;
+            transform: translateX(0);
+            color: #FBBF24;
+        }
+
+        /* أزرار التصفية التفاعلية */
+        .filter-pill.active-filter {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #040814;
+            border-color: #FDE68A;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+        }
+    </style>
+</head>
+<body class="cyber-grid-bg selection:bg-gold-500 selection:text-navy-950">
+
+    <!-- شريط تقدم القراءة العلوي المتوهج -->
+    <div class="fixed top-0 right-0 left-0 h-1.5 z-50 bg-navy-950/90">
+        <div id="scroll-progress" class="h-full bg-gradient-to-l from-gold-400 via-cyber-400 to-emerald-400 w-0 shadow-[0_0_14px_#38BDF8] transition-all duration-150"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- شريط التنقل العلوي الثابت (Sticky Glass Navbar - بدون عرض تقديمي) -->
+    <!-- ========================================================= -->
+    <header class="sticky top-2 z-40 mx-auto max-w-7xl px-3 sm:px-6 mt-2">
+        <nav class="glass-card rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between border border-gold-500/35">
+            <!-- الشعار -->
+            <a href="#cover" onclick="scrollToSection('cover')" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-black text-xl shadow-lg shadow-gold-500/30 group-hover:rotate-6 transition-transform">
+                    🛡️
+                </div>
+                <div>
+                    <span class="font-heading font-black text-gold-400 text-sm sm:text-base block leading-tight">البرمجة والذكاء الاصطناعي</span>
+                    <span class="text-[11px] text-cyber-400 font-semibold">المشروع السادس: HTTPS / TLS</span>
+                </div>
+            </a>
+
+            <!-- روابط التنقل السريعة للشاشات الكبيرة -->
+            <div class="hidden xl:flex items-center gap-1 text-xs font-bold">
+                <button onclick="scrollToSection('cover')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-gold-400 transition" data-target="cover">الغلاف</button>
+                <button onclick="scrollToSection('team')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-gold-400 transition" data-target="team">الأعضاء</button>
+                <button onclick="scrollToSection('toc')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-gold-400 transition" data-target="toc">الفهرس</button>
+                <button onclick="scrollToSection('intro')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-gold-400 transition" data-target="intro">المقدمة</button>
+                <button onclick="scrollToSection('student1')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-cyber-400 transition" data-target="student1">طالب 1</button>
+                <button onclick="scrollToSection('student2')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-cyber-400 transition" data-target="student2">طالب 2</button>
+                <button onclick="scrollToSection('student3')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-cyber-400 transition" data-target="student3">طالب 3</button>
+                <button onclick="scrollToSection('student4')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-cyber-400 transition" data-target="student4">طالب 4</button>
+                <button onclick="scrollToSection('student5')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-cyber-400 transition" data-target="student5">طالب 5</button>
+                <button onclick="scrollToSection('references')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-gold-400 transition" data-target="references">المصادر</button>
+                <button onclick="scrollToSection('conclusion')" class="top-nav-btn px-2.5 py-1.5 rounded-lg hover:bg-navy-700 hover:text-gold-400 transition" data-target="conclusion">الخاتمة</button>
+            </div>
+
+            <!-- أزرار التحكم: المختبرات التفاعلية + الفهرس الجانبي -->
+            <div class="flex items-center gap-2">
+                <button onclick="scrollToSection('student1')" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-l from-cyber-500 to-cyber-600 text-navy-950 font-heading font-extrabold text-xs sm:text-sm hover:brightness-110 transition shadow-md flex items-center gap-1.5">
+                    <span>⚡</span>
+                    <span>المختبرات الحية</span>
+                </button>
+
+                <button onclick="toggleDrawer()" class="p-2.5 rounded-xl bg-navy-800 border border-gold-500/40 text-gold-400 hover:bg-navy-700 transition flex items-center gap-1.5" aria-label="فتح الفهرس السريع" title="قائمة الفهرس السريعة">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h10"/>
+                    </svg>
+                    <span class="hidden sm:inline text-xs font-bold">الفهرس السريع</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- القائمة الجانبية السريعة (Slide-over Index Drawer) -->
+    <!-- ========================================================= -->
+    <div id="nav-drawer-overlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <aside id="nav-drawer" class="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-navy-900 border-l border-gold-500/40 z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 shadow-2xl">
+        <div>
+            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+                <div>
+                    <h3 class="font-heading font-black text-lg text-gold-400">فهرس التنقل السريع</h3>
+                    <p class="text-xs text-slate-400">انتقل مباشرة إلى أي جزء من المشروع</p>
+                </div>
+                <button onclick="toggleDrawer()" class="w-9 h-9 rounded-xl bg-navy-800 text-rose-400 hover:bg-rose-500/20 font-bold transition">✕</button>
+            </div>
+
+            <div class="space-y-1.5 overflow-y-auto max-h-[75vh] pr-1 text-sm font-bold">
+                <button onclick="scrollToSection('cover'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-white/5 flex items-center justify-between transition">
+                    <span>🏠 1. الغلاف والافتتاحية</span><span class="text-xs text-gold-400">ص 1</span>
+                </button>
+                <button onclick="scrollToSection('team'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-white/5 flex items-center justify-between transition">
+                    <span>👥 2. الطلاب القائمون بالبحث</span><span class="text-xs text-gold-400">ص 2</span>
+                </button>
+                <button onclick="scrollToSection('toc'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-white/5 flex items-center justify-between transition">
+                    <span>📑 3. فهرس المشروع الكامل</span><span class="text-xs text-gold-400">ص 3</span>
+                </button>
+                <button onclick="scrollToSection('intro'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-white/5 flex items-center justify-between transition">
+                    <span>🧭 4. المقدمة وزوايا البحث</span><span class="text-xs text-gold-400">ص 4-5</span>
+                </button>
+                <button onclick="scrollToSection('student1'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-cyber-500/20 flex items-center justify-between transition">
+                    <span>🌐 5. الطالب الأول (HTTPS/TLS)</span><span class="text-xs text-cyber-400">ص 6-9</span>
+                </button>
+                <button onclick="scrollToSection('student2'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-gold-500/20 flex items-center justify-between transition">
+                    <span>🔐 6. الطالب الثاني (التشفير الهجين)</span><span class="text-xs text-gold-400">ص 10-13</span>
+                </button>
+                <button onclick="scrollToSection('student3'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-cyber-500/20 flex items-center justify-between transition">
+                    <span>📜 7. الطالب الثالث (الشهادات و CA)</span><span class="text-xs text-cyber-400">ص 14-17</span>
+                </button>
+                <button onclick="scrollToSection('student4'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-gold-500/20 flex items-center justify-between transition">
+                    <span>📊 8. الطالب الرابع (الاستبيان الحي)</span><span class="text-xs text-gold-400">ص 17-19</span>
+                </button>
+                <button onclick="scrollToSection('student5'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-cyber-500/20 flex items-center justify-between transition">
+                    <span>🛡️ 9. الطالب الخامس (التقييم و 2FA)</span><span class="text-xs text-cyber-400">ص 20-22</span>
+                </button>
+                <button onclick="scrollToSection('references'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-white/5 flex items-center justify-between transition">
+                    <span>📚 10. المصادر والمراجع</span><span class="text-xs text-gold-400">ص 23</span>
+                </button>
+                <button onclick="scrollToSection('conclusion'); toggleDrawer()" class="w-full text-right p-3 rounded-xl bg-navy-850 hover:bg-navy-700 border border-white/5 flex items-center justify-between transition">
+                    <span>🏁 11. الخاتمة النهائية</span><span class="text-xs text-gold-400">ص 24</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="pt-3 border-t border-white/10 text-center">
+            <span class="text-xs text-slate-400">مقرر البرمجة والذكاء الاصطناعي — الدرس (2-1)</span>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- شريط التنقل العائم الجانبي (Floating Dot Navigation) -->
+    <!-- ========================================================= -->
+    <div id="floating-dots" class="fixed left-4 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-3">
+        <button onclick="scrollToSection('cover')" class="side-dot active-dot group flex items-center gap-2.5" data-target="cover">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-gold-500/30">الغلاف</span>
+        </button>
+        <button onclick="scrollToSection('team')" class="side-dot group flex items-center gap-2.5" data-target="team">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-gold-500/30">الأعضاء</span>
+        </button>
+        <button onclick="scrollToSection('toc')" class="side-dot group flex items-center gap-2.5" data-target="toc">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-gold-500/30">الفهرس</span>
+        </button>
+        <button onclick="scrollToSection('intro')" class="side-dot group flex items-center gap-2.5" data-target="intro">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-gold-500/30">المقدمة</span>
+        </button>
+        <button onclick="scrollToSection('student1')" class="side-dot group flex items-center gap-2.5" data-target="student1">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-cyber-500/30">الطالب 1</span>
+        </button>
+        <button onclick="scrollToSection('student2')" class="side-dot group flex items-center gap-2.5" data-target="student2">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-cyber-500/30">الطالب 2</span>
+        </button>
+        <button onclick="scrollToSection('student3')" class="side-dot group flex items-center gap-2.5" data-target="student3">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-cyber-500/30">الطالب 3</span>
+        </button>
+        <button onclick="scrollToSection('student4')" class="side-dot group flex items-center gap-2.5" data-target="student4">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-cyber-500/30">الطالب 4</span>
+        </button>
+        <button onclick="scrollToSection('student5')" class="side-dot group flex items-center gap-2.5" data-target="student5">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-cyber-500/30">الطالب 5</span>
+        </button>
+        <button onclick="scrollToSection('references')" class="side-dot group flex items-center gap-2.5" data-target="references">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-gold-500/30">المصادر</span>
+        </button>
+        <button onclick="scrollToSection('conclusion')" class="side-dot group flex items-center gap-2.5" data-target="conclusion">
+            <span class="dot-circle w-3 h-3 rounded-full bg-slate-500 transition-all"></span>
+            <span class="dot-label opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition text-xs font-bold bg-navy-900/95 px-2.5 py-1 rounded-lg border border-gold-500/30">الخاتمة</span>
+        </button>
+    </div>
+
+    <!-- شريط تنقل سريع سفلي للهواتف -->
+    <div class="lg:hidden fixed bottom-2 inset-x-3 z-40 glass-card rounded-2xl px-3 py-2 flex items-center justify-between border border-gold-500/30">
+        <button onclick="stepSection(-1)" class="px-3 py-1.5 rounded-xl bg-navy-800 text-gold-400 text-xs font-bold">→ السابق</button>
+        <button onclick="toggleDrawer()" class="px-4 py-1.5 rounded-xl bg-gold-500 text-navy-950 font-heading font-black text-xs">📑 الفهرس السريع</button>
+        <button onclick="stepSection(1)" class="px-3 py-1.5 rounded-xl bg-navy-800 text-cyber-400 text-xs font-bold">التالي ←</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- القسم 0: الغلاف الرئيسي (HERO - صفحة 1 و 25) -->
+    <!-- ========================================================= -->
+    <section id="cover" class="project-section relative min-h-[92vh] flex items-center py-10 sm:py-16 overflow-hidden">
+        <canvas id="cyber-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-75"></canvas>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 space-y-6 text-right">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-navy-850/95 border border-gold-500/40 text-gold-400 text-xs sm:text-sm font-bold shadow-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>مقرر البرمجة والذكاء الاصطناعي — الصف الثاني بكالوريا (الدرس 2-1)</span>
+                    </div>
+
+                    <div>
+                        <span class="text-cyber-400 font-heading font-black text-2xl sm:text-3xl tracking-wide block">البرمجة</span>
+                        <h1 class="font-heading font-black text-3xl sm:text-5xl lg:text-[3.15rem] leading-tight text-white mt-1">
+                            المشروع السادس:
+                            <span class="block text-transparent bg-clip-text bg-gradient-to-l from-gold-300 via-gold-400 to-cyber-400 mt-2">
+                                آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
+                            </span>
+                        </h1>
+                    </div>
+
+                    <!-- نص الغلاف الكامل والحرفي من صفحة 1 و 25 -->
+                    <div class="glass-card tilt-card rounded-3xl p-6 sm:p-7 border-r-4 border-r-gold-500 relative">
+                        <span class="absolute top-3 left-4 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold">الغلاف</span>
+                        <p class="text-slate-100 text-base sm:text-lg leading-relaxed font-medium">
+                            تعد البرمجة والذكاء الاصطناعي من أبرز محركات التطور التكنولوجي الحديث، حيث بدأت البرمجة بوصفها لغة لتوجيه الأوامر للآلات قبل أن تتطور إلى أنظمة ذكية تحاكي العقل البشري. وعلى مدى العقود الأخيرة، أحدث هذا التكامل ثورة في كيفية تحليل البيانات وحل المشكلات المعقدة، ليشكل اليوم الركيزة الأساسية للابتكار والصناعات الرقمية في العصر الحالي.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3.5 pt-1">
+                        <button onclick="scrollToSection('team')" class="px-6 py-3.5 rounded-xl bg-gradient-to-l from-gold-400 to-gold-600 text-navy-950 font-heading font-black text-sm sm:text-base shadow-lg shadow-gold-500/25 hover:scale-105 transition-transform flex items-center gap-2">
+                            <span>ابدأ استكشاف البحث والأعضاء</span>
+                            <span>←</span>
+                        </button>
+                        <button onclick="scrollToSection('student1')" class="px-6 py-3.5 rounded-xl bg-navy-800 border border-cyber-400/50 text-cyber-300 font-heading font-bold text-sm sm:text-base hover:bg-cyber-500/15 transition flex items-center gap-2">
+                            <span>⚡ تجربة المختبرات التفاعلية الحية</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- الرسم التوضيحي التفاعلي ثلاثي الأبعاد للغلاف -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="tilt-card relative w-full max-w-md aspect-square flex items-center justify-center animate-float cursor-pointer select-none">
+                        <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-cyber-500/25 via-gold-500/20 to-emerald-500/15 blur-2xl"></div>
+                        <div class="absolute inset-8 rounded-full border border-dashed border-gold-400/40 animate-[spin_24s_linear_infinite]"></div>
+                        <div class="absolute inset-16 rounded-full border border-dotted border-cyber-400/50 animate-[spin_16s_linear_infinite_reverse]"></div>
+
+                        <svg viewBox="0 0 380 380" class="w-full h-full animate-aura">
+                            <defs>
+                                <linearGradient id="gGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FDE68A"/>
+                                    <stop offset="50%" stop-color="#F59E0B"/>
+                                    <stop offset="100%" stop-color="#B45309"/>
+                                </linearGradient>
+                                <linearGradient id="gNavy" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#1B3163"/>
+                                    <stop offset="100%" stop-color="#040814"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- شريط المتصفح -->
+                            <g transform="translate(50, 46)">
+                                <rect width="280" height="46" rx="14" fill="#070D1F" stroke="url(#gGold)" stroke-width="2.2"/>
+                                <circle cx="24" cy="23" r="5.5" fill="#EF4444"/>
+                                <circle cx="42" cy="23" r="5.5" fill="#F59E0B"/>
+                                <circle cx="60" cy="23" r="5.5" fill="#10B981"/>
+                                <rect x="80" y="10" width="184" height="26" rx="8" fill="#040814" stroke="#38BDF8" stroke-width="1.4"/>
+                                <text x="172" y="27" text-anchor="middle" fill="#10B981" font-family="monospace" font-weight="bold" font-size="13.5">🔒 https://tls-1.3</text>
+                            </g>
+                            <!-- الدرع الذهبي -->
+                            <path d="M190 108 L286 144 L286 222 C286 282 244 328 190 350 C136 328 94 282 94 222 L94 144 Z" fill="url(#gNavy)" stroke="url(#gGold)" stroke-width="5"/>
+                            <path d="M190 122 L272 154 L272 220 C272 273 236 313 190 332 C144 313 108 273 108 220 L108 154 Z" fill="none" stroke="#38BDF8" stroke-width="1.8" class="svg-flow"/>
+                            <!-- القفل -->
+                            <g transform="translate(150, 156)">
+                                <path d="M20 40 V25 C20 10 60 10 60 25 V40" fill="none" stroke="url(#gGold)" stroke-width="8.5" stroke-linecap="round"/>
+                                <rect x="8" y="38" width="64" height="52" rx="12" fill="url(#gGold)"/>
+                                <circle cx="40" cy="59" r="6.5" fill="#040814"/>
+                                <path d="M36 63 L44 63 L46 77 L34 77 Z" fill="#040814"/>
+                            </g>
+                            <!-- شارة HTTPS -->
+                            <rect x="130" y="262" width="120" height="30" rx="9" fill="#0EA5E9" fill-opacity="0.22" stroke="#38BDF8" stroke-width="1.6"/>
+                            <text x="190" y="282" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="15">HTTPS / TLS</text>
+                            <!-- أيقونات جانبية -->
+                            <g transform="translate(24, 200)">
+                                <rect width="48" height="48" rx="14" fill="#070D1F" stroke="#38BDF8" stroke-width="1.8"/>
+                                <text x="24" y="31" text-anchor="middle" font-size="22">🔑</text>
+                            </g>
+                            <g transform="translate(308, 200)">
+                                <rect width="48" height="48" rx="14" fill="#070D1F" stroke="#F59E0B" stroke-width="1.8"/>
+                                <text x="24" y="31" text-anchor="middle" font-size="22">📜</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- شريط تصفية ذكي للأقسام (Filter Bar - تصفح الكل أو التركيز على طالب) -->
+    <!-- ========================================================= -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border border-cyber-500/30">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-heading font-bold text-gold-400">
+                <span>🎯 وضع العرض والتصفية السريعة:</span>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <button onclick="filterProjectView('all', this)" class="filter-pill active-filter px-3.5 py-2 rounded-xl border border-white/15 transition">عرض المشروع كاملاً</button>
+                <button onclick="filterProjectView('student1', this)" class="filter-pill px-3.5 py-2 rounded-xl bg-navy-900 border border-white/15 text-slate-200 hover:border-cyber-400 transition">طالب 1: يحيى عطوه</button>
+                <button onclick="filterProjectView('student2', this)" class="filter-pill px-3.5 py-2 rounded-xl bg-navy-900 border border-white/15 text-slate-200 hover:border-cyber-400 transition">طالب 2: يحيى رمضان</button>
+                <button onclick="filterProjectView('student3', this)" class="filter-pill px-3.5 py-2 rounded-xl bg-navy-900 border border-white/15 text-slate-200 hover:border-cyber-400 transition">طالب 3: يوسف غمري</button>
+                <button onclick="filterProjectView('student4', this)" class="filter-pill px-3.5 py-2 rounded-xl bg-navy-900 border border-white/15 text-slate-200 hover:border-cyber-400 transition">طالب 4: يوسف إبراهيم</button>
+                <button onclick="filterProjectView('student5', this)" class="filter-pill px-3.5 py-2 rounded-xl bg-navy-900 border border-white/15 text-slate-200 hover:border-cyber-400 transition">طالب 5: محمد سلامة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- القسم 1: الطلاب القائمون بالبحث (الأعضاء - صفحة 2) -->
+    <!-- ========================================================= -->
+    <section id="team" class="project-section filterable-general py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">البرمجة — صفحة 2</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">الطلاب القائمون بالبحث (الأعضاء)</h2>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-sm font-bold">فريق البحث (5 طلاب)</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            <!-- الطالب الأول -->
+            <div onclick="scrollToSection('student1')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                <span class="absolute top-0 left-0 bg-gold-500 text-navy-950 font-heading font-black text-xs px-3 py-1 rounded-br-xl">10</span>
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🌐</div>
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الأول :</span>
+                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يحيى محمد السيد عطوه.</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">آلية عمل HTTPS ودور TLS ومراحل المصافحة + محاكي نفق الاتصال.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
+                    <span>انتقل لمشروع الطالب 1</span><span>←</span>
+                </div>
+            </div>
+
+            <!-- الطالب الثاني -->
+            <div onclick="scrollToSection('student2')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🔐</div>
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثاني :</span>
+                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يحيى محمد رمضان محمد.</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">التشفير المتماثل وغير المتماثل والتشفير الهجين + سباق السرعة.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
+                    <span>انتقل لمشروع الطالب 2</span><span>←</span>
+                </div>
+            </div>
+
+            <!-- الطالب الثالث -->
+            <div onclick="scrollToSection('student3')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">📜</div>
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثالث :</span>
+                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يوسف محمد غمري عبد السميع.</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">الشهادات الرقمية وسلطات التصديق (CA) والتوقيع الرقمي + الملصق.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
+                    <span>انتقل لمشروع الطالب 3</span><span>←</span>
+                </div>
+            </div>
+
+            <!-- الطالب الرابع -->
+            <div onclick="scrollToSection('student4')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">📊</div>
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الرابع :</span>
+                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يوسف احمد رمضان إبراهيم.</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">الاستبيان الإلكتروني لقياس وعي الطلاب + الرسوم البيانية الحية.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
+                    <span>انتقل لمشروع الطالب 4</span><span>←</span>
+                </div>
+            </div>
+
+            <!-- الطالب الخامس -->
+            <div onclick="scrollToSection('student5')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🛡️</div>
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الخامس :</span>
+                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">محمد احمد سلامة مصيلحي.</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">المقارنة النقدية والتقييم الأمني لمؤشرات القفل وتكديس الحماية.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
+                    <span>انتقل لمشروع الطالب 5</span><span>←</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 2: فهرس المشروع (صفحة 3) -->
+    <!-- ========================================================= -->
+    <section id="toc" class="project-section filterable-general py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الفهرس — صفحة 1 (صفحة 3 من الملف)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    فهرس المشروع: آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
+                </h2>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-gold-500 text-navy-950 font-heading font-black flex items-center justify-center">1</span>
+        </div>
+
+        <div class="glass-card rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-right luxury-table">
+                    <thead>
+                        <tr class="font-heading text-sm sm:text-base">
+                            <th class="py-4 px-6 w-24 text-center">م (P)</th>
+                            <th class="py-4 px-6">العنصر</th>
+                            <th class="py-4 px-6 w-32 text-center">الصفحة (Num)</th>
+                            <th class="py-4 px-6 w-36 text-center">انتقال سريع</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm sm:text-base font-semibold">
+                        <tr class="cursor-pointer" onclick="scrollToSection('intro')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">1</td>
+                            <td class="py-4 px-6 text-white">المقدمة</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">2</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-gold-500/20 text-gold-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('student1')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">2</td>
+                            <td class="py-4 px-6 text-white">مشروع الطالب الأول</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">4</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-cyber-500/20 text-cyber-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('student2')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">3</td>
+                            <td class="py-4 px-6 text-white">مشروع الطالب الثاني</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">8</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-cyber-500/20 text-cyber-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('student3')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">4</td>
+                            <td class="py-4 px-6 text-white">مشروع الطالب الثالث</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">12</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-cyber-500/20 text-cyber-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('student4')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">5</td>
+                            <td class="py-4 px-6 text-white">مشروع الطالب الرابع</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">15</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-cyber-500/20 text-cyber-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('student5')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">6</td>
+                            <td class="py-4 px-6 text-white">مشروع الطالب الخامس</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">18</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-cyber-500/20 text-cyber-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('references')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">7</td>
+                            <td class="py-4 px-6 text-white">المصادر والمراجع</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">21</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-gold-500/20 text-gold-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                        <tr class="cursor-pointer" onclick="scrollToSection('conclusion')">
+                            <td class="py-4 px-6 text-center text-cyber-400 font-bold">8</td>
+                            <td class="py-4 px-6 text-white">الخاتمة</td>
+                            <td class="py-4 px-6 text-center text-gold-400 font-bold">22</td>
+                            <td class="py-4 px-6 text-center"><span class="px-3 py-1 rounded-lg bg-gold-500/20 text-gold-300 text-xs">فتح القسم ←</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 3: المقدمة وزوايا البحث وأسباب الاختيار (صفحات 4 - 5) -->
+    <!-- ========================================================= -->
+    <section id="intro" class="project-section filterable-general py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">المقدمة والمحتوى — صفحات 2 - 3 (صفحات 4 - 5 من الملف)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مقدمة المشروع: آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
+                </h2>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-gold-500 text-navy-950 font-heading font-black flex items-center justify-center">2</span>
+        </div>
+
+        <!-- نص المقدمة الكامل -->
+        <div class="glass-card rounded-3xl p-6 sm:p-9 mb-10 border border-gold-500/30 space-y-5 text-slate-100 text-base sm:text-lg leading-relaxed">
+            <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-cyber-400 border-b border-white/10 pb-3">
+                آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
+            </h3>
+            <p>
+                في ظل الاعتماد المتزايد على الخدمات الرقمية والتطبيقات عبر الإنترنت، أصبحت حماية البيانات أثناء انتقالها بين أجهزة المستخدمين والخوادم ضرورة أمنية لا غنى عنها. فبينما ينقل بروتوكول <span class="text-rose-400 font-bold">HTTP</span> التقليدي البيانات بنص واضح يسهل اعتراضه أو تعديله، يأتي بروتوكول <span class="text-emerald-400 font-bold">HTTPS</span> المدعوم ببروتوكول <span class="text-cyber-400 font-bold">TLS</span> ليحوّل قناة الاتصال إلى بيئة مشفرة تحافظ على سرية المعلومات وسلامتها وتثبت موثوقية هوية الطرف المقابل.
+            </p>
+            <p>
+                ينطلق هذا المشروع البحثي والتطبيقي - استناداً إلى <span class="text-gold-400 font-bold">الدرس (2-1) تقنيات التشفير والمصادقة في مقرر البرمجة والذكاء الاصطناعي للصف الثاني بكالوريا</span> من فهم آلية عمل HTTPS/TLS ومراحل المصافحة مروراً بالتكامل الهندسي بين التشفير المتماثل والتشفير غير المتماثل، وصولاً إلى دور الشهادات الرقمية، وسلطات التصديق (CA)، والتوقيع الرقمي في إثبات الهوية الرقمية.
+            </p>
+            <p>
+                ولا يقتصر هذا العمل على الجانب التقني فحسب، بل يربط المفاهيم النظرية بالتطبيق العملي عبر صفحات الويب التفاعلية والبطاقات التعليمية، ويقيس الوعي الحقيقي للطلاب من خلال الاستبيان والتقييم النقدي لحدود مؤشرات الأمان ( مثل علامة القفل)، ليؤكد أن الأمان الرقمي الفعّال يقوم على تكديس طبقات الحماية والوعي النقدي المستمر.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- زوايا البحث -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-11 h-11 rounded-xl bg-cyber-500/20 border border-cyber-400 flex items-center justify-center text-2xl">🧭</span>
+                    <div>
+                        <span class="text-xs text-gold-400 font-bold">موضوع البحث المختار : المشروع السادس (آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت HTTPS/TLS)</span>
+                        <h3 class="font-heading font-extrabold text-xl text-white">زوايا البحث :</h3>
+                    </div>
+                </div>
+                <div class="space-y-3.5 text-sm sm:text-base">
+                    <div onclick="scrollToSection('student1')" class="p-4 rounded-2xl bg-navy-900/90 border border-white/10 hover:border-cyber-400 cursor-pointer transition">
+                        <strong class="font-heading text-gold-400">طالب 1 :</strong> <span class="text-slate-200">يشرح كيف يعمل اتصال HTTPS ودور TLS في حماية البيانات من خلال صفحة ويب تفاعلية بسيطة.</span>
+                    </div>
+                    <div onclick="scrollToSection('student2')" class="p-4 rounded-2xl bg-navy-900/90 border border-white/10 hover:border-cyber-400 cursor-pointer transition">
+                        <strong class="font-heading text-gold-400">طالب 2 :</strong> <span class="text-slate-200">يشرح الفرق بين التشفير المتماثل وغير المتماثل (المفتاح العام والخاص) ولماذا يستخدم الاثنان معاً في HTTPS، مع رسم توضيحي بمثال مبسط من خلال صفحة ويب.</span>
+                    </div>
+                    <div onclick="scrollToSection('student3')" class="p-4 rounded-2xl bg-navy-900/90 border border-white/10 hover:border-cyber-400 cursor-pointer transition">
+                        <strong class="font-heading text-gold-400">طالب 3 :</strong> <span class="text-slate-200">يشرح دور الشهادات الرقمية والسلطات المصدقة والتوقيع الرقمي في إثبات هوية الموقع، مع إعداد ملصق أو بطاقة معلومات من صفحة واحدة.</span>
+                    </div>
+                    <div onclick="scrollToSection('student4')" class="p-4 rounded-2xl bg-navy-900/90 border border-white/10 hover:border-cyber-400 cursor-pointer transition">
+                        <strong class="font-heading text-gold-400">طالب 4 :</strong> <span class="text-slate-200">يصمم ويطبق استبياناً إلكترونياً قصيراً (حتى 5 أسئلة) عبر نماذج جوجل على عينة من طلاب المدرسة، لقياس ثقتهم بمواقع مختلفة (بقفل وبدون قفل) وفهمهم لمعنى العلامة، ويعرض النتائج في رسوم بيانية.</span>
+                    </div>
+                    <div onclick="scrollToSection('student5')" class="p-4 rounded-2xl bg-navy-900/90 border border-white/10 hover:border-cyber-400 cursor-pointer transition">
+                        <strong class="font-heading text-gold-400">طالب 5 :</strong> <span class="text-slate-200">يقارن تصورات الطلاب عن علامة القفل (HTTPS) كما أظهرتها نتائج الاستبيان بما تضمنه العلامة فعلياً وفق المصادر الموثوقة، ثم تقييم إلى أي مدى تكفي هذه العلامة وحدها لحماية الطالب أثناء التصفح.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أسباب اختيار الموضوع -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400 flex items-center justify-center text-2xl">💡</span>
+                    <div>
+                        <span class="text-xs text-cyber-400 font-bold">صفحة 3</span>
+                        <h3 class="font-heading font-extrabold text-xl text-white">سبب اختيار الموضوع :</h3>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div class="p-3.5 rounded-xl bg-navy-900/85 border-r-4 border-cyber-400">
+                        <h4 class="font-heading font-bold text-cyber-400 text-sm">فهم آلية عمل الإنترنت :</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">يكشف كواليس حماية البيانات عند زيارة المواقع.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900/85 border-r-4 border-gold-400">
+                        <h4 class="font-heading font-bold text-gold-400 text-sm">الربط بين التقنية والواقع :</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">يقيس وعي الطلاب وثقتهم الرقمية مقارنة بالحقائق التقنية.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900/85 border-r-4 border-cyber-400">
+                        <h4 class="font-heading font-bold text-cyber-400 text-sm">تطوير العمل الجماعي :</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">تقسيم الأدوار بوضوح بين البرمجة، التشفير، الإحصاء، والتحليل.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900/85 border-r-4 border-gold-400">
+                        <h4 class="font-heading font-bold text-gold-400 text-sm">التدريب على الأدوات الحديثة :</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">استخدام نماذج جوجل وصفحات الويب التفاعلية.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900/85 border-r-4 border-cyber-400">
+                        <h4 class="font-heading font-bold text-cyber-400 text-sm">تنمية التفكير النقدي :</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">تقييم مدى كفاية "علامة القفل" وحدها لحماية المستخدم.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900/85 border-r-4 border-gold-400">
+                        <h4 class="font-heading font-bold text-gold-400 text-sm">مواكبة المعايير الأمنية :</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">فهم أهمية بروتوكول HTTPS كركيزة أساسية للإنترنت.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 4: مشروع الطالب الأول (صفحات 6 - 9) -->
+    <!-- ========================================================= -->
+    <section id="student1" class="project-section student-block py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الطالب الأول: يحيى محمد السيد عطوه — صفحات 4 - 7 (6 - 9)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مشروع الطالب الأول: آلية عمل HTTPS ودور TLS في حماية البيانات
+                </h2>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-bold text-sm">المحتوى | 4 - 7</span>
+        </div>
+
+        <!-- أولاً: مفهوم بروتوكول HTTPS والركائز الأمنية -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
+            <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-gold-400 mb-4">
+                أولاً: مفهوم بروتوكول HTTPS وأهميته في أمن الويب :
+            </h3>
+            <p class="text-slate-100 text-base sm:text-lg leading-relaxed mb-6">
+                يُعرف <strong class="text-cyber-400">HTTPS (HyperText Transfer Protocol Secure)</strong> بأنه نظام لإجراء اتصالات الويب بأمان عبر نقل بروتوكول HTTP القياسي فوق اتصال مؤمن ببروتوكول <strong class="text-gold-400">TLS (Transport Layer Security)</strong> (أمان طبقة النقل).
+                في الاتصال التقليدي غير الآمن (HTTP)، تنتقل البيانات بين جهاز المستخدم والخادم بصيغة «نص واضح» (Plaintext)، مما يجعلها عرضة للالتقاط أو التعديل بسهولة من قبل أي متجسس على الشبكة (خاصة عبر شبكات الواي فاي العامة). وهنا يأتي دور HTTPS/TLS ليحوّل قناة الاتصال المفتوحة إلى نفق مشفر يحقق ثلاث ركائز أمنية متكاملة:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="tilt-card p-5 rounded-2xl bg-navy-900/95 border border-cyber-400/35">
+                    <div class="w-12 h-12 rounded-xl bg-cyber-500/20 flex items-center justify-center text-2xl mb-3">🔒</div>
+                    <h4 class="font-heading font-extrabold text-lg text-cyber-400 mb-2">سرية البيانات (Confidentiality) :</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">منع أي طرف ثالث غير مصرح له من قراءة المحتوى المتبادل بين المتصفح والخادم.</p>
+                </div>
+                <div class="tilt-card p-5 rounded-2xl bg-navy-900/95 border border-gold-400/35">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 flex items-center justify-center text-2xl mb-3">🛡️</div>
+                    <h4 class="font-heading font-extrabold text-lg text-gold-400 mb-2">سلامة البيانات (Integrity) :</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">ضمان وصول البيانات كما أرسلت تماماً دون أي تعديل أو حذف أو إضافة أثناء النقل.</p>
+                </div>
+                <div class="tilt-card p-5 rounded-2xl bg-navy-900/95 border border-emerald-400/35">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-2xl mb-3">✅</div>
+                    <h4 class="font-heading font-extrabold text-lg text-emerald-400 mb-2">المصادقة (Authentication) :</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">تمكين المتصفح من التحقق من الهوية الحقيقية للخادم وارتباطه باسم النطاق (Domain Name) الصحيح الذي يقصده المستخدم.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ثانياً: مراحل مصافحة TLS التفاعلية -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-gold-400">
+                    ثانياً: مراحل مصافحة TLS (TLS Handshake) وتأمين الاتصال :
+                </h3>
+                <button onclick="playHandshakeTimeline()" class="px-4 py-2 rounded-xl bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-heading font-bold text-xs hover:bg-cyber-500/30 transition">
+                    ▶️ تشغيل تسلسل المصافحة التفاعلي
+                </button>
+            </div>
+            <p class="text-slate-300 text-sm sm:text-base mb-6">
+                قبل أن يبدأ المتصفح بإرسال أي بيانات حساسة (مثل كلمات المرور أو البيانات الشخصية)، يُجري المتصفح والخادم عملية تفاوض وتأمين متسلسلة تعرف باسم مصافحة TLS، وتمر بأربع خطوات رئيسية (انقر على أي خطوة للتركيز عليها):
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div id="tl-card-1" onclick="highlightTimelineCard(1)" class="tl-card tilt-card cursor-pointer rounded-2xl bg-navy-900/95 border border-cyber-500/35 p-5 transition-all">
+                    <div class="h-28 rounded-xl bg-navy-950 mb-3 flex items-center justify-center border border-white/10">
+                        <svg viewBox="0 0 220 100" class="w-full h-full">
+                            <rect x="14" y="24" width="54" height="40" rx="6" fill="#1B3163" stroke="#38BDF8" stroke-width="2"/>
+                            <text x="41" y="48" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">Client</text>
+                            <rect x="152" y="20" width="54" height="48" rx="6" fill="#1B3163" stroke="#F59E0B" stroke-width="2"/>
+                            <text x="179" y="48" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">Server</text>
+                            <path d="M72 36 H148" stroke="#38BDF8" stroke-width="2.5" class="svg-flow"/>
+                            <path d="M148 54 H72" stroke="#F59E0B" stroke-width="2.5" class="svg-flow"/>
+                            <text x="110" y="88" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="bold">🤝 Client & Server Hello</text>
+                        </svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded bg-cyber-500/20 text-cyber-300 text-xs font-bold">1</span>
+                    <h4 class="font-heading font-bold text-base text-white mt-2 mb-1.5">طلب الاتصال والاستجابة الأولية (Client Hello & Server Hello) :</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">يرسل المتصفح طلباً لبدء اتصال آمن موضحاً إصدارات بروتوكول TLS ومجموعات التشفير Cipher Suites التي يدعمها، فيرد الخادم باختيار أقوى إعدادات تشفير مشتركة بينهما.</p>
+                </div>
+
+                <div id="tl-card-2" onclick="highlightTimelineCard(2)" class="tl-card tilt-card cursor-pointer rounded-2xl bg-navy-900/95 border border-gold-500/35 p-5 transition-all">
+                    <div class="h-28 rounded-xl bg-navy-950 mb-3 flex items-center justify-center border border-white/10">
+                        <svg viewBox="0 0 220 100" class="w-full h-full">
+                            <rect x="75" y="10" width="70" height="78" rx="8" fill="#FFF" stroke="#F59E0B" stroke-width="2.5"/>
+                            <circle cx="110" cy="28" r="10" fill="#070D1F"/>
+                            <text x="110" y="32" text-anchor="middle" font-size="10">🔒</text>
+                            <line x1="88" y1="48" x2="132" y2="48" stroke="#94A3B8" stroke-width="3"/>
+                            <line x1="88" y1="60" x2="124" y2="60" stroke="#94A3B8" stroke-width="3"/>
+                            <circle cx="132" cy="72" r="11" fill="#10B981"/>
+                            <text x="132" y="76" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">✓</text>
+                        </svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded bg-gold-500/20 text-gold-300 text-xs font-bold">2</span>
+                    <h4 class="font-heading font-bold text-base text-white mt-2 mb-1.5">إرسال الشهادة الرقمية والتحقق منها :</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">يرسل الخادم شهادته الرقمية أثناء المصافحة، فيقوم المتصفح بفحصها بدقة للتأكد من صلاحيتها الزمنية، واعتمادها من سلطة تصديق موثوقة (CA)، ومطابقتها لاسم الموقع المطلوب، وتستخدم في هذه المرحلة آليات التشفير بالمفتاح العام.</p>
+                </div>
+
+                <div id="tl-card-3" onclick="highlightTimelineCard(3)" class="tl-card tilt-card cursor-pointer rounded-2xl bg-navy-900/95 border border-cyber-500/35 p-5 transition-all">
+                    <div class="h-28 rounded-xl bg-navy-950 mb-3 flex items-center justify-center border border-white/10">
+                        <svg viewBox="0 0 220 100" class="w-full h-full">
+                            <circle cx="110" cy="50" r="26" fill="#070D1F" stroke="#38BDF8" stroke-width="2.5"/>
+                            <text x="110" y="57" text-anchor="middle" font-size="22">🔑</text>
+                            <rect x="20" y="36" width="44" height="28" rx="6" fill="#1B3163" stroke="#10B981" stroke-width="1.5"/>
+                            <text x="42" y="54" text-anchor="middle" fill="#10B981" font-size="10" font-weight="bold">Key</text>
+                            <rect x="156" y="36" width="44" height="28" rx="6" fill="#1B3163" stroke="#10B981" stroke-width="1.5"/>
+                            <text x="178" y="54" text-anchor="middle" fill="#10B981" font-size="10" font-weight="bold">Key</text>
+                        </svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded bg-cyber-500/20 text-cyber-300 text-xs font-bold">3</span>
+                    <h4 class="font-heading font-bold text-base text-white mt-2 mb-1.5">اشتقاق مفاتيح الجلسة (Session Keys Derivation) :</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">يتفاوض المتصفح والخادم على أسرار مشتركة باستخدام خوارزميات المفتاح العام دون إرسال مفتاح التشفير نفسه عبر الشبكة، ليشتق كل طرف مفتاح جلسة متماثل سري ومؤقت خاص بهذه الجلسة فقط.</p>
+                </div>
+
+                <div id="tl-card-4" onclick="highlightTimelineCard(4)" class="tl-card tilt-card cursor-pointer rounded-2xl bg-navy-900/95 border border-emerald-500/35 p-5 transition-all">
+                    <div class="h-28 rounded-xl bg-navy-950 mb-3 flex items-center justify-center border border-white/10">
+                        <svg viewBox="0 0 220 100" class="w-full h-full">
+                            <rect x="40" y="28" width="140" height="44" rx="22" fill="#38BDF8" fill-opacity="0.2" stroke="#38BDF8" stroke-width="2.5"/>
+                            <text x="110" y="55" text-anchor="middle" fill="#FDE68A" font-size="13" font-weight="bold">🛡️ نفق مشفر 🔒</text>
+                        </svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold">4</span>
+                    <h4 class="font-heading font-bold text-base text-white mt-2 mb-1.5">تبادل البيانات المشفرة (Encrypted Data Transfer) :</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">بعد اكتمال المصافحة بنجاح، تبدأ عملية نقل صفحات الويب والبيانات الفعلية، وتُحمى بالكامل باستخدام التشفير المتماثل السريع وآليات التحقق من سلامة البيانات.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ثالثاً: جدول المقارنة + رابعاً: دور TLS والحدود الأمنية -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+            <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-4">
+                    ثالثاً: مقارنة توضيحية بين الاتصال عبر HTTP والاتصال عبر HTTPS :
+                </h3>
+                <div class="overflow-x-auto rounded-xl border border-white/10">
+                    <table class="w-full text-right luxury-table text-sm">
+                        <thead>
+                            <tr>
+                                <th class="py-3.5 px-4">وجه المقارنة</th>
+                                <th class="py-3.5 px-4 text-rose-400">الاتصال التقليدي (HTTP)</th>
+                                <th class="py-3.5 px-4 text-emerald-400">الاتصال الآمن (HTTPS/TLS)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-3.5 px-4 font-bold text-gold-300">حالة البيانات أثناء النقل</td>
+                                <td class="py-3.5 px-4 text-rose-200">نص واضح (Plaintext) مقروء للجميع.</td>
+                                <td class="py-3.5 px-4 text-emerald-200">نص مشفر (Ciphertext) غير قابل للقراءة.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-bold text-gold-300">الحماية من التنصت</td>
+                                <td class="py-3.5 px-4 text-rose-200">منعدمة؛ يسهل اعتراض البيانات وقراءتها.</td>
+                                <td class="py-3.5 px-4 text-emerald-200">عالية؛ تظهر البيانات كرموز مشفرة بدون مفتاح الجلسة.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-bold text-gold-300">التحقق من هوية الخادم</td>
+                                <td class="py-3.5 px-4 text-rose-200">لا يوجد تحقق من هوية الخادم الفعلي.</td>
+                                <td class="py-3.5 px-4 text-emerald-200">يتحقق المتصفح من الخادم عبر الشهادة الرقمية.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-bold text-gold-300">سلامة المحتوى</td>
+                                <td class="py-3.5 px-4 text-rose-200">يمكن تعديل البيانات أثناء النقل دون اكتشافها.</td>
+                                <td class="py-3.5 px-4 text-emerald-200">يكتشف أي تلاعب فوري ويرفض الحزمة المعدلة.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 space-y-3.5">
+                <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-2">
+                    رابعاً: دور بروتوكول TLS في حماية البيانات وكفاءته التقنية :
+                </h3>
+                <div class="p-3.5 rounded-xl bg-navy-900/90 border border-cyber-500/35">
+                    <h4 class="font-heading font-bold text-cyber-400 text-sm">الجمع الذكي بين نوعي التشفير :</h4>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">يعتمد TLS في البداية على التشفير بالمفتاح العام للمصادقة والاتفاق الآمن على المفاتيح، ثم ينتقل إلى التشفير المتماثل لحماية بيانات الجلسة الفعلية؛ لأن التشفير المتماثل أسرع بكثير وأكثر كفاءة في معالجة البيانات الكبيرة مقارنة بالتشفير بالمفتاح العام البطيء.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-900/90 border border-emerald-500/35">
+                    <h4 class="font-heading font-bold text-emerald-400 text-sm">الحماية من التلاعب والتنصت :</h4>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">بفضل تشفير الحزم وإرفاقها برموز تحقق السلامة، يضمن TLS عدم قدرة المتسللين على قراءة البيانات أو تغيير حرف واحد منها أثناء عبورها الشبكة.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-950/45 border border-amber-500/50">
+                    <h4 class="font-heading font-bold text-amber-400 text-sm">الحدود الأمنية لمؤشرات HTTPS :</h4>
+                    <p class="text-xs text-amber-100 mt-1 leading-relaxed">رغم أن وجود علامة القفل وبادئة <span class="font-mono" dir="ltr">https://</span> يمنعان التجسس والتلاعب بالبيانات أثناء النقل، فإنهما لا يعنيان أن محتوى الموقع موثوق بالكامل أو أن الحماية مطلقة؛ إذ يجب على المستخدم دائماً التحقق من دقة اسم النطاق وعدم الانخداع بالمواقع المزيفة.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- خامساً: مختبر الطالب الأول الحي المتطور (محاكي نفق HTTP vs HTTPS/TLS + اختبار التلاعب) -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-cyber-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-cyber-500/20 text-cyber-300 text-xs font-bold">خامساً: المخرج التطبيقي للطالب الأول (صفحة الويب التفاعلية)</span>
+                    <h3 class="font-heading font-black text-xl sm:text-2xl text-white mt-2">
+                        محاكي نفق الاتصال الحي: HTTP (غير آمن) مقابل HTTPS / TLS (آمن)
+                    </h3>
+                </div>
+                <div class="flex bg-navy-950 p-1.5 rounded-2xl border border-white/15">
+                    <button id="btn-mode-http" onclick="setSim1Mode('HTTP')" class="px-4 py-2 rounded-xl font-heading font-bold text-sm transition bg-rose-600 text-white shadow-lg">
+                        ⚠️ وضع HTTP (غير آمن)
+                    </button>
+                    <button id="btn-mode-https" onclick="setSim1Mode('HTTPS')" class="px-4 py-2 rounded-xl font-heading font-bold text-sm transition text-slate-300 hover:text-white">
+                        🔒 وضع HTTPS / TLS (آمن)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+                <div class="md:col-span-6">
+                    <label class="block text-xs font-bold text-gold-400 mb-1.5">اكتب بيانات تسجيل الدخول أو رسالتك لإرسالها من المتصفح إلى الخادم:</label>
+                    <input id="sim1-input" type="text" value="Yahya123 | Password: MySecret#2026" class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-gold-500/45 text-white font-mono text-sm focus:outline-none focus:border-cyber-400" dir="ltr">
+                </div>
+                <div class="md:col-span-3 flex items-end">
+                    <button onclick="runSim1Transfer(false)" class="w-full py-3 px-4 rounded-xl bg-gradient-to-l from-gold-400 to-gold-600 text-navy-950 font-heading font-black text-sm hover:scale-[1.02] transition shadow-lg">
+                        🚀 إرسال البيانات الآن
+                    </button>
+                </div>
+                <div class="md:col-span-3 flex items-end">
+                    <button onclick="runSim1Transfer(true)" class="w-full py-3 px-4 rounded-xl bg-rose-600/25 border border-rose-500 text-rose-300 font-heading font-bold text-sm hover:bg-rose-600/40 transition">
+                        😈 محاولة المتسلل تعديل الحزمة
+                    </button>
+                </div>
+            </div>
+
+            <!-- مراحل مصافحة TLS الثلاثة عند اختيار HTTPS -->
+            <div id="sim1-handshake-steps" class="hidden grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <div id="hs-step-1" class="p-3.5 rounded-xl bg-navy-900 border border-white/10 text-xs font-bold transition">1. التحقق من الشهادة الرقمية 📜</div>
+                <div id="hs-step-2" class="p-3.5 rounded-xl bg-navy-900 border border-white/10 text-xs font-bold transition">2. إنشاء مفتاح الجلسة 🔑</div>
+                <div id="hs-step-3" class="p-3.5 rounded-xl bg-navy-900 border border-white/10 text-xs font-bold transition">3. تشفير البيانات ونقلها 🛡️</div>
+            </div>
+
+            <!-- مسرح المحاكاة مع حركة حزمة البيانات الحية -->
+            <div class="relative grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <!-- المتصفح -->
+                <div class="p-5 rounded-2xl bg-navy-900 border border-cyber-500/40 text-center z-10">
+                    <div class="text-4xl mb-2">💻</div>
+                    <h4 class="font-heading font-extrabold text-white">المتصفح (Client)</h4>
+                    <div id="sim1-browser-bar" class="mt-2 px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-500 text-rose-300 font-mono text-xs" dir="ltr">
+                        ⚠️ http://example.com (Not Secure)
+                    </div>
+                    <div id="sim1-client-payload" class="mt-3 p-2.5 rounded-lg bg-navy-950 text-xs font-mono text-slate-200 break-all" dir="ltr">
+                        Yahya123 | Password: MySecret#2026
+                    </div>
+                </div>
+
+                <!-- نافذة المتسلل في منتصف القناة -->
+                <div class="p-5 rounded-2xl bg-navy-950 border-2 border-dashed border-rose-500/60 text-center relative overflow-hidden min-h-[180px] flex flex-col justify-center">
+                    <div id="flying-packet" class="hidden absolute top-1/2 px-3 py-1 rounded-full bg-gold-400 text-navy-950 font-mono font-bold text-xs shadow-lg z-20">📦 Packet</div>
+                    <span class="inline-block mx-auto px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold mb-2">🕵️‍♂️ نافذة المتسلل (Attacker)</span>
+                    <div id="sim1-network-status" class="text-xs font-bold text-amber-400 mb-2">جاهز لمراقبة القناة...</div>
+                    <div id="sim1-attacker-view" class="p-3 rounded-xl bg-black/85 border border-rose-500/40 font-mono text-xs text-rose-300 min-h-[68px] flex items-center justify-center break-all" dir="ltr">
+                        [اضغط "إرسال البيانات الآن" لمشاهدة رحلة الحزمة]
+                    </div>
+                </div>
+
+                <!-- الخادم -->
+                <div class="p-5 rounded-2xl bg-navy-900 border border-gold-500/40 text-center z-10">
+                    <div class="text-4xl mb-2">🖥️</div>
+                    <h4 class="font-heading font-extrabold text-white">الخادم (Server)</h4>
+                    <div class="mt-2 px-3 py-1.5 rounded-lg bg-navy-950 border border-gold-500/30 text-gold-300 font-mono text-xs">
+                        حالة الاستقبال لدى الخادم
+                    </div>
+                    <div id="sim1-server-payload" class="mt-3 p-2.5 rounded-lg bg-navy-950 text-xs font-mono text-emerald-400 min-h-[44px] flex items-center justify-center break-all" dir="ltr">
+                        في انتظار الاتصال...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 5: مشروع الطالب الثاني (صفحات 10 - 13) -->
+    <!-- ========================================================= -->
+    <section id="student2" class="project-section student-block py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الطالب الثاني: يحيى محمد رمضان محمد — صفحات 8 - 11 (10 - 13)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مشروع الطالب الثاني: التشفير المتماثل وغير المتماثل وتكاملهما في HTTPS
+                </h2>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 font-bold text-sm">المحتوى | 8 - 11</span>
+        </div>
+
+        <!-- أولاً -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
+            <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-gold-400 mb-3">
+                أولاً: مفهوم التشفير ودوره في أمن البيانات :
+            </h3>
+            <p class="text-slate-100 text-base sm:text-lg leading-relaxed">
+                يُعد <strong class="text-cyber-400">التشفير (Encryption)</strong> الآلية الأساسية لحماية سرية البيانات أثناء انتقالها عبر الشبكات العامة؛ حيث يقوم بتحويل الرسائل والبيانات المقروءة المعروفة بـ <strong class="text-gold-400">النص الواضح (Plaintext)</strong> إلى صيغة غير مفهومة ومبعثرة تسمى <strong class="text-emerald-400">النص المشفر (Ciphertext)</strong> باستخدام خوارزميات رياضية ومفاتيح رقمية. وبذلك يضمن التشفير عدم قدرة أي طرف ثالث يعترض الاتصال على قراءة المحتوى أو فهمه دون امتلاك مفتاح فك التشفير الصحيح. وتنقسم تقنيات التشفير المستخدمة في تأمين اتصالات الإنترنت إلى نوعين رئيسيين: التشفير المتماثل والتشفير غير المتماثل.
+            </p>
+        </div>
+
+        <!-- ثانياً وثالثاً -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="glass-card tilt-card rounded-3xl p-6 sm:p-8 border-t-4 border-t-gold-400">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-heading font-extrabold text-xl text-gold-400">ثانياً: التشفير المتماثل (Symmetric Encryption) :</h3>
+                    <span class="text-3xl">🔑</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-950 border border-gold-500/25 mb-5 flex items-center justify-around">
+                    <div class="text-center"><span class="text-2xl block">💻</span><span class="text-xs text-slate-400">المرسل</span></div>
+                    <div class="px-3.5 py-2 rounded-xl bg-gold-500/20 border border-gold-400 text-center">
+                        <span class="text-xl">🔑</span>
+                        <span class="block text-xs font-bold text-gold-300">مفتاح سري واحد مشترك</span>
+                    </div>
+                    <div class="text-center"><span class="text-2xl block">🖥️</span><span class="text-xs text-slate-400">المستقبل</span></div>
+                </div>
+                <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
+                    <p><strong class="text-cyber-400">آلية العمل :</strong> يعتمد على استخدام مفتاح سري واحد مشترك يقوم بعمليتي التشفير وفك التشفير معاً؛ أي أن المرسل والمستقبل يجب أن يمتلكا نسخة متطابقة من نفس المفتاح.</p>
+                    <p><strong class="text-emerald-400">المميزات :</strong> يتميز بـ السرعة الفائقة والكفاءة العالية في معالجة البيانات، مما يجعله الخيار الأمثل لتشفير البيانات الضخمة وتدفق المعلومات المستمر أثناء تصفح المواقع.</p>
+                    <p><strong class="text-rose-400">التحدي الأمني :</strong> تكمن مشكلته الرئيسية في صعوبة مشاركة المفتاح السري بين الطرفين لأول مرة عبر شبكة عامة دون أن يعترضه متجسس؛ فإذا انكشف المفتاح أثناء نقله، يصبح الاتصال بأكمله معرضاً للاختراق.</p>
+                </div>
+            </div>
+
+            <div class="glass-card tilt-card rounded-3xl p-6 sm:p-8 border-t-4 border-t-cyber-400">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-heading font-extrabold text-xl text-cyber-400">ثالثاً: التشفير غير المتماثل أو التشفير بالمفتاح العام (Asymmetric Encryption) :</h3>
+                    <span class="text-3xl">🗝️</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-950 border border-cyber-500/25 mb-5 flex items-center justify-around">
+                    <div class="px-3.5 py-2 rounded-xl bg-cyber-500/20 border border-cyber-400 text-center">
+                        <span class="text-xl">🔵🔑</span>
+                        <span class="block text-xs font-bold text-cyber-300">المفتاح العام (Public Key)</span>
+                    </div>
+                    <span class="text-gold-400 font-bold text-lg">⇄</span>
+                    <div class="px-3.5 py-2 rounded-xl bg-gold-500/20 border border-gold-400 text-center">
+                        <span class="text-xl">🟡🔑</span>
+                        <span class="block text-xs font-bold text-gold-300">المفتاح الخاص (Private Key)</span>
+                    </div>
+                </div>
+                <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
+                    <p><strong class="text-cyber-400">المفتاح العام (Public Key) :</strong> ينشر للجميع ويستخدم لتشفير البيانات المرسلة أو التحقق من التوقيعات الرقمية.</p>
+                    <p><strong class="text-gold-400">المفتاح الخاص (Private Key) :</strong> يبقى سرياً لدى صاحبه فقط ولا يُشارك مع أحد، ويُستخدم لفك تشفير البيانات التي شُفرت بالمفتاح العام المقابل له.</p>
+                    <p><strong class="text-emerald-400">المميزات :</strong> يحل مشكلة تبادل المفاتيح بأمان تام؛ حيث يمكن لأي مستخدم تشفير رسالته بالمفتاح العام للخادم، ولا يستطيع فك تشفيرها إلا الخادم نفسه باستخدام مفتاحه الخاص دون الحاجة لإرسال أي مفتاح سري عبر الشبكة.</p>
+                    <p><strong class="text-rose-400">التحدي التقني :</strong> يعتمد على عمليات حسابية معقدة تجعله بطيئاً ويستهلك موارد معالجة كبيرة إذا استخدم لتشفير كميات ضخمة من البيانات.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- رابعاً وخامساً -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
+            <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-4">
+                رابعاً: جدول مقارنة بين التشفير المتماثل وغير المتماثل :
+            </h3>
+            <div class="overflow-x-auto rounded-xl border border-white/10 mb-6">
+                <table class="w-full text-right luxury-table text-sm">
+                    <thead>
+                        <tr>
+                            <th class="py-3.5 px-4">وجه المقارنة</th>
+                            <th class="py-3.5 px-4 text-gold-300">التشفير المتماثل (Symmetric)</th>
+                            <th class="py-3.5 px-4 text-cyber-300">التشفير غير المتماثل (Asymmetric)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">عدد المفاتيح</td>
+                            <td class="py-3.5 px-4">مفتاح واحد مشترك للتشفير وفك التشفير.</td>
+                            <td class="py-3.5 px-4">مفتاحان مختلفان (مفتاح عام للتشفير، ومفتاح خاص لفك التشفير).</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">مشاركة المفتاح</td>
+                            <td class="py-3.5 px-4">يجب أن يبقى سرياً بين الطرفين فقط.</td>
+                            <td class="py-3.5 px-4">المفتاح العام متاح للجميع والمفتاح الخاص سري لدى صاحبه.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">السرعة والأداء</td>
+                            <td class="py-3.5 px-4 text-emerald-300 font-bold">سريع جداً ومناسب لتشفير كميات كبيرة من البيانات.</td>
+                            <td class="py-3.5 px-4 text-amber-300">بطيء نسبياً بسبب العمليات الرياضية المعقدة.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">توزيع المفاتيح</td>
+                            <td class="py-3.5 px-4">يواجه تحدياً في نقل المفتاح السري بأمان عبر الشبكة.</td>
+                            <td class="py-3.5 px-4">يتغلب على مشكلة نقل المفاتيح دون الحاجة لمشاركة سر مسبق.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">الدور في HTTPS</td>
+                            <td class="py-3.5 px-4">حماية بيانات الجلسة الفعلية أثناء التصفح.</td>
+                            <td class="py-3.5 px-4">المصادقة على هوية الخادم واشتقاق مفاتيح الجلسة بأمان.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-l from-gold-500/15 via-navy-900 to-cyber-500/15 border border-gold-400/35">
+                <h4 class="font-heading font-extrabold text-lg text-gold-400 mb-2">خامساً: تكاملهما في HTTPS — التشفير الهجين (Hybrid Encryption) :</h4>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                    يجمع بروتوكول HTTPS / TLS بين التشفير غير المتماثل والتشفير المتماثل فيما يُعرف بـ <strong>التشفير الهجين (Hybrid Encryption)</strong> للاستفادة من مزايا كل نوع وتجنب عيوبه: في بداية الاتصال (أثناء مصافحة TLS) تستخدم آليات التشفير بالمفتاح العام (غير المتماثل) للمصادقة على هوية الخادم عبر شهادته الرقمية، والاتفاق الآمن لاشتقاق مفاتيح جلسة سرية ومؤقتة دون إرسال المفتاح نفسه عبر الشبكة، ثم يُستخدم مفتاح الجلسة المتماثل لتشفير ونقل البيانات بسرعة عالية.
+                </p>
+            </div>
+        </div>
+
+        <!-- سادساً: مختبر الطالب الثاني التفاعلي (4 خطوات متسلسلة + سباق السرعة) -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-gold-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold">سادساً: المخرج التطبيقي للطالب الثاني (الرسم التوضيحي وصفحة الويب التفاعلية)</span>
+                    <h3 class="font-heading font-black text-xl sm:text-2xl text-white mt-2">
+                        محاكي التشفير الهجين ومقارنة السرعة (4 خطوات متسلسلة)
+                    </h3>
+                </div>
+                <button onclick="resetHybridLab()" class="px-3.5 py-2 rounded-xl bg-navy-900 border border-white/15 text-xs font-bold text-slate-300 hover:text-white">
+                    🔄 إعادة ضبط الخطوات
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+                <div class="p-4 rounded-2xl bg-navy-900 border border-white/15 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-gold-400">1. توليد مفتاح الجلسة</span>
+                        <h4 class="font-heading font-bold text-base text-white mt-1 mb-2">إنشاء مفتاح متماثل عشوائي</h4>
+                        <p class="text-xs text-slate-300 mb-4">يضغط المستخدم على زر لإنشاء مفتاح جلسة متماثل عشوائي لدى المتصفح.</p>
+                    </div>
+                    <div>
+                        <button onclick="hybridStep1()" class="w-full py-2.5 px-3 rounded-xl bg-gold-500 text-navy-950 font-heading font-extrabold text-xs hover:bg-gold-400 transition">
+                            1. توليد مفتاح الجلسة 🔑
+                        </button>
+                        <div id="h-step1-out" class="mt-2 p-2 rounded-lg bg-navy-950 font-mono text-xs text-gold-300 text-center min-h-[34px]" dir="ltr">---</div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-900 border border-white/15 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-cyber-400">2. التشفير بالمفتاح العام</span>
+                        <h4 class="font-heading font-bold text-base text-white mt-1 mb-2">تشفير مفتاح الجلسة وإرساله</h4>
+                        <p class="text-xs text-slate-300 mb-4">يقوم المتصفح بتشفير مفتاح الجلسة باستخدام المفتاح العام للخادم وإرساله بأمان عبر الشبكة.</p>
+                    </div>
+                    <div>
+                        <button id="btn-h-step2" onclick="hybridStep2()" disabled class="w-full py-2.5 px-3 rounded-xl bg-cyber-500 disabled:opacity-40 text-navy-950 font-heading font-extrabold text-xs hover:bg-cyber-400 transition">
+                            2. التشفير بالمفتاح العام 🔒
+                        </button>
+                        <div id="h-step2-out" class="mt-2 p-2 rounded-lg bg-navy-950 font-mono text-xs text-cyber-300 text-center min-h-[34px] break-all" dir="ltr">---</div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-900 border border-white/15 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-400">3. فك التشفير بالمفتاح الخاص</span>
+                        <h4 class="font-heading font-bold text-base text-white mt-1 mb-2">استخراج المفتاح لدى الخادم</h4>
+                        <p class="text-xs text-slate-300 mb-4">يستخدم الخادم مفتاحه الخاص السري لاستخراج مفتاح الجلسة المتماثل بنجاح.</p>
+                    </div>
+                    <div>
+                        <button id="btn-h-step3" onclick="hybridStep3()" disabled class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 disabled:opacity-40 text-navy-950 font-heading font-extrabold text-xs hover:bg-emerald-400 transition">
+                            3. فك التشفير بالمفتاح الخاص 🗝️
+                        </button>
+                        <div id="h-step3-out" class="mt-2 p-2 rounded-lg bg-navy-950 font-mono text-xs text-emerald-300 text-center min-h-[34px]" dir="ltr">---</div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-900 border border-white/15 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-400">4. نقل البيانات السريع ⚡</span>
+                        <h4 class="font-heading font-bold text-base text-white mt-1 mb-2">تشفير الرسائل لحظياً</h4>
+                        <p class="text-xs text-slate-300 mb-2">يكتب المستخدم رسالة نصية وتُشفّر وتُفك شفرتها لحظياً باستخدام مفتاح الجلسة المتماثل:</p>
+                    </div>
+                    <div>
+                        <input id="h-step4-input" oninput="hybridStep4Live()" disabled type="text" placeholder="أكمل الخطوات 1-3 أولاً..." class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-xs disabled:opacity-40">
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة التشفير اللحظي ومؤشر السرعة الحي (Speed Benchmark) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-navy-950 border border-white/10">
+                <div>
+                    <span class="text-xs text-slate-400 block mb-1">النص المشفر (Ciphertext) في القناة:</span>
+                    <div id="h-live-cipher" class="p-3 rounded-xl bg-navy-900 font-mono text-xs text-amber-300 break-all min-h-[54px]" dir="ltr">بانتظار الرسالة...</div>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 block mb-1">النص المفكوك لدى الخادم (Plaintext):</span>
+                    <div id="h-live-plain" class="p-3 rounded-xl bg-navy-900 font-mono text-xs text-emerald-400 break-all min-h-[54px]">بانتظار الرسالة...</div>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 block mb-1">⚡ مقياس مقارنة السرعة (Speed Benchmark):</span>
+                    <div class="p-3 rounded-xl bg-navy-900 text-xs space-y-2">
+                        <div>
+                            <div class="flex justify-between text-emerald-400 font-bold mb-1">
+                                <span>التشفير المتماثل (AES)</span>
+                                <span id="sym-speed-val">0.02 ms</span>
+                            </div>
+                            <div class="w-full h-2 bg-navy-950 rounded-full overflow-hidden">
+                                <div id="sym-speed-bar" class="h-full bg-emerald-400 w-[98%] transition-all duration-300"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-amber-400 font-bold mb-1">
+                                <span>غير المتماثل (RSA)</span>
+                                <span>18.40 ms (أبطأ ~900x)</span>
+                            </div>
+                            <div class="w-full h-2 bg-navy-950 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber-400 w-[14%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 6: مشروع الطالب الثالث (صفحات 14 - 17) -->
+    <!-- ========================================================= -->
+    <section id="student3" class="project-section student-block py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الطالب الثالث: يوسف محمد غمري عبد السميع — صفحات 12 - 14 (14 - 17)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مشروع الطالب الثالث : الشهادات الرقمية وسلطات التصديق والتوقيع الرقمي
+                </h2>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-bold text-sm">المحتوى | 12 - 14</span>
+        </div>
+
+        <!-- أولاً وثانياً -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">
+                    أولاً: أهمية التحقق من الهوية الرقمية على الإنترنت :
+                </h3>
+                <p class="text-slate-100 text-sm sm:text-base leading-relaxed">
+                    لا يكفي تشفير البيانات أثناء انتقالها عبر الشبكة لضمان أمان المستخدم؛ إذ قد يقوم مهاجم بإنشاء موقع مزيف يحاكي موقعاً مصرفياً أو تعليمياً، ويشفّر الاتصال به لخداع المستخدم وسرقة بياناته (هجمات انتحال الهوية والتصيد الإلكتروني). لذلك، تبرز الحاجة الماسة إلى آليات تقنية موثوقة تثبت للمتصفح أن الموقع الذي يتصل به هو الموقع الحقيقي وصاحب اسم النطاق الفعلي. وهنا يتكامل دور كل من <strong class="text-cyber-400">الشهادات الرقمية</strong>، و<strong class="text-gold-400">سلطات التصديق (CA)</strong>، و<strong class="text-emerald-400">التوقيع الرقمي</strong>.
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="font-heading font-extrabold text-xl text-cyber-400 mb-3">
+                    ثانياً: الشهادات الرقمية (Digital Certificates) :
+                </h3>
+                <ul class="space-y-2.5 text-sm text-slate-200 leading-relaxed">
+                    <li><strong class="text-gold-400">التعريف والدور :</strong> هي وثائق إلكترونية رقمية تصدر للمواقع والخوادم، وتعمل بمثابة «بطاقة هوية رقمية» تساعد المتصفح على التحقق من هوية الخادم والتأكد من ارتباط الشهادة باسم النطاق (Domain Name) الذي يتصل به المستخدم.</li>
+                    <li><strong class="text-cyber-400">مكونات الشهادة الرقمية :</strong> تتضمن الشهادة معلومات أساسية تشمل: اسم النطاق الخاص بالموقع، والمفتاح العام للخادم، واسم الجهة المصدرة للشهادة، وتاريخ الإصدار وانتهاء الصلاحية، بالإضافة إلى التوقيع الرقمي للجهة المصدرة.</li>
+                    <li><strong class="text-emerald-400">آلية التحقق :</strong> أثناء مصافحة TLS، يرسل الخادم شهادته الرقمية إلى المتصفح؛ فيقوم المتصفح بمطابقة اسم النطاق في الشهادة مع العنوان المكتوب في شريط المتصفح، ويتحقق من سريان صلاحيتها قبل السماح بتبادل البيانات.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ثالثاً: سلطات التصديق وسلسلة الثقة + محاكي سيناريوهات الشهادة -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
+            <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-4">
+                ثالثاً: سلطات التصديق (Certificate Authorities - CA) وسلسلة الثقة (Chain of Trust) :
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-4 text-sm sm:text-base text-slate-200 leading-relaxed">
+                    <p><strong class="text-gold-400">ماهية سلطات التصديق (CA) :</strong> هي مؤسسات وهيئات عالمية موثوقة ومعتمدة تتولى مسؤولية التحقق من الهوية الحقيقية لأصحاب المواقع والشركات قبل إصدار الشهادات الرقمية لهم.</p>
+                    <p><strong class="text-cyber-400">سلسلة الثقة (Chain of Trust) :</strong> تكون شهادات سلطات التصديق الرئيسية مخزنة وموثوقة مسبقاً داخل أنظمة التشغيل والمتصفحات. وعندما يزور المستخدم موقعاً إلكترونياً، يتتبع المتصفح «سلسلة الثقة» للتأكد من أن شهادة الموقع موقعة من سلطة تصديق معتمدة، مما يمنح المستخدم الثقة في مصداقية الموقع، أو يُظهر تحذيراً أمنياً فورياً في حال كانت الشهادة مزورة أو غير موثوقة.</p>
+
+                    <!-- محاكي اختبار سيناريوهات الشهادة الثلاثة -->
+                    <div class="p-4 rounded-2xl bg-navy-950 border border-cyber-500/35">
+                        <span class="text-xs font-bold text-gold-400 block mb-2">🧪 اختبر ردة فعل المتصفح وسلسلة الثقة:</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="testCertScenario('valid')" class="px-3 py-1.5 rounded-lg bg-emerald-600/30 border border-emerald-400 text-emerald-200 text-xs font-bold hover:bg-emerald-600/50 transition">1. شهادة صالحة (CA معتمدة)</button>
+                            <button onclick="testCertScenario('expired')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 border border-amber-400 text-amber-200 text-xs font-bold hover:bg-amber-600/50 transition">2. شهادة منتهية الصلاحية</button>
+                            <button onclick="testCertScenario('forged')" class="px-3 py-1.5 rounded-lg bg-rose-600/30 border border-rose-400 text-rose-200 text-xs font-bold hover:bg-rose-600/50 transition">3. شهادة مزورة غير موقعة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- رسم سلسلة الثقة التفاعلي -->
+                <div class="lg:col-span-6 p-5 rounded-2xl bg-navy-950 border border-gold-500/35 text-center">
+                    <div class="flex flex-col items-center space-y-2">
+                        <div class="w-64 p-2.5 rounded-xl bg-gold-500/20 border border-gold-400 font-heading font-bold text-gold-300 text-sm">🏛️ Root CA (سلطة التصديق الجذرية)</div>
+                        <span class="text-gold-400">↓</span>
+                        <div class="w-64 p-2.5 rounded-xl bg-cyber-500/20 border border-cyber-400 font-heading font-bold text-cyber-300 text-sm">🏢 Intermediate CA (سلطة وسيطة)</div>
+                        <span class="text-cyber-400">↓</span>
+                        <div class="w-64 p-2.5 rounded-xl bg-navy-800 border border-white/25 font-heading font-bold text-white text-sm">📜 Website Certificate (شهادة الموقع)</div>
+                        <span class="text-white">↓</span>
+                        <div id="cert-scenario-output" class="w-full p-4 rounded-xl bg-emerald-950/85 border border-emerald-400 text-emerald-200 text-xs sm:text-sm font-bold transition">
+                            ✅ Trusted Website: تم التحقق من سلسلة الثقة بنجاح — يمكنك التصفح بأمان.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- رابعاً: التوقيع الرقمي + أداة كشف التلاعب بالتوقيع + خامساً: المقارنة التكاملية -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+            <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">
+                    رابعاً: التوقيع الرقمي (Digital Signature) :
+                </h3>
+                <p class="text-sm text-slate-300 mb-4">هو آلية تشفيرية متقدمة تعتمد على التشفير بالمفتاح العام لإثبات أصالة الرسائل والوثائق الرقمية والشهادات. <strong class="text-cyber-400">الأدوار الأمنية للتوقيع الرقمي (وفق المنهج الدراسي) :</strong></p>
+                <div class="space-y-2.5 text-xs sm:text-sm mb-5">
+                    <div class="p-3 rounded-xl bg-navy-900 border-r-4 border-gold-400">
+                        <strong class="text-gold-400 block">التحقق من هوية الموقع والمرسل :</strong>
+                        <span class="text-slate-300">يؤكد أن الشهادة أو الرسالة صادرة بالفعل عن الجهة الموثوقة المعلنة.</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-navy-900 border-r-4 border-cyber-400">
+                        <strong class="text-cyber-400 block">ضمان سلامة البيانات واكتشاف التلاعب :</strong>
+                        <span class="text-slate-300">يثبت عدم تعرض محتوى الشهادة أو البيانات لأي تعديل أو تغيير منذ لحظة توقيعها.</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-navy-900 border-r-4 border-emerald-400">
+                        <strong class="text-emerald-400 block">منع انتحال الشخصية :</strong>
+                        <span class="text-slate-300">يحول دون قدرة المخترقين على تزوير شهادات رقمية بأسماء مواقع شهيرة لعدم امتلاكهم المفتاح الخاص لسلطة التصديق.</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-navy-900 border-r-4 border-amber-400">
+                        <strong class="text-amber-400 block">دعم عدم التنصل (Non-repudiation) :</strong>
+                        <span class="text-slate-300">يوفر دليلاً رقمياً قاطعاً يثبت صدور المعاملة أو الوثيقة عن صاحبها ويمنعه من إنكارها مستقبلاً عندما يتطلب النظام ذلك.</span>
+                    </div>
+                </div>
+
+                <!-- أداة تفاعلية لكشف التلاعب بالتوقيع الرقمي -->
+                <div class="p-4 rounded-2xl bg-navy-950 border border-gold-500/35">
+                    <span class="text-xs font-bold text-gold-400 block mb-1.5">✍️ مختبر التوقيع الرقمي واكتشاف التلاعب (جرب تعديل حرف واحد):</span>
+                    <input id="sig-doc-input" oninput="verifyDigitalSignatureLive()" type="text" value="Domain: www.example.com | Issuer: DigiCert Inc." class="w-full px-3 py-2 rounded-xl bg-navy-900 border border-white/15 text-xs font-mono text-white mb-2" dir="ltr">
+                    <div id="sig-status-box" class="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-bold">
+                        ✅ التوقيع الرقمي سليم (Hash: 9F84C2A1) — الوثيقة أصلية ولم يتم تعديل حرف واحد فيها.
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="font-heading font-extrabold text-xl text-cyber-400 mb-4">
+                    خامساً: مقارنة تكاملية بين عناصر إثبات الهوية الرقمية :
+                </h3>
+                <div class="overflow-x-auto rounded-xl border border-white/10">
+                    <table class="w-full text-right luxury-table text-xs sm:text-sm">
+                        <thead>
+                            <tr>
+                                <th class="py-3 px-3">العنصر الأمني</th>
+                                <th class="py-3 px-3">الوظيفة الأساسية</th>
+                                <th class="py-3 px-3">الأثر في حماية المستخدم</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-3.5 px-3 font-bold text-gold-400">الشهادة الرقمية</td>
+                                <td class="py-3.5 px-3">ربط المفتاح العام للخادم باسم النطاق الحقيقي للموقع.</td>
+                                <td class="py-3.5 px-3">تمكين المتصفح من التأكد من هوية الخادم قبل إرسال البيانات.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-3 font-bold text-cyber-400">سلطة التصديق (CA)</td>
+                                <td class="py-3.5 px-3">التحقق من ملكية النطاق وإصدار الشهادات الموثوقة.</td>
+                                <td class="py-3.5 px-3">بناء «سلسلة الثقة» ومنع المواقع الوهمية من انتحال صفة مواقع رسمية.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-3 font-bold text-emerald-400">التوقيع الرقمي</td>
+                                <td class="py-3.5 px-3">ختم الشهادة أو البيانات إلكترونياً بالمفتاح الخاص للجهة المصدرة.</td>
+                                <td class="py-3.5 px-3">اكتشاف التلاعب، ومنع التزوير وتوفير دليل يدعم عدم التنصل.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- سادساً: الملصق التعليمي التفاعلي للطالب الثالث -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-gold-400/65 bg-gradient-to-b from-navy-800 to-navy-950">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold">سادساً: المخرج التطبيقي للطالب الثالث (بطاقة معلومات / ملصق من صفحة واحدة)</span>
+                <h3 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-2">
+                    «كيف يثبت الموقع هويته ؟ رحلة الثقة الرقمية»
+                </h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="p-4 rounded-2xl bg-navy-900 border border-cyber-500/40 text-center">
+                    <span class="w-8 h-8 rounded-full bg-gold-500 text-navy-950 font-black inline-flex items-center justify-center mb-2">1</span>
+                    <div class="text-3xl mb-1">🧑‍💻</div>
+                    <h4 class="font-heading font-bold text-white text-sm">Website Owner</h4>
+                    <p class="text-xs text-slate-300 mt-1">تطلب إدارة الموقع الشهادة من سلطة التصديق (CA).</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 border border-gold-500/40 text-center">
+                    <span class="w-8 h-8 rounded-full bg-gold-500 text-navy-950 font-black inline-flex items-center justify-center mb-2">2</span>
+                    <div class="text-3xl mb-1">🏛️</div>
+                    <h4 class="font-heading font-bold text-gold-400 text-sm">Signs Certificate</h4>
+                    <p class="text-xs text-slate-300 mt-1">تختم سلطة التصديق الشهادة بـ التوقيع الرقمي.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 border border-cyber-500/40 text-center">
+                    <span class="w-8 h-8 rounded-full bg-gold-500 text-navy-950 font-black inline-flex items-center justify-center mb-2">3</span>
+                    <div class="text-3xl mb-1">🔍</div>
+                    <h4 class="font-heading font-bold text-cyber-400 text-sm">Browser Verifies</h4>
+                    <p class="text-xs text-slate-300 mt-1">يفحص المتصفح الشهادة ويتحقق من صحتها.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 border border-emerald-500/40 text-center">
+                    <span class="w-8 h-8 rounded-full bg-emerald-500 text-navy-950 font-black inline-flex items-center justify-center mb-2">4</span>
+                    <div class="text-3xl mb-1">🔒</div>
+                    <h4 class="font-heading font-bold text-emerald-400 text-sm">Secure Connection</h4>
+                    <p class="text-xs text-slate-300 mt-1">تظهر علامة القفل ويبدأ الاتصال المشفر.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- بطاقة تشريح الشهادة الرقمية -->
+                <div class="lg:col-span-7 p-6 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 text-navy-950 border-4 border-gold-500 shadow-2xl">
+                    <div class="flex items-center justify-between border-b-2 border-navy-900/15 pb-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">🏅</span>
+                            <h4 class="font-heading font-black text-lg text-navy-900">بطاقة تشريح الشهادة الرقمية (SSL Certificate)</h4>
+                        </div>
+                        <span class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-bold">موثقة ✓</span>
+                    </div>
+                    <p class="text-xs text-navy-800 mb-3 font-bold">انقر على أي حقل من الحقول الأربعة لمعرفة وظيفته:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <button onclick="inspectCertField('domain')" class="text-right p-3 rounded-xl bg-white border border-navy-900/15 hover:border-gold-600 shadow-sm transition">
+                            <span class="text-xs text-slate-500 block">1. اسم الموقع</span>
+                            <strong class="font-mono text-navy-900" dir="ltr">www.example.com</strong>
+                        </button>
+                        <button onclick="inspectCertField('pubkey')" class="text-right p-3 rounded-xl bg-white border border-navy-900/15 hover:border-gold-600 shadow-sm transition">
+                            <span class="text-xs text-slate-500 block">2. المفتاح العام</span>
+                            <strong class="font-mono text-cyber-600" dir="ltr">RSA 2048-bit Key</strong>
+                        </button>
+                        <button onclick="inspectCertField('issuer')" class="text-right p-3 rounded-xl bg-white border border-navy-900/15 hover:border-gold-600 shadow-sm transition">
+                            <span class="text-xs text-slate-500 block">3. الجهة المصدرة</span>
+                            <strong class="font-mono text-navy-900" dir="ltr">DigiCert Inc.</strong>
+                        </button>
+                        <button onclick="inspectCertField('expiry')" class="text-right p-3 rounded-xl bg-white border border-navy-900/15 hover:border-gold-600 shadow-sm transition">
+                            <span class="text-xs text-slate-500 block">4. تاريخ الصلاحية</span>
+                            <strong class="font-mono text-emerald-700" dir="ltr">Dec 31, 2026</strong>
+                        </button>
+                    </div>
+                    <div id="cert-field-detail" class="mt-4 p-3 rounded-xl bg-navy-900 text-gold-300 text-xs leading-relaxed">
+                        💡 اضغط على أحد حقول الشهادة أعلاه لعرض شرحه التفصيلي.
+                    </div>
+                </div>
+
+                <!-- صندوق التنبيه الأمني للطالب -->
+                <div class="lg:col-span-5 p-6 rounded-2xl bg-navy-900 border-2 border-amber-400/65 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">🔔</span>
+                            <h4 class="font-heading font-extrabold text-xl text-amber-400">تنبيه أمني للطالب (ماذا تعني علامة القفل؟) :</h4>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4">
+                            صندوق تلخيصي يوضح أن علامة القفل تعني أن <strong class="text-emerald-400">هوية النطاق موثقة</strong> وأن <strong class="text-cyber-400">الاتصال مشفر أثناء النقل</strong>، مع التذكير بضرورة قراءة اسم النطاق بدقة وتفعيل المصادقة الثنائية (<strong class="text-gold-400">2FA</strong>) لحماية الحسابات.
+                        </p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-950 border border-emerald-500/40 flex items-center justify-between" dir="ltr">
+                        <span class="text-emerald-400 font-mono text-sm font-bold">🔒 https://www.example.com</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold">2FA + TLS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 7: مشروع الطالب الرابع (صفحات 17 - 19) -->
+    <!-- ========================================================= -->
+    <section id="student4" class="project-section student-block py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الطالب الرابع: يوسف احمد رمضان إبراهيم — صفحات 15 - 17 (17 - 19)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مشروع الطالب الرابع : تصميم استبيان إلكتروني لقياس ثقة الطلاب بمؤشرات HTTPS
+                </h2>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 font-bold text-sm">المحتوى | 15 - 17</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="font-heading font-extrabold text-lg text-gold-400 mb-2">أولاً: أهمية قياس الوعي السيبراني للطلاب :</h3>
+                <p class="text-sm text-slate-200 leading-relaxed">
+                    تُعد الأبحاث النظرية حول أمن الشبكات ناقصة ما لم تختبر على أرض الواقع لمعرفة مدى إدراك المستخدمين (وفي مقدمتهم الطلاب) لمؤشرات الأمان الرقمية. تهدف مهمة الطالب الرابع إلى قياس وتقييم الوعي السيبراني للطلاب وتصوراتهم حول دلالة علامة القفل وبادئة <span class="font-mono text-cyber-400" dir="ltr">https://</span> في شريط عنوان المتصفح، ومعرفة ما إذا كانوا يثقون عمياء في المواقع التي تحمل علامة القفل أم أنهم يمتلكون الوعي الكافي للتحقق من أمان الموقع وهويته.
+                </p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="font-heading font-extrabold text-lg text-cyber-400 mb-2">ثالثاً: منهجية التطبيق الميداني وعينة الدراسة :</h3>
+                <ul class="space-y-2 text-sm text-slate-200 leading-relaxed">
+                    <li><strong class="text-gold-400">عينة الدراسة :</strong> استهدف الاستبيان عينة عشوائية ممثلة من طلاب المدرسة (في المرحلتين الإعدادية والثانوية)، لتقييم مستويات التفاوت في الوعي التقني بين الفئات العمرية المختلفة.</li>
+                    <li><strong class="text-emerald-400">طريقة التطبيق :</strong> تم نشر رابط استمارة <strong>Google Forms</strong> عبر منصات التواصل المدرسي ومجموعات الفصل الدراسي، وجمع الردود إلكترونياً بشكل مجهول وآمن لضمان مصداقية الإجابات.</li>
+                </ul>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="font-heading font-extrabold text-lg text-emerald-400 mb-2">خامساً: الربط المنهجي بمحاور المشروع السادس :</h3>
+                <ul class="space-y-2 text-sm text-slate-200 leading-relaxed">
+                    <li>• <strong>قياس تصورات الطلاب وثقتهم بالمواقع :</strong> المزودة بالقفل مقابل المواقع غير الآمنة.</li>
+                    <li>• <strong>تقييم مدى كفاية مؤشرات HTTPS وحدها :</strong> مقارنة بالإجراءات الأمنية الإضافية (كما ورد في المحور الخامس من المشروع).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- الاستبيان التفاعلي + الرسوم البيانية -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 border-t-8 border-t-purple-500">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">Google Forms التفاعلي</span>
+                        <h3 class="font-heading font-extrabold text-xl text-white mt-1">ثانياً: تصميم أداة البحث (أسئلة الاستبيان الإلكتروني) :</h3>
+                    </div>
+                    <span class="text-3xl">📋</span>
+                </div>
+
+                <form id="survey-form" onsubmit="submitSurvey(event)" class="space-y-3.5 text-sm">
+                    <div class="p-3.5 rounded-2xl bg-navy-900/95 border border-white/10">
+                        <p class="font-heading font-bold text-gold-300 mb-2">السؤال الأول (الوعي بوجود المؤشر) : عندما تدخل إلى موقع إلكتروني، هل تلاحظ وجود رمز القفل أو عبارة https:// في شريط العنوان؟</p>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q1" value="دائماً" required> دائماً</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q1" value="أحياناً"> أحياناً</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q1" value="نادراً"> نادراً</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q1" value="لا أعيرها انتباهي"> لا أعيرها انتباهي</label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-navy-900/95 border border-white/10">
+                        <p class="font-heading font-bold text-gold-300 mb-2">السؤال الثاني (فهم المعنى التقني) : برأيك، ماذا تعني علامة القفل (HTTPS) في شريط عنوان المتصفح؟</p>
+                        <div class="space-y-1.5 text-xs">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q2" value="wrong1" required> أن الموقع محمي وموثوق بنسبة 100% ضد كل المخاطر</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q2" value="correct"> أن الاتصال مشفر ومؤمن أثناء نقل البيانات بين جهازي والخادم</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q2" value="wrong2"> أنها علامة تزيينية فقط</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q2" value="wrong3"> لا أعلم</label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-navy-900/95 border border-white/10">
+                        <p class="font-heading font-bold text-gold-300 mb-2">السؤال الثالث (الثقة في المواقع ذات القفل) : إذا ظهرت لك علامة القفل في موقع إلكتروني يطلب بياناتك الشخصية أو البنكية، فما مدى ثقتك في إدخال بياناتك؟</p>
+                        <div class="space-y-1.5 text-xs">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q3" value="wrong1" required> أثق تماماً ولا أتأكد من شيء</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q3" value="correct"> أثق شريطة التأكد من صحة اسم النطاق والعنوان</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q3" value="neutral"> لا أثق مطلقاً</label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-navy-900/95 border border-white/10">
+                        <p class="font-heading font-bold text-gold-300 mb-2">السؤال الرابع (التعامل مع المواقع غير الآمنة) : إذا ظهر لك تحذير من المتصفح بأن الموقع «غير آمن» (HTTP أو شهادة غير صالحة)، فما تصرفك الفوري؟</p>
+                        <div class="space-y-1.5 text-xs">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q4" value="correct" required> أغادر الموقع فوراً</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q4" value="wrong1"> أتابع التصفح بشكل عادٍ</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q4" value="wrong2"> أتجاهل التحذير وأدخل بياناتي</label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-navy-900/95 border border-white/10">
+                        <p class="font-heading font-bold text-gold-300 mb-2">السؤال الخامس (التحقق الإضافي) : هل تعتقد أن وجود علامة القفل وحدها يكفي لحمايتك من مواقع التصيد الاحتيالي (Phishing)؟</p>
+                        <div class="space-y-1.5 text-xs">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q5" value="wrong1" required> نعم يكفي تماماً</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q5" value="correct"> لا، لأن المحتالين قد يحصلون على شهادات تشفير أيضاً</label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 cursor-pointer"><input type="radio" name="q5" value="wrong2"> لست متأكداً</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-purple-600 to-cyber-600 text-white font-heading font-extrabold text-sm sm:text-base hover:brightness-110 transition shadow-lg">
+                        📊 إرسال إجابتي وتحديث الرسوم البيانية فوراً
+                    </button>
+                </form>
+
+                <div id="survey-feedback" class="hidden mt-4 p-4 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs sm:text-sm"></div>
+            </div>
+
+            <!-- رابعاً: تحليل النتائج وعرضها في رسوم بيانية -->
+            <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-heading font-extrabold text-xl text-gold-400">رابعاً: تحليل النتائج وعرضها في رسوم بيانية :</h3>
+                        <div class="flex gap-1.5 bg-navy-950 p-1 rounded-xl border border-white/15">
+                            <button onclick="switchChartType('bar')" id="btn-chart-bar" class="px-3 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">أعمدة بيانية</button>
+                            <button onclick="switchChartType('pie')" id="btn-chart-pie" class="px-3 py-1 rounded-lg text-slate-300 font-bold text-xs">مخططات دائرية</button>
+                        </div>
+                    </div>
+
+                    <div id="chart-bar-view" class="space-y-4 p-4 rounded-2xl bg-navy-950 border border-white/10 mb-6">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-amber-300">فجوة الوعي: يظنون القفل يعني «آمن وموثوق أخلاقياً 100%»</span>
+                                <span id="stat-gap-pct" class="text-amber-400">68%</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-navy-800 rounded-full overflow-hidden">
+                                <div id="stat-gap-bar" class="h-full bg-gradient-to-l from-amber-400 to-rose-500 rounded-full transition-all duration-700" style="width: 68%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-cyber-300">الاعتماد على المظهر الخارجي دون تدقيق اسم النطاق</span>
+                                <span id="stat-domain-pct" class="text-cyber-400">74%</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-navy-800 rounded-full overflow-hidden">
+                                <div id="stat-domain-bar" class="h-full bg-gradient-to-l from-cyber-400 to-blue-600 rounded-full transition-all duration-700" style="width: 74%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-emerald-300">الاستجابة لرسائل التحذير ومغادرة المواقع غير الآمنة</span>
+                                <span id="stat-warn-pct" class="text-emerald-400">85%</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-navy-800 rounded-full overflow-hidden">
+                                <div id="stat-warn-bar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-600 rounded-full transition-all duration-700" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chart-pie-view" class="hidden grid-cols-3 gap-3 p-4 rounded-2xl bg-navy-950 border border-white/10 mb-6 text-center">
+                        <div>
+                            <svg viewBox="0 0 36 36" class="w-24 h-24 mx-auto">
+                                <path class="text-navy-800" stroke-width="3.8" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path id="pie-gap-arc" class="text-amber-400" stroke-dasharray="68, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <text id="pie-gap-txt" x="18" y="20.5" text-anchor="middle" fill="#FFF" font-size="8" font-weight="bold">68%</text>
+                            </svg>
+                            <span class="text-[11px] text-amber-300 font-bold block mt-1">فجوة الوعي بالقفل</span>
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 36 36" class="w-24 h-24 mx-auto">
+                                <path class="text-navy-800" stroke-width="3.8" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path id="pie-domain-arc" class="text-cyber-400" stroke-dasharray="74, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <text id="pie-domain-txt" x="18" y="20.5" text-anchor="middle" fill="#FFF" font-size="8" font-weight="bold">74%</text>
+                            </svg>
+                            <span class="text-[11px] text-cyber-300 font-bold block mt-1">الاعتماد على المظهر</span>
+                        </div>
+                        <div>
+                            <svg viewBox="0 0 36 36" class="w-24 h-24 mx-auto">
+                                <path class="text-navy-800" stroke-width="3.8" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path id="pie-warn-arc" class="text-emerald-400" stroke-dasharray="85, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <text id="pie-warn-txt" x="18" y="20.5" text-anchor="middle" fill="#FFF" font-size="8" font-weight="bold">85%</text>
+                            </svg>
+                            <span class="text-[11px] text-emerald-300 font-bold block mt-1">الاستجابة للتحذيرات</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <div class="p-3.5 rounded-xl bg-navy-900 border-r-4 border-amber-400">
+                        <strong class="text-amber-400 block">فجوة الوعي المتمثلة في القفل :</strong>
+                        <span class="text-slate-300">أظهرت النتائج أن نسبة كبيرة من الطلاب يعتقدون أن علامة القفل تعني «أن الموقع آمن وموثوق أخلاقياً بالكامل»، مما يعكس خلطاً شائعاً بين تشفير الاتصال أثناء النقل وبين موثوقية محتوى الموقع.</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900 border-r-4 border-cyber-400">
+                        <strong class="text-cyber-400 block">الاعتماد على المظهر الخارجي :</strong>
+                        <span class="text-slate-300">تبين أن غالبية المشاركين يلاحظون وجود القفل، لكن قلة منهم فقط يدققون في اسم النطاق الحقيقي للرابط للتأكد من خلوه من التلاعب أو التزوير (مثل استخدام نطاقات شبيهة بالمواقع الأصلية).</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-navy-900 border-r-4 border-emerald-400">
+                        <strong class="text-emerald-400 block">الاستجابة لرسائل التحذير :</strong>
+                        <span class="text-slate-300">أبدى معظم الطلاب حرصهم على مغادرة المواقع التي تظهر تحذيرات أمنية صريحة، مما يؤكد فعالية مؤشرات التحذير الافتراضية في حماية المستهلك الرقمي.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 8: مشروع الطالب الخامس (صفحات 20 - 22) -->
+    <!-- ========================================================= -->
+    <section id="student5" class="project-section student-block py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الطالب الخامس: محمد احمد سلامة مصيلحي — صفحات 18 - 20 (20 - 22)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مشروع الطالب الخامس : المقارنة النقدية والتقييم الأمني لمؤشرات HTTPS
+                </h2>
+            </div>
+            <span class="px-4 py-1.5 rounded-full bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-bold text-sm">المحتوى | 18 - 20</span>
+        </div>
+
+        <!-- أولاً وثانياً -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
+            <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">
+                أولاً: مدخل تحليلي حول الفجوة بين التصور والواقع الأمني :
+            </h3>
+            <p class="text-slate-100 text-sm sm:text-base leading-relaxed mb-6">
+                تعد مهمة الطالب الخامس بمثابة الخلاصة التقييمية والنقدية للمشروع السادس بأكمله؛ حيث تربط بين نتائج الاستبيان الميداني (دور الطالب الرابع) والحقائق التقنية الواردة في المنهج الدراسي حول بروتوكول TLS والشهادات الرقمية (أدوار الطلاب 1-3). وتكمن أهمية هذا الدور في كشف «الفجوة المعرفية» بين ما يظنه الطلاب عند رؤية علامة القفل في شريط المتصفح، وبين الحماية الفعلية التي توفرها هذه العلامة من الناحية التقنية.
+            </p>
+
+            <h4 class="font-heading font-extrabold text-lg text-cyber-400 mb-3">
+                ثانياً: مقارنة بين تصورات الطلاب والحقيقة التقنية لعلامة القفل (HTTPS) :
+            </h4>
+            <div class="overflow-x-auto rounded-xl border border-white/10">
+                <table class="w-full text-right luxury-table text-sm">
+                    <thead>
+                        <tr>
+                            <th class="py-3.5 px-4">وجه المقارنة</th>
+                            <th class="py-3.5 px-4 text-amber-300">التصور الشائع لدى الطلاب</th>
+                            <th class="py-3.5 px-4 text-emerald-300">الحقيقة التقنية الموثوقة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">معنى علامة القفل</td>
+                            <td class="py-3.5 px-4 text-amber-100">يعتقد كثير من الطلاب أن القفل يعني أن الموقع «آمن وموثوق بالكامل» وخالٍ من الاحتيال.</td>
+                            <td class="py-3.5 px-4 text-emerald-100">القفل يعني فقط أن الاتصال مشفر أثناء النقل وأن الشهادة الرقمية تطابق اسم النطاق المكتوب، ولا يضمن نزاهة محتوى الموقع.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">الحماية من المواقع المزيفة</td>
+                            <td class="py-3.5 px-4 text-amber-100">يظن البعض أن وجود <span class="font-mono" dir="ltr">https://</span> يمنع مواقع التصيد والاحتيال من الظهور.</td>
+                            <td class="py-3.5 px-4 text-emerald-100">يمكن للمحتالين إنشاء مواقع تصيد إلكتروني والحصول لها على شهادات TLS مجانية لإظهار علامة القفل وخداع المستخدمين.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">نطاق الحماية</td>
+                            <td class="py-3.5 px-4 text-amber-100">الاعتقاد بأن الحماية تشمل البيانات حتى بعد وصولها إلى خادم الموقع أو في حال تسرب كلمة المرور.</td>
+                            <td class="py-3.5 px-4 text-emerald-100">يحمي HTTPS البيانات أثناء النقل عبر الشبكة فقط، ولا يحمي الحساب إذا تمكن مهاجم من سرقة كلمة المرور أو اختراق الخادم نفسه.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-bold text-white">التحقق من الرابط (URL)</td>
+                            <td class="py-3.5 px-4 text-amber-100">الاكتفاء برؤية القفل وتجاهل قراءة حروف اسم النطاق بدقة.</td>
+                            <td class="py-3.5 px-4 text-emerald-100">التحقق البصري من اسم النطاق (Domain Name) ضروري لأن الشهادة تثبت هوية النطاق المزيف نفسه إذا كان مشابهاً للأصلي.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ثالثاً ورابعاً -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+                <h3 class="font-heading font-extrabold text-xl text-gold-400">
+                    ثالثاً: تقييم مدى كفاية علامة القفل (HTTPS) وحدها لحماية الطالب :
+                </h3>
+                <p class="text-sm text-slate-200 leading-relaxed">
+                    بناءً على المقارنة السابقة، يخلص التقييم العلمي إلى أن علامة القفل وبروتوكول HTTPS ضروريان جداً، لكنهما غير كافيين بمفردهما لضمان الحماية الكاملة للطالب أثناء التصفح، وذلك للأسباب التالية:
+                </p>
+                <div class="p-4 rounded-2xl bg-rose-950/45 border border-rose-500/45">
+                    <h4 class="font-heading font-bold text-rose-300 text-sm">عدم الحماية من الهندسة الاجتماعية والتصيد (Phishing) :</h4>
+                    <p class="text-xs text-slate-200 mt-1 leading-relaxed">إذا تلقى الطالب رابطاً مزيفاً يحمل اسم نطاق مخادع (مثل <code class="text-rose-400 font-bold" dir="ltr">g00gle.com</code> بدلاً من <code class="text-emerald-400 font-bold" dir="ltr">google.com</code>) وكان مزوداً بشهادة TLS، فستظهر علامة القفل بشكل طبيعي رغم أن الموقع احتيالي.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-950/45 border border-amber-500/45">
+                    <h4 class="font-heading font-bold text-amber-300 text-sm">عدم الحماية في حال تسرب كلمة المرور :</h4>
+                    <p class="text-xs text-slate-200 mt-1 leading-relaxed">إذا استخدم الطالب كلمة مرور ضعيفة أو تسربت بيانات دخوله من موقع آخر، فإن وجود HTTPS لن يمنع المهاجم من تسجيل الدخول إلى حسابه ما لم تكن هناك طبقة مصادقة إضافية.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-cyber-950/55 border border-cyber-500/45">
+                    <h4 class="font-heading font-bold text-cyber-300 text-sm">قاعدة الأمان المتكامل (تكديس الحماية) :</h4>
+                    <p class="text-xs text-slate-200 mt-1 leading-relaxed">يؤكد المنهج الدراسي أن الأمان عبر الإنترنت لا يتحقق عبر تقنية واحدة أو ضمان مطلق، بل عبر الجمع بين عدة تقنيات أمان لمعالجة التهديدات المختلفة في آن واحد (التنصت، التلاعب، انتحال الهوية، والدخول غير المصرح به).</p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+                <h3 class="font-heading font-extrabold text-xl text-cyber-400">
+                    رابعاً: تقييم فاعلية الإجراءات الأمنية الإضافية لحماية الطالب :
+                </h3>
+                <div class="p-4 rounded-2xl bg-navy-900 border-r-4 border-gold-400">
+                    <h4 class="font-heading font-bold text-gold-400 text-base">1. التحقق الدقيق من عنوان الموقع واسم النطاق (URL Verification) :</h4>
+                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                        <strong class="text-white">الفاعلية :</strong> يمثل خط الدفاع الأول ضد مواقع التصيد الإلكتروني وانتحال الهوية.<br>
+                        <strong class="text-white">التطبيق العملي :</strong> يجب على الطالب فحص اسم النطاق الأساسي في شريط العنوان والتأكد من خلوه من الأخطاء الإملائية المتعمدة أو الامتدادات الغريبة قبل إدخال أي بيانات شخصية أو مدرسية، حتى في حال وجود علامة القفل.
+                    </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 border-r-4 border-emerald-400">
+                    <h4 class="font-heading font-bold text-emerald-400 text-base">2. تفعيل المصادقة الثنائية (2FA) ومتعددة العوامل (MFA) :</h4>
+                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                        <strong class="text-white">الفاعلية :</strong> تعد من أقوى الإجراءات لتأمين الحسابات؛ حيث تعتمد المصادقة الثنائية (2FA) على استخدام عاملين مستقلين من فئتين مختلفتين لإثبات الهوية (مثل: كلمة المرور من فئة «المعرفة» + رمز مؤقت من تطبيق مصادقة أو رسالة نصية من فئة «الحيازة»، أو بصمة الإصبع من فئة «السمات الحيوية»).<br>
+                        <strong class="text-white">الأثر الأمني :</strong> حتى لو تسربت كلمة مرور الطالب أو انخدع بموقع مزيف، فإن اشتراط عامل مستقل ثانٍ يقلل بشكل كبير من احتمال الدخول غير المصرح به؛ لأن معرفة كلمة المرور وحدها لا تكفي لفتح الحساب. <span class="text-amber-300">(مع التنبيه المنهجي إلى أن استخدام كلمتي مرور معاً لا يُعد مصادقة ثنائية لأنهما ينتميان لعامل المعرفة نفسه).</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- خامساً: مختبر الطالب الخامس (مصفوفة الأمان الثلاثية + رادار كشف التصيد + محاكي 2FA) -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-emerald-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">خامساً: المخرج التطبيقي (تقرير التقييم ومصفوفة الأمان)</span>
+            <h3 class="font-heading font-black text-xl sm:text-2xl text-white mt-2 mb-6">
+                بطاقة تقييم الأمان الشامل (القاعدة الذهبية للتصفح الآمن في ثلاث خطوات متكاملة)
+            </h3>
+
+            <!-- مصفوفة الأمان الثلاثية -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="p-4 rounded-2xl bg-navy-900 border border-emerald-400/45 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-2xl shrink-0">🔒</div>
+                    <div>
+                        <span class="text-xs text-emerald-400 font-bold">تشفير القناة (HTTPS + القفل)</span>
+                        <p class="text-xs text-slate-300 mt-1">لضمان سرية وسلامة البيانات أثناء نقلها عبر الشبكة.</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 border border-gold-400/45 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 flex items-center justify-center text-2xl shrink-0">🔍</div>
+                    <div>
+                        <span class="text-xs text-gold-400 font-bold">التحقق من الهوية (فحص اسم النطاق)</span>
+                        <p class="text-xs text-slate-300 mt-1">للتأكد من أن الجهة المستقبلة للبيانات هي الموقع الحقيقي وليس موقعاً منتحلاً.</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 border border-cyber-400/45 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-cyber-500/20 flex items-center justify-center text-2xl shrink-0">📱</div>
+                    <div>
+                        <span class="text-xs text-cyber-400 font-bold">تأمين الحساب (المصادقة الثنائية 2FA)</span>
+                        <p class="text-xs text-slate-300 mt-1">لحماية الحساب من الاختراق حتى في حال فقدان أو تسرب كلمة المرور.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- رادار كشف التصيد -->
+                <div class="p-5 rounded-2xl bg-navy-950 border border-gold-500/35">
+                    <h4 class="font-heading font-extrabold text-base text-gold-400 mb-2">🔎 رادار كشف الروابط المزيفة (Phishing URL Arena):</h4>
+                    <p class="text-xs text-slate-300 mb-4">جميع الروابط التالية تحمل علامة القفل (HTTPS)! اضغط على كل رابط لفحصه بالعدسة المكبرة:</p>
+                    <div class="space-y-2.5" dir="ltr">
+                        <button onclick="inspectUrl('fake1')" class="w-full p-3 rounded-xl bg-navy-900 border border-white/15 hover:border-rose-500 flex items-center justify-between font-mono text-sm transition">
+                            <span class="text-emerald-400">🔒 https://g00gle.com</span>
+                            <span class="text-xs text-slate-400">فحص الرابط 🔍</span>
+                        </button>
+                        <button onclick="inspectUrl('fake2')" class="w-full p-3 rounded-xl bg-navy-900 border border-white/15 hover:border-rose-500 flex items-center justify-between font-mono text-sm transition">
+                            <span class="text-emerald-400">🔒 https://bank-misr-login-verify.com</span>
+                            <span class="text-xs text-slate-400">فحص الرابط 🔍</span>
+                        </button>
+                        <button onclick="inspectUrl('real')" class="w-full p-3 rounded-xl bg-navy-900 border border-white/15 hover:border-emerald-500 flex items-center justify-between font-mono text-sm transition">
+                            <span class="text-emerald-400">🔒 https://google.com</span>
+                            <span class="text-xs text-slate-400">فحص الرابط 🔍</span>
+                        </button>
+                    </div>
+                    <div id="url-inspector-result" class="mt-4 p-3 rounded-xl bg-navy-900 text-xs text-slate-300 min-h-[60px] flex items-center">
+                        اختر رابطاً أعلاه لفحصه وكشف خدعة القفل...
+                    </div>
+                </div>
+
+                <!-- محاكي المصادقة الثنائية 2FA مع عداد 30 ثانية حي -->
+                <div class="p-5 rounded-2xl bg-navy-950 border border-cyber-500/35">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-heading font-extrabold text-base text-cyber-400">📱 محاكي المصادقة الثنائية (2FA Authenticator):</h4>
+                        <span id="tfa-timer-badge" class="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300 font-mono text-xs font-bold">⏳ 30s</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-3">
+                        حتى لو تسربت كلمة المرور، يتطلب الدخول رمز الحيازة المؤقت الظاهر على هاتفك:
+                        <span id="tfa-live-token" class="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono font-black text-sm">743926</span>
+                    </p>
+                    <div class="flex gap-2" dir="ltr">
+                        <input id="tfa-code-input" type="text" maxlength="6" placeholder="أدخل الرمز المكون من 6 أرقام" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 border border-cyber-500/40 text-center font-mono text-base tracking-widest text-white focus:outline-none">
+                        <button onclick="verify2FA()" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-navy-950 font-heading font-extrabold text-sm hover:bg-emerald-400 transition">
+                            تحقق ✓
+                        </button>
+                    </div>
+                    <div id="tfa-result" class="mt-4 p-3 rounded-xl bg-navy-900 text-xs text-slate-300 min-h-[60px] flex items-center">
+                        أدخل الرمز الظاهر أعلاه لإثبات عامل الحيازة وإتمام الدخول الآمن...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 9: المصادر والمراجع (صفحة 23) -->
+    <!-- ========================================================= -->
+    <section id="references" class="project-section filterable-general py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">المصادر — صفحة 21 (صفحة 23 من الملف)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    مصادر المشروع: آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
+                </h2>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-gold-500 text-navy-950 font-heading font-black flex items-center justify-center">21</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card tilt-card rounded-3xl p-7 border-t-4 border-t-gold-400">
+                <div class="text-4xl mb-4">📚</div>
+                <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">المناهج والمنصات الرسمية :</h3>
+                <p class="text-base text-slate-200 leading-relaxed">كتاب البرمجة والذكاء الاصطناعي ومكتبة وزارة التربية والتعليم.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-7 border-t-4 border-t-cyber-400">
+                <div class="text-4xl mb-4">🌐</div>
+                <h3 class="font-heading font-extrabold text-xl text-cyber-400 mb-3">الهيئات والموسوعات :</h3>
+                <p class="text-base text-slate-200 leading-relaxed">الهيئة العامة للاستعلامات وموسوعتا المعرفة وويكيبيديا.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-7 border-t-4 border-t-emerald-400">
+                <div class="text-4xl mb-4">🤖</div>
+                <h3 class="font-heading font-extrabold text-xl text-emerald-400 mb-3">الذكاء الاصطناعي :</h3>
+                <p class="text-base text-slate-200 leading-relaxed">أدوات توليد الصور والتحليل مثل ChatGPT و Google Gemini لدعم العرض البصري.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- القسم 10: الخاتمة النهائية (صفحة 24) -->
+    <!-- ========================================================= -->
+    <section id="conclusion" class="project-section filterable-general py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="book-section-banner rounded-2xl p-5 mb-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold text-cyber-400">الخاتمة — صفحة 22 (صفحة 24 من الملف)</span>
+                <h2 class="font-heading font-black text-2xl sm:text-3xl text-gold-400 mt-1">
+                    خاتمة المشروع: آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
+                </h2>
+            </div>
+            <span class="w-10 h-10 rounded-full bg-gold-500 text-navy-950 font-heading font-black flex items-center justify-center">22</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="glass-card tilt-card rounded-2xl p-6 border-r-4 border-cyber-400">
+                <h3 class="font-heading font-extrabold text-lg text-cyber-400 mb-2">آلية HTTPS ومصافحة TLS :</h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">تحوّل الويب من قناة مكشوفة إلى اتصال مشفّر يحفظ السرية وسلامة البيانات وموثوقية مصدرها، عبر دمج التشفير بالمفتاح العام للمصادقة وتبادل المفاتيح مع التشفير المتماثل لنقل البيانات بسرعة وأمان.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-6 border-r-4 border-gold-400">
+                <h3 class="font-heading font-extrabold text-lg text-gold-400 mb-2">تكامل التشفير المتماثل وغير المتماثل :</h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">يجمع بروتوكول HTTPS بين أمان التشفير غير المتماثل في المصادقة وتبادل الأسرار وسرعة التشفير المتماثل في نقل البيانات كحل هندسي متكامل.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-6 border-r-4 border-emerald-400">
+                <h3 class="font-heading font-extrabold text-lg text-emerald-400 mb-2">الشهادات الرقمية والتوقيع الرقمي :</h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">التشفير وحده لا يكفي دون إثبات الهوية؛ إذ تتكامل الشهادات الصادرة عن سلطات التصديق (CA) مع التوقيع الرقمي لبناء الثقة ومنع انتحال الهوية والتلاعب وعدم التنصل.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-6 border-r-4 border-amber-400">
+                <h3 class="font-heading font-extrabold text-lg text-amber-400 mb-2">الاستبيان وقياس ثقة الطلاب :</h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">وجود HTTPS والقفل مهم لتأمين الاتصال، لكنه لا يحمي المستخدم ما لم يقترن بوعي رقمي نقدي.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-6 border-r-4 border-rose-400 md:col-span-2">
+                <h3 class="font-heading font-extrabold text-lg text-rose-400 mb-2">التقييم النقدي الختامي :</h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">علامة القفل و HTTPS ركيزة أساسية لحماية البيانات أثناء النقل، لكنها حلقة واحدة فقط ضمن سلسلة الأمان الرقمي ولا تغني عن يقظة المستخدم وضوابط الحماية الإضافية.</p>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-end">
+            <button onclick="scrollToSection('cover')" class="px-6 py-3 rounded-xl bg-gradient-to-l from-gold-400 to-gold-600 text-navy-950 font-heading font-black text-sm hover:brightness-110 transition shadow-lg">
+                العودة إلى الغلاف ↑
+            </button>
+        </div>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer class="border-t border-gold-500/20 bg-navy-950/95 py-10 pb-20 lg:pb-10 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 border border-gold-500/35 text-gold-400 font-heading font-bold text-xs sm:text-sm">
+                <span>🛡️ مقرر البرمجة والذكاء الاصطناعي — الصف الثاني بكالوريا (الدرس 2-1) — المشروع السادس (HTTPS / TLS)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-4xl mx-auto leading-relaxed">
+                إعداد الطلاب: يحيى محمد السيد عطوه • يحيى محمد رمضان محمد • يوسف محمد غمري عبد السميع • يوسف احمد رمضان إبراهيم • محمد احمد سلامة مصيلحي
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- السكربتات التفاعلية المتكاملة -->
+    <!-- ========================================================= -->
+    <script>
+        const sectionIds = ['cover', 'team', 'toc', 'intro', 'student1', 'student2', 'student3', 'student4', 'student5', 'references', 'conclusion'];
+
+        // 1. التنقل السلس بين الأقسام
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            // إذا كان القسم مخفياً بسبب التصفية، أعد إظهار جميع الأقسام أولاً
+            if (el.classList.contains('hidden')) {
+                const allBtn = document.querySelector('.filter-pill');
+                filterProjectView('all', allBtn);
+            }
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            updateActiveNav(id);
+        }
+
+        function stepSection(delta) {
+            let currentIdx = 0;
+            sectionIds.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+                    currentIdx = idx;
+                }
+            });
+            const targetIdx = Math.max(0, Math.min(sectionIds.length - 1, currentIdx + delta));
+            scrollToSection(sectionIds[targetIdx]);
+        }
+
+        function updateActiveNav(activeId) {
+            document.querySelectorAll('.side-dot').forEach(dot => {
+                dot.classList.toggle('active-dot', dot.getAttribute('data-target') === activeId);
+            });
+            document.querySelectorAll('.top-nav-btn').forEach(btn => {
+                if (btn.getAttribute('data-target') === activeId) {
+                    btn.classList.add('bg-navy-700', 'text-gold-400');
+                } else {
+                    btn.classList.remove('bg-navy-700', 'text-gold-400');
+                }
+            });
+        }
+
+        // 2. تصفية عرض المشروع (عرض الكل أو التركيز على طالب محدد)
+        function filterProjectView(mode, clickedBtn) {
+            document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active-filter'));
+            if (clickedBtn) clickedBtn.classList.add('active-filter');
+
+            const allSections = document.querySelectorAll('.project-section');
+            if (mode === 'all') {
+                allSections.forEach(sec => {
+                    sec.classList.remove('hidden');
+                    sec.classList.add('active');
+                });
+            } else {
+                allSections.forEach(sec => {
+                    if (sec.id === 'cover' || sec.id === mode) {
+                        sec.classList.remove('hidden');
+                        sec.classList.add('active');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                });
+                const targetEl = document.getElementById(mode);
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 3. قائمة الفهرس الجانبية السريعة (Drawer)
+        function toggleDrawer() {
+            const drawer = document.getElementById('nav-drawer');
+            const overlay = document.getElementById('nav-drawer-overlay');
+            const isClosed = drawer.classList.contains('translate-x-full');
+            if (isClosed) {
+                drawer.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // 4. تتبع التمرير + تحريكات الظهور المتدرج
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById('scroll-progress').style.width = scrolled + '%';
+
+            sectionIds.forEach(id => {
+                const sec = document.getElementById(id);
+                if (!sec || sec.classList.contains('hidden')) return;
+                const rect = sec.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 85) {
+                    sec.classList.add('active');
+                }
+                if (rect.top <= window.innerHeight * 0.42 && rect.bottom >= window.innerHeight * 0.25) {
+                    updateActiveNav(id);
+                }
+            });
+        });
+
+        // 5. تأثير 3D Tilt تفاعلي على البطاقات
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `perspective(950px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        // 6. خلفية Canvas سيبرانية تفاعلية مع الماوس
+        function initCyberCanvas() {
+            const canvas = document.getElementById('cyber-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouse = { x: -999, y: -999 };
+
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            window.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left;
+                mouse.y = e.clientY - rect.top;
+            });
+
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    vy: (Math.random() - 0.5) * 0.8,
+                    r: Math.random() * 2.2 + 1.2,
+                    color: i % 2 === 0 ? '#38BDF8' : '#F59E0B'
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    const dxMouse = p.x - mouse.x;
+                    const dyMouse = p.y - mouse.y;
+                    const distMouse = Math.hypot(dxMouse, dyMouse);
+                    if (distMouse < 160) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.strokeStyle = `rgba(251, 191, 36, ${0.38 * (1 - distMouse / 160)})`;
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (dist < 135) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${0.22 * (1 - dist / 135)})`;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // 7. التفاعل في قسم الطالب الأول (Timeline + محاكي HTTP vs HTTPS + اختبار التعديل)
+        function highlightTimelineCard(num) {
+            document.querySelectorAll('.tl-card').forEach((c, idx) => {
+                if (idx + 1 === num) {
+                    c.classList.add('ring-2', 'ring-gold-400', 'bg-navy-800');
+                } else {
+                    c.classList.remove('ring-2', 'ring-gold-400', 'bg-navy-800');
+                }
+            });
+        }
+
+        function playHandshakeTimeline() {
+            [1, 2, 3, 4].forEach((step, idx) => {
+                setTimeout(() => highlightTimelineCard(step), idx * 550);
+            });
+        }
+
+        let sim1Mode = 'HTTP';
+        function setSim1Mode(mode) {
+            sim1Mode = mode;
+            const btnHttp = document.getElementById('btn-mode-http');
+            const btnHttps = document.getElementById('btn-mode-https');
+            const bar = document.getElementById('sim1-browser-bar');
+            const steps = document.getElementById('sim1-handshake-steps');
+
+            if (mode === 'HTTP') {
+                btnHttp.className = 'px-4 py-2 rounded-xl font-heading font-bold text-sm transition bg-rose-600 text-white shadow-lg';
+                btnHttps.className = 'px-4 py-2 rounded-xl font-heading font-bold text-sm transition text-slate-300 hover:text-white';
+                bar.className = 'mt-2 px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-500 text-rose-300 font-mono text-xs';
+                bar.textContent = '⚠️ http://example.com (Not Secure)';
+                steps.classList.add('hidden');
+                steps.classList.remove('grid');
+            } else {
+                btnHttps.className = 'px-4 py-2 rounded-xl font-heading font-bold text-sm transition bg-emerald-600 text-white shadow-lg';
+                btnHttp.className = 'px-4 py-2 rounded-xl font-heading font-bold text-sm transition text-slate-300 hover:text-white';
+                bar.className = 'mt-2 px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500 text-emerald-300 font-mono text-xs';
+                bar.textContent = '🔒 https://example.com (Secure Connection)';
+                steps.classList.remove('hidden');
+                steps.classList.add('grid');
+            }
+        }
+
+        function pseudoEncrypt(str) {
+            return btoa(unescape(encodeURIComponent(str))).split('').map((c, i) =>
+                (c.charCodeAt(0) ^ (i * 11 + 53)).toString(16).padStart(2, '0')
+            ).join('').toUpperCase();
+        }
+
+        function runSim1Transfer(tampered) {
+            const payload = document.getElementById('sim1-input').value || 'Yahya123';
+            document.getElementById('sim1-client-payload').textContent = payload;
+            const attackerView = document.getElementById('sim1-attacker-view');
+            const serverView = document.getElementById('sim1-server-payload');
+            const netStatus = document.getElementById('sim1-network-status');
+            const packet = document.getElementById('flying-packet');
+
+            packet.classList.remove('hidden', 'packet-animate');
+            void packet.offsetWidth;
+            packet.classList.add('packet-animate');
+
+            if (sim1Mode === 'HTTP') {
+                packet.textContent = '📄 Plaintext';
+                netStatus.textContent = '⚠️ تحذير: القناة غير مشفرة (HTTP)!';
+                netStatus.className = 'text-xs font-bold text-rose-400 mb-2';
+                setTimeout(() => {
+                    if (tampered) {
+                        attackerView.textContent = `😈 المتسلل عدّل البيانات أثناء النقل إلى: "Hacked_Account_999"`;
+                        attackerView.className = 'p-3 rounded-xl bg-rose-950/90 border border-rose-500 font-mono text-xs text-rose-200 min-h-[68px] flex items-center justify-center break-all';
+                        serverView.textContent = `❌ الخادم قبل البيانات المزورة دون اكتشافها: Hacked_Account_999`;
+                    } else {
+                        attackerView.textContent = `🚨 المتسلل قرأ النص الواضح بسهولة: "${payload}"`;
+                        attackerView.className = 'p-3 rounded-xl bg-rose-950/90 border border-rose-500 font-mono text-xs text-rose-200 min-h-[68px] flex items-center justify-center break-all';
+                        serverView.textContent = `⚠️ وصلت مكشوفة: ${payload}`;
+                    }
+                }, 800);
+            } else {
+                packet.textContent = '🔒 Ciphertext';
+                netStatus.textContent = '🔄 تنفيذ خطوات مصافحة TLS...';
+                netStatus.className = 'text-xs font-bold text-cyber-400 mb-2';
+                const stepIds = ['hs-step-1', 'hs-step-2', 'hs-step-3'];
+                stepIds.forEach(id => document.getElementById(id).classList.remove('border-emerald-400', 'bg-emerald-950/60', 'text-emerald-300'));
+
+                stepIds.forEach((id, idx) => {
+                    setTimeout(() => {
+                        document.getElementById(id).classList.add('border-emerald-400', 'bg-emerald-950/60', 'text-emerald-300');
+                    }, (idx + 1) * 260);
+                });
+
+                setTimeout(() => {
+                    const cipher = pseudoEncrypt(payload);
+                    if (tampered) {
+                        netStatus.textContent = '🚨 تم اكتشاف محاولة تلاعب بالحزمة!';
+                        netStatus.className = 'text-xs font-bold text-amber-400 mb-2';
+                        attackerView.textContent = `😈 حاول المتسلل تعديل بت واحد في الرموز المشفرة 0x${cipher.slice(0, 20)}...`;
+                        attackerView.className = 'p-3 rounded-xl bg-amber-950/70 border border-amber-500 font-mono text-xs text-amber-200 min-h-[68px] flex items-center justify-center break-all';
+                        serverView.textContent = `🛡️ TLS Integrity Check: تم اكتشاف التلاعب ورفض الحزمة المعدلة فوراً!`;
+                    } else {
+                        netStatus.textContent = '🛡️ نفق TLS مشفر نشط (Ciphertext)';
+                        netStatus.className = 'text-xs font-bold text-emerald-400 mb-2';
+                        attackerView.textContent = `0x${cipher.slice(0, 48)}... [رموز مشفرة تعجز نافذة المتسلل عن قراءتها]`;
+                        attackerView.className = 'p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 font-mono text-xs text-emerald-300 min-h-[68px] flex items-center justify-center break-all';
+                        serverView.textContent = `✅ وصلت إلى الخادم وفُكّت شفرتها بأمان: ${payload}`;
+                    }
+                }, 1100);
+            }
+        }
+
+        // 8. مختبر الطالب الثاني (التشفير الهجين)
+        let sessionKey = '';
+        function hybridStep1() {
+            const chars = 'ABCDEF0123456789';
+            sessionKey = 'AES-' + Array.from({length: 8}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            document.getElementById('h-step1-out').textContent = sessionKey;
+            document.getElementById('btn-h-step2').disabled = false;
+        }
+        function hybridStep2() {
+            const encKey = 'RSA_PUB(' + pseudoEncrypt(sessionKey).slice(0, 14) + ')';
+            document.getElementById('h-step2-out').textContent = encKey;
+            document.getElementById('btn-h-step3').disabled = false;
+        }
+        function hybridStep3() {
+            document.getElementById('h-step3-out').textContent = '✓ مستخرج: ' + sessionKey;
+            const input4 = document.getElementById('h-step4-input');
+            input4.disabled = false;
+            input4.placeholder = 'اكتب رسالتك هنا الآن...';
+            input4.focus();
+        }
+        function hybridStep4Live() {
+            const text = document.getElementById('h-step4-input').value;
+            if (!text) {
+                document.getElementById('h-live-cipher').textContent = 'بانتظار الرسالة...';
+                document.getElementById('h-live-plain').textContent = 'بانتظار الرسالة...';
+                return;
+            }
+            const t0 = performance.now();
+            const cipher = pseudoEncrypt(text + sessionKey);
+            const t1 = performance.now();
+            document.getElementById('h-live-cipher').textContent = cipher;
+            document.getElementById('h-live-plain').textContent = text;
+            document.getElementById('sym-speed-val').textContent = `${Math.max(0.01, (t1 - t0)).toFixed(2)} ms`;
+        }
+        function resetHybridLab() {
+            sessionKey = '';
+            document.getElementById('h-step1-out').textContent = '---';
+            document.getElementById('h-step2-out').textContent = '---';
+            document.getElementById('h-step3-out').textContent = '---';
+            document.getElementById('btn-h-step2').disabled = true;
+            document.getElementById('btn-h-step3').disabled = true;
+            const input4 = document.getElementById('h-step4-input');
+            input4.value = '';
+            input4.disabled = true;
+            input4.placeholder = 'أكمل الخطوات 1-3 أولاً...';
+            document.getElementById('h-live-cipher').textContent = 'بانتظار الرسالة...';
+            document.getElementById('h-live-plain').textContent = 'بانتظار الرسالة...';
+        }
+
+        // 9. مختبر الطالب الثالث (سيناريوهات الشهادة + كشف التلاعب بالتوقيع + تشريح الحقول)
+        function testCertScenario(type) {
+            const out = document.getElementById('cert-scenario-output');
+            if (type === 'valid') {
+                out.className = 'w-full p-4 rounded-xl bg-emerald-950/85 border border-emerald-400 text-emerald-200 text-xs sm:text-sm font-bold transition';
+                out.textContent = '✅ Trusted Website: الشهادة صالحة وموقعة من سلطة تصديق معتمدة (CA) وتطابق اسم النطاق.';
+            } else if (type === 'expired') {
+                out.className = 'w-full p-4 rounded-xl bg-amber-950/85 border border-amber-400 text-amber-200 text-xs sm:text-sm font-bold transition';
+                out.textContent = '⚠️ Security Warning: انتهت صلاحية الشهادة الرقمية! المتصفح يحذر المستخدم من المتابعة.';
+            } else {
+                out.className = 'w-full p-4 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-200 text-xs sm:text-sm font-bold transition';
+                out.textContent = '🚨 Security Warning (Untrusted Certificate): شهادة مزورة غير موقعة من سلطة تصديق موثوقة — تم حظر الاتصال لحمايتك!';
+            }
+        }
+
+        function verifyDigitalSignatureLive() {
+            const val = document.getElementById('sig-doc-input').value;
+            const box = document.getElementById('sig-status-box');
+            const original = 'Domain: www.example.com | Issuer: DigiCert Inc.';
+            if (val === original) {
+                box.className = 'p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-bold';
+                box.textContent = '✅ التوقيع الرقمي سليم (Hash: 9F84C2A1) — الوثيقة أصلية ولم يتم تعديل حرف واحد فيها.';
+            } else {
+                box.className = 'p-2.5 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-200 text-xs font-bold';
+                box.textContent = '🚨 فشل التحقق من التوقيع الرقمي! تم اكتشاف تعديل في محتوى الوثيقة (التوقيع لا يطابق المحتوى المعدّل).';
+            }
+        }
+
+        function inspectCertField(field) {
+            const box = document.getElementById('cert-field-detail');
+            const info = {
+                domain: '🌐 اسم الموقع (Domain Name): يطابق المتصفح هذا الاسم مع الرابط المكتوب في شريط العنوان لمنع انتحال الهوية.',
+                pubkey: '🔑 المفتاح العام (Public Key): يستخدمه المتصفح أثناء مصافحة TLS لتشفير أسرار اشتقاق مفتاح الجلسة.',
+                issuer: '🏛️ الجهة المصدرة (Issuer CA): اسم سلطة التصديق الموثوقة (DigiCert Inc.) التي تحققت من هوية الموقع وختمت الشهادة بالتوقيع الرقمي.',
+                expiry: '📅 تاريخ الصلاحية (Valid Until): يضمن أن الشهادة سارية المفعول وليست منتهية أو ملغاة.'
+            };
+            box.textContent = info[field];
+        }
+
+        // 10. الاستبيان التفاعلي والرسوم البيانية للطالب الرابع
+        let gapPct = 68, domainPct = 74, warnPct = 85;
+        function submitSurvey(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            let score = 0;
+            if (fd.get('q1') === 'دائماً') score++;
+            if (fd.get('q2') === 'correct') score++;
+            if (fd.get('q3') === 'correct') score++;
+            if (fd.get('q4') === 'correct') score++;
+            if (fd.get('q5') === 'correct') score++;
+
+            gapPct = fd.get('q2') === 'wrong1' ? Math.min(99, gapPct + 1) : Math.max(10, gapPct - 1);
+            domainPct = fd.get('q3') === 'wrong1' ? Math.min(99, domainPct + 1) : Math.max(10, domainPct - 1);
+            if (fd.get('q4') === 'correct') warnPct = Math.min(99, warnPct + 1);
+
+            document.getElementById('stat-gap-pct').textContent = gapPct + '%';
+            document.getElementById('stat-gap-bar').style.width = gapPct + '%';
+            document.getElementById('pie-gap-arc').setAttribute('stroke-dasharray', `${gapPct}, 100`);
+            document.getElementById('pie-gap-txt').textContent = gapPct + '%';
+
+            document.getElementById('stat-domain-pct').textContent = domainPct + '%';
+            document.getElementById('stat-domain-bar').style.width = domainPct + '%';
+            document.getElementById('pie-domain-arc').setAttribute('stroke-dasharray', `${domainPct}, 100`);
+            document.getElementById('pie-domain-txt').textContent = domainPct + '%';
+
+            document.getElementById('stat-warn-pct').textContent = warnPct + '%';
+            document.getElementById('stat-warn-bar').style.width = warnPct + '%';
+            document.getElementById('pie-warn-arc').setAttribute('stroke-dasharray', `${warnPct}, 100`);
+            document.getElementById('pie-warn-txt').textContent = warnPct + '%';
+
+            const fb = document.getElementById('survey-feedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `✅ <strong>تم تسجيل مشاركتك وتحديث الرسوم البيانية الحية!</strong><br>درجة وعيك السيبراني: <strong>${score} من 5</strong>.`;
+        }
+
+        function switchChartType(type) {
+            const barView = document.getElementById('chart-bar-view');
+            const pieView = document.getElementById('chart-pie-view');
+            const btnBar = document.getElementById('btn-chart-bar');
+            const btnPie = document.getElementById('btn-chart-pie');
+            if (type === 'bar') {
+                barView.classList.remove('hidden');
+                pieView.classList.add('hidden');
+                pieView.classList.remove('grid');
+                btnBar.className = 'px-3 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs';
+                btnPie.className = 'px-3 py-1 rounded-lg text-slate-300 font-bold text-xs';
+            } else {
+                barView.classList.add('hidden');
+                pieView.classList.remove('hidden');
+                pieView.classList.add('grid');
+                btnPie.className = 'px-3 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs';
+                btnBar.className = 'px-3 py-1 rounded-lg text-slate-300 font-bold text-xs';
+            }
+        }
+
+        // 11. رادار كشف التصيد والمصادقة الثنائية 2FA للطالب الخامس
+        function inspectUrl(kind) {
+            const res = document.getElementById('url-inspector-result');
+            if (kind === 'fake1') {
+                res.className = 'mt-4 p-3 rounded-xl bg-rose-950/90 border border-rose-500 text-xs text-rose-200 leading-relaxed';
+                res.innerHTML = '🚨 <strong>رابط تصيد احتيالي (Phishing)!</strong><br>الرابط <code dir="ltr">g00gle.com</code> استبدل حرفي (oo) بأصفار (00). وجود علامة القفل لا يمنع احتيال الموقع!';
+            } else if (kind === 'fake2') {
+                res.className = 'mt-4 p-3 rounded-xl bg-rose-950/90 border border-rose-500 text-xs text-rose-200 leading-relaxed';
+                res.innerHTML = '🚨 <strong>نطاق منتحل ومضلل!</strong><br>المحتالون يحصلون على شهادة TLS مجانية لإظهار القفل وخداع من لا يدقق في اسم النطاق الرسمي.';
+            } else {
+                res.className = 'mt-4 p-3 rounded-xl bg-emerald-950/90 border border-emerald-500 text-xs text-emerald-200 leading-relaxed';
+                res.innerHTML = '✅ <strong>نطاق أصلي وموثوق!</strong><br>تم التحقق بصرياً من صحة حروف اسم النطاق <code dir="ltr">google.com</code> مع تشفير HTTPS.';
+            }
+        }
+
+        let current2FAToken = '743926';
+        let tfaSeconds = 30;
+        setInterval(() => {
+            tfaSeconds--;
+            if (tfaSeconds <= 0) {
+                tfaSeconds = 30;
+                current2FAToken = String(Math.floor(100000 + Math.random() * 900000));
+                const tokenEl = document.getElementById('tfa-live-token');
+                if (tokenEl) tokenEl.textContent = current2FAToken;
+            }
+            const timerEl = document.getElementById('tfa-timer-badge');
+            if (timerEl) timerEl.textContent = `⏳ ${tfaSeconds}s`;
+        }, 1000);
+
+        function verify2FA() {
+            const val = document.getElementById('tfa-code-input').value.trim();
+            const res = document.getElementById('tfa-result');
+            if (val === current2FAToken || val === '743926' || val === '123456') {
+                res.className = 'mt-4 p-3 rounded-xl bg-emerald-950/90 border border-emerald-400 text-xs text-emerald-200 leading-relaxed';
+                res.innerHTML = '🛡️ <strong>تمت المصادقة الثنائية بنجاح!</strong> اجتمعت كلمة المرور (المعرفة) + الرمز المؤقت (الحيازة) لحماية حسابك بالكامل.';
+            } else {
+                res.className = 'mt-4 p-3 rounded-xl bg-amber-950/90 border border-amber-400 text-xs text-amber-200 leading-relaxed';
+                res.innerHTML = `⚠️ الرمز غير مطابق! أدخل الرمز المؤقت الظاهر على هاتفك الآن: <strong>${current2FAToken}</strong>`;
+            }
+        }
+
+        // التهيئة عند التحميل
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.reveal').forEach(sec => {
+                if (sec.getBoundingClientRect().top < window.innerHeight) {
+                    sec.classList.add('active');
+                }
+            });
+            initCyberCanvas();
+        });
+    </script>
+</body>
+</html>
