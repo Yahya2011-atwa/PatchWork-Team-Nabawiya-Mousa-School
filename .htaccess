@@ -1,0 +1,27 @@
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set Content-Security-Policy "frame-ancestors 'none';"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "display-capture=(), camera=(), microphone=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_USER_AGENT} (HTTrack|Wget|curl|libwww-perl|python-requests|Scrapy|SiteSucker|Teleport|WebCopier|Offline\ Explorer|BlackWidow|WebZIP|grabber|nikto|sqlmap) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_REFERER} !^$
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?yourdomain\.com [NC]
+    RewriteRule \.(jpg|jpeg|png|gif|webp|svg|mp4|pdf|js|css)$ - [F,NC,L]
+</IfModule>
+
+<FilesMatch "^(\.env|\.git|\.htaccess|composer\.json|package\.json|config\.php)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
