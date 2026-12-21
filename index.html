@@ -61,6 +61,31 @@
             overflow-x: hidden;
         }
 
+        /* إخفاء الماوس الافتراضي على الأجهزة ذات المؤشر الدقيق فقط مع الحفاظ على تجربة اللمس */
+        @media (hover: hover) and (pointer: fine) {
+            body.flame-cursor-active,
+            body.flame-cursor-active * {
+                cursor: none !important;
+            }
+        }
+
+        /* طبقة Canvas المخصصة لمؤشر النار الصفراء الناعمة */
+        #flame-cursor-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 99999;
+            display: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            #flame-cursor-canvas {
+                display: block;
+            }
+        }
+
         h1, h2, h3, h4, h5, h6, .font-heading {
             font-family: 'Cairo', sans-serif;
         }
@@ -157,10 +182,6 @@
             85% { opacity: 1; transform: translateY(-50%) scale(1.05); }
             100% { right: 92%; opacity: 0; transform: translateY(-50%) scale(0.75); }
         }
-        @keyframes radarSweep {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
 
         .animate-float { animation: floatY 5.2s ease-in-out infinite; }
         .animate-aura { animation: pulseAura 3.6s ease-in-out infinite; }
@@ -204,13 +225,16 @@
 </head>
 <body class="cyber-grid-bg selection:bg-gold-500 selection:text-navy-950">
 
+    <!-- طبقة الكانفاس المخصصة لمؤشر الماوس ذي اللهب الأصفر الناعم -->
+    <canvas id="flame-cursor-canvas" aria-hidden="true"></canvas>
+
     <!-- شريط تقدم القراءة العلوي المتوهج -->
     <div class="fixed top-0 right-0 left-0 h-1.5 z-50 bg-navy-950/90">
         <div id="scroll-progress" class="h-full bg-gradient-to-l from-gold-400 via-cyber-400 to-emerald-400 w-0 shadow-[0_0_14px_#38BDF8] transition-all duration-150"></div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- شريط التنقل العلوي الثابت (Sticky Glass Navbar - بدون عرض تقديمي) -->
+    <!-- شريط التنقل العلوي الثابت (Sticky Glass Navbar) -->
     <!-- ========================================================= -->
     <header class="sticky top-2 z-40 mx-auto max-w-7xl px-3 sm:px-6 mt-2">
         <nav class="glass-card rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between border border-gold-500/35">
@@ -379,9 +403,20 @@
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-6 text-right">
-                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-navy-850/95 border border-gold-500/40 text-gold-400 text-xs sm:text-sm font-bold shadow-lg">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>مقرر البرمجة والذكاء الاصطناعي — الصف الثاني بكالوريا (الدرس 2-1)</span>
+                    <!-- مربعات/شارات الفريق والإشراف وإدارة المدرسة -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-navy-850/95 border border-gold-500/40 text-gold-400 text-xs sm:text-sm font-bold shadow-lg">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>عمل طلاب فريق PatchWork بمجمع مدارس نبوية موسى بمدينة الشروق</span>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy-850/95 border border-cyber-500/40 text-cyber-300 text-xs sm:text-sm font-bold shadow-lg">
+                            <span>👨‍🏫</span>
+                            <span>تحت إشراف م \ وائل عمر محمد</span>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy-850/95 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold shadow-lg">
+                            <span>🎓</span>
+                            <span>مديرة المدرسة \ همت محمد قنديل</span>
+                        </div>
                     </div>
 
                     <div>
@@ -471,7 +506,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- شريط تصفية ذكي للأقسام (Filter Bar - تصفح الكل أو التركيز على طالب) -->
+    <!-- شريط تصفية ذكي للأقسام -->
     <!-- ========================================================= -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border border-cyber-500/30">
@@ -928,7 +963,7 @@
             </div>
         </div>
 
-        <!-- خامساً: مختبر الطالب الأول الحي المتطور (محاكي نفق HTTP vs HTTPS/TLS + اختبار التلاعب) -->
+        <!-- خامساً: مختبر الطالب الأول الحي المتطور -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-cyber-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
@@ -964,16 +999,13 @@
                 </div>
             </div>
 
-            <!-- مراحل مصافحة TLS الثلاثة عند اختيار HTTPS -->
             <div id="sim1-handshake-steps" class="hidden grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
                 <div id="hs-step-1" class="p-3.5 rounded-xl bg-navy-900 border border-white/10 text-xs font-bold transition">1. التحقق من الشهادة الرقمية 📜</div>
                 <div id="hs-step-2" class="p-3.5 rounded-xl bg-navy-900 border border-white/10 text-xs font-bold transition">2. إنشاء مفتاح الجلسة 🔑</div>
                 <div id="hs-step-3" class="p-3.5 rounded-xl bg-navy-900 border border-white/10 text-xs font-bold transition">3. تشفير البيانات ونقلها 🛡️</div>
             </div>
 
-            <!-- مسرح المحاكاة مع حركة حزمة البيانات الحية -->
             <div class="relative grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
-                <!-- المتصفح -->
                 <div class="p-5 rounded-2xl bg-navy-900 border border-cyber-500/40 text-center z-10">
                     <div class="text-4xl mb-2">💻</div>
                     <h4 class="font-heading font-extrabold text-white">المتصفح (Client)</h4>
@@ -985,7 +1017,6 @@
                     </div>
                 </div>
 
-                <!-- نافذة المتسلل في منتصف القناة -->
                 <div class="p-5 rounded-2xl bg-navy-950 border-2 border-dashed border-rose-500/60 text-center relative overflow-hidden min-h-[180px] flex flex-col justify-center">
                     <div id="flying-packet" class="hidden absolute top-1/2 px-3 py-1 rounded-full bg-gold-400 text-navy-950 font-mono font-bold text-xs shadow-lg z-20">📦 Packet</div>
                     <span class="inline-block mx-auto px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold mb-2">🕵️‍♂️ نافذة المتسلل (Attacker)</span>
@@ -995,7 +1026,6 @@
                     </div>
                 </div>
 
-                <!-- الخادم -->
                 <div class="p-5 rounded-2xl bg-navy-900 border border-gold-500/40 text-center z-10">
                     <div class="text-4xl mb-2">🖥️</div>
                     <h4 class="font-heading font-extrabold text-white">الخادم (Server)</h4>
@@ -1024,7 +1054,6 @@
             <span class="px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 font-bold text-sm">المحتوى | 8 - 11</span>
         </div>
 
-        <!-- أولاً -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
             <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-gold-400 mb-3">
                 أولاً: مفهوم التشفير ودوره في أمن البيانات :
@@ -1034,7 +1063,6 @@
             </p>
         </div>
 
-        <!-- ثانياً وثالثاً -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             <div class="glass-card tilt-card rounded-3xl p-6 sm:p-8 border-t-4 border-t-gold-400">
                 <div class="flex items-center justify-between mb-4">
@@ -1081,7 +1109,6 @@
             </div>
         </div>
 
-        <!-- رابعاً وخامساً -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
             <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-4">
                 رابعاً: جدول مقارنة بين التشفير المتماثل وغير المتماثل :
@@ -1133,7 +1160,7 @@
             </div>
         </div>
 
-        <!-- سادساً: مختبر الطالب الثاني التفاعلي (4 خطوات متسلسلة + سباق السرعة) -->
+        <!-- سادساً: مختبر الطالب الثاني التفاعلي -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-gold-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <div>
@@ -1202,7 +1229,6 @@
                 </div>
             </div>
 
-            <!-- شاشة التشفير اللحظي ومؤشر السرعة الحي (Speed Benchmark) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-navy-950 border border-white/10">
                 <div>
                     <span class="text-xs text-slate-400 block mb-1">النص المشفر (Ciphertext) في القناة:</span>
@@ -1253,7 +1279,6 @@
             <span class="px-4 py-1.5 rounded-full bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-bold text-sm">المحتوى | 12 - 14</span>
         </div>
 
-        <!-- أولاً وثانياً -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             <div class="glass-card rounded-3xl p-6 sm:p-8">
                 <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">
@@ -1276,7 +1301,6 @@
             </div>
         </div>
 
-        <!-- ثالثاً: سلطات التصديق وسلسلة الثقة + محاكي سيناريوهات الشهادة -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
             <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-4">
                 ثالثاً: سلطات التصديق (Certificate Authorities - CA) وسلسلة الثقة (Chain of Trust) :
@@ -1286,7 +1310,6 @@
                     <p><strong class="text-gold-400">ماهية سلطات التصديق (CA) :</strong> هي مؤسسات وهيئات عالمية موثوقة ومعتمدة تتولى مسؤولية التحقق من الهوية الحقيقية لأصحاب المواقع والشركات قبل إصدار الشهادات الرقمية لهم.</p>
                     <p><strong class="text-cyber-400">سلسلة الثقة (Chain of Trust) :</strong> تكون شهادات سلطات التصديق الرئيسية مخزنة وموثوقة مسبقاً داخل أنظمة التشغيل والمتصفحات. وعندما يزور المستخدم موقعاً إلكترونياً، يتتبع المتصفح «سلسلة الثقة» للتأكد من أن شهادة الموقع موقعة من سلطة تصديق معتمدة، مما يمنح المستخدم الثقة في مصداقية الموقع، أو يُظهر تحذيراً أمنياً فورياً في حال كانت الشهادة مزورة أو غير موثوقة.</p>
 
-                    <!-- محاكي اختبار سيناريوهات الشهادة الثلاثة -->
                     <div class="p-4 rounded-2xl bg-navy-950 border border-cyber-500/35">
                         <span class="text-xs font-bold text-gold-400 block mb-2">🧪 اختبر ردة فعل المتصفح وسلسلة الثقة:</span>
                         <div class="flex flex-wrap gap-2">
@@ -1297,7 +1320,6 @@
                     </div>
                 </div>
 
-                <!-- رسم سلسلة الثقة التفاعلي -->
                 <div class="lg:col-span-6 p-5 rounded-2xl bg-navy-950 border border-gold-500/35 text-center">
                     <div class="flex flex-col items-center space-y-2">
                         <div class="w-64 p-2.5 rounded-xl bg-gold-500/20 border border-gold-400 font-heading font-bold text-gold-300 text-sm">🏛️ Root CA (سلطة التصديق الجذرية)</div>
@@ -1314,7 +1336,6 @@
             </div>
         </div>
 
-        <!-- رابعاً: التوقيع الرقمي + أداة كشف التلاعب بالتوقيع + خامساً: المقارنة التكاملية -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
             <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8">
                 <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">
@@ -1340,7 +1361,6 @@
                     </div>
                 </div>
 
-                <!-- أداة تفاعلية لكشف التلاعب بالتوقيع الرقمي -->
                 <div class="p-4 rounded-2xl bg-navy-950 border border-gold-500/35">
                     <span class="text-xs font-bold text-gold-400 block mb-1.5">✍️ مختبر التوقيع الرقمي واكتشاف التلاعب (جرب تعديل حرف واحد):</span>
                     <input id="sig-doc-input" oninput="verifyDigitalSignatureLive()" type="text" value="Domain: www.example.com | Issuer: DigiCert Inc." class="w-full px-3 py-2 rounded-xl bg-navy-900 border border-white/15 text-xs font-mono text-white mb-2" dir="ltr">
@@ -1385,7 +1405,6 @@
             </div>
         </div>
 
-        <!-- سادساً: الملصق التعليمي التفاعلي للطالب الثالث -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-gold-400/65 bg-gradient-to-b from-navy-800 to-navy-950">
             <div class="text-center max-w-3xl mx-auto mb-8">
                 <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold">سادساً: المخرج التطبيقي للطالب الثالث (بطاقة معلومات / ملصق من صفحة واحدة)</span>
@@ -1422,7 +1441,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <!-- بطاقة تشريح الشهادة الرقمية -->
                 <div class="lg:col-span-7 p-6 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 text-navy-950 border-4 border-gold-500 shadow-2xl">
                     <div class="flex items-center justify-between border-b-2 border-navy-900/15 pb-3 mb-4">
                         <div class="flex items-center gap-2">
@@ -1455,7 +1473,6 @@
                     </div>
                 </div>
 
-                <!-- صندوق التنبيه الأمني للطالب -->
                 <div class="lg:col-span-5 p-6 rounded-2xl bg-navy-900 border-2 border-amber-400/65 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-3 mb-3">
@@ -1512,7 +1529,6 @@
             </div>
         </div>
 
-        <!-- الاستبيان التفاعلي + الرسوم البيانية -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 border-t-8 border-t-purple-500">
                 <div class="flex items-center justify-between mb-4">
@@ -1579,7 +1595,6 @@
                 <div id="survey-feedback" class="hidden mt-4 p-4 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs sm:text-sm"></div>
             </div>
 
-            <!-- رابعاً: تحليل النتائج وعرضها في رسوم بيانية -->
             <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -1680,7 +1695,6 @@
             <span class="px-4 py-1.5 rounded-full bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-bold text-sm">المحتوى | 18 - 20</span>
         </div>
 
-        <!-- أولاً وثانياً -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
             <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-3">
                 أولاً: مدخل تحليلي حول الفجوة بين التصور والواقع الأمني :
@@ -1727,7 +1741,6 @@
             </div>
         </div>
 
-        <!-- ثالثاً ورابعاً -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
                 <h3 class="font-heading font-extrabold text-xl text-gold-400">
@@ -1771,14 +1784,12 @@
             </div>
         </div>
 
-        <!-- خامساً: مختبر الطالب الخامس (مصفوفة الأمان الثلاثية + رادار كشف التصيد + محاكي 2FA) -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-emerald-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
             <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">خامساً: المخرج التطبيقي (تقرير التقييم ومصفوفة الأمان)</span>
             <h3 class="font-heading font-black text-xl sm:text-2xl text-white mt-2 mb-6">
                 بطاقة تقييم الأمان الشامل (القاعدة الذهبية للتصفح الآمن في ثلاث خطوات متكاملة)
             </h3>
 
-            <!-- مصفوفة الأمان الثلاثية -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 <div class="p-4 rounded-2xl bg-navy-900 border border-emerald-400/45 flex items-center gap-4">
                     <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-2xl shrink-0">🔒</div>
@@ -1804,7 +1815,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- رادار كشف التصيد -->
                 <div class="p-5 rounded-2xl bg-navy-950 border border-gold-500/35">
                     <h4 class="font-heading font-extrabold text-base text-gold-400 mb-2">🔎 رادار كشف الروابط المزيفة (Phishing URL Arena):</h4>
                     <p class="text-xs text-slate-300 mb-4">جميع الروابط التالية تحمل علامة القفل (HTTPS)! اضغط على كل رابط لفحصه بالعدسة المكبرة:</p>
@@ -1827,7 +1837,6 @@
                     </div>
                 </div>
 
-                <!-- محاكي المصادقة الثنائية 2FA مع عداد 30 ثانية حي -->
                 <div class="p-5 rounded-2xl bg-navy-950 border border-cyber-500/35">
                     <div class="flex items-center justify-between mb-2">
                         <h4 class="font-heading font-extrabold text-base text-cyber-400">📱 محاكي المصادقة الثنائية (2FA Authenticator):</h4>
@@ -1931,8 +1940,16 @@
     <!-- تذييل الصفحة -->
     <footer class="border-t border-gold-500/20 bg-navy-950/95 py-10 pb-20 lg:pb-10 mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 border border-gold-500/35 text-gold-400 font-heading font-bold text-xs sm:text-sm">
-                <span>🛡️ مقرر البرمجة والذكاء الاصطناعي — الصف الثاني بكالوريا (الدرس 2-1) — المشروع السادس (HTTPS / TLS)</span>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 border border-gold-500/35 text-gold-400 font-heading font-bold text-xs sm:text-sm">
+                    <span>🛡️ عمل طلاب فريق PatchWork بمجمع مدارس نبوية موسى بمدينة الشروق — المشروع السادس (HTTPS / TLS)</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 border border-cyber-500/35 text-cyber-300 font-heading font-bold text-xs sm:text-sm">
+                    <span>👨‍🏫 تحت إشراف م \ وائل عمر محمد</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 border border-emerald-500/35 text-emerald-300 font-heading font-bold text-xs sm:text-sm">
+                    <span>🎓 مديرة المدرسة \ همت محمد قنديل</span>
+                </div>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 max-w-4xl mx-auto leading-relaxed">
                 إعداد الطلاب: يحيى محمد السيد عطوه • يحيى محمد رمضان محمد • يوسف محمد غمري عبد السميع • يوسف احمد رمضان إبراهيم • محمد احمد سلامة مصيلحي
@@ -1941,16 +1958,386 @@
     </footer>
 
     <!-- ========================================================= -->
-    <!-- السكربتات التفاعلية المتكاملة -->
+    <!-- السكربتات التفاعلية المتكاملة + مؤشر النار الصفراء الناعمة -->
     <!-- ========================================================= -->
     <script>
+        /**
+         * نظام مؤشر الماوس المخصص ذو اللهب الأصفر الناعم (Canvas Overlay)
+         * - حجم صغير وأنيق مستوحى من شكل السهم الكلاسيكي مع حواف ناعمة غير حادة
+         * - ألوان صفراء/ذهبية متناغمة مع هوية الموقع (#FFFBEB, #FDE68A, #FBBF24, #F59E0B)
+         * - تذبذب عضوي للهب + جزيئات شرر صاعدة + Fade-in / Fade-out عند التوقف أو مغادرة النافذة
+         * - يتعطل تلقائياً على شاشات اللمس / الأجهزة ذات المؤشر غير الدقيق
+         */
+        function initFlameCursorCanvas() {
+            const canvas = document.getElementById('flame-cursor-canvas');
+            if (!canvas) return;
+
+            const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!isFinePointer) {
+                document.body.classList.remove('flame-cursor-active');
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+
+            function resizeCursorCanvas() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resizeCursorCanvas();
+            window.addEventListener('resize', resizeCursorCanvas);
+
+            const pointer = {
+                x: width * 0.5,
+                y: height * 0.5,
+                renderX: width * 0.5,
+                renderY: height * 0.5,
+                prevX: width * 0.5,
+                prevY: height * 0.5,
+                vx: 0,
+                vy: 0,
+                speed: 0,
+                opacity: 0,
+                targetOpacity: 0,
+                inside: false,
+                lastMoveTime: performance.now(),
+                clickPulse: 0,
+                detonated: false,
+                respawnTimerId: null
+            };
+
+            const particles = [];
+            const maxParticles = 140;
+
+            function spawnFlameParticle(x, y, burst = false, explosion = false) {
+                if (particles.length >= maxParticles) {
+                    particles.shift();
+                }
+                const angle = explosion
+                    ? Math.random() * Math.PI * 2
+                    : (-Math.PI / 2 + (Math.random() - 0.5) * (burst ? 1.8 : 0.95));
+                const speed = explosion
+                    ? (2.2 + Math.random() * 6.2)
+                    : (burst ? (1.2 + Math.random() * 2.4) : (0.55 + Math.random() * 1.35));
+                const palette = ['#FFFBEB', '#FDE68A', '#FBBF24', '#F59E0B'];
+                particles.push({
+                    x: x + (Math.random() - 0.5) * (explosion ? 6 : 14),
+                    y: y + (Math.random() - 0.5) * (explosion ? 6 : 14),
+                    vx: Math.cos(angle) * speed * (explosion ? 1 : 0.65) - (explosion ? 0 : pointer.vx * 0.05),
+                    vy: Math.sin(angle) * speed - (explosion ? 0.6 : 0.45),
+                    radius: explosion ? (3.2 + Math.random() * 5.2) : (burst ? (2.6 + Math.random() * 3.4) : (1.8 + Math.random() * 3.2)),
+                    life: 1,
+                    decay: explosion ? (0.022 + Math.random() * 0.02) : (burst ? (0.032 + Math.random() * 0.025) : (0.022 + Math.random() * 0.022)),
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    isEmber: Math.random() < 0.25,
+                    explosion
+                });
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                // تجميد التتبع والحركة بالكامل أثناء فترة الانفجار والإخفاء
+                if (pointer.detonated) return;
+                pointer.prevX = pointer.x;
+                pointer.prevY = pointer.y;
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.vx = pointer.x - pointer.prevX;
+                pointer.vy = pointer.y - pointer.prevY;
+                pointer.speed = Math.hypot(pointer.vx, pointer.vy);
+                pointer.inside = true;
+                pointer.lastMoveTime = performance.now();
+                pointer.targetOpacity = 1;
+                document.body.classList.add('flame-cursor-active');
+
+                const count = Math.min(3, Math.max(1, Math.floor(pointer.speed / 12)));
+                for (let i = 0; i < count; i++) {
+                    spawnFlameParticle(pointer.renderX + 7, pointer.renderY + 12, false, false);
+                }
+            }, { passive: true });
+
+            window.addEventListener('pointerdown', (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                if (pointer.detonated) return;
+                pointer.clickPulse = 1;
+                pointer.targetOpacity = 1;
+                pointer.lastMoveTime = performance.now();
+                for (let i = 0; i < 10; i++) {
+                    spawnFlameParticle(pointer.x + 6, pointer.y + 10, true, false);
+                }
+            }, { passive: true });
+
+            // انفجار المؤشر عند الكليك يمين وإخفاؤه وتجميد حركته لمدة 3 ثوانٍ
+            window.addEventListener('contextmenu', (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                e.preventDefault();
+
+                const blastX = pointer.detonated ? pointer.renderX : (e.clientX || pointer.x);
+                const blastY = pointer.detonated ? pointer.renderY : (e.clientY || pointer.y);
+
+                pointer.x = blastX;
+                pointer.y = blastY;
+                pointer.renderX = blastX;
+                pointer.renderY = blastY;
+                pointer.vx = 0;
+                pointer.vy = 0;
+                pointer.detonated = true;
+                pointer.opacity = 0;
+                pointer.targetOpacity = 0;
+
+                for (let i = 0; i < 38; i++) {
+                    spawnFlameParticle(blastX + 6, blastY + 10, true, true);
+                }
+
+                if (pointer.respawnTimerId !== null) {
+                    clearTimeout(pointer.respawnTimerId);
+                    pointer.respawnTimerId = null;
+                }
+
+                pointer.respawnTimerId = setTimeout(() => {
+                    pointer.detonated = false;
+                    pointer.respawnTimerId = null;
+                    pointer.lastMoveTime = performance.now();
+                    if (pointer.inside) {
+                        pointer.targetOpacity = 1;
+                        document.body.classList.add('flame-cursor-active');
+                    }
+                }, 3000);
+            });
+
+            document.addEventListener('mouseleave', () => {
+                pointer.inside = false;
+                pointer.targetOpacity = 0;
+            });
+
+            window.addEventListener('blur', () => {
+                pointer.inside = false;
+                pointer.targetOpacity = 0;
+            });
+
+            /**
+             * رسم مسار السهم الكلاسيكي بحواف دائرية ناعمة (بدون زوايا حادة)
+             */
+            function traceSoftPointerPath(ctx, scale = 1) {
+                const pts = [
+                    [0, 0],
+                    [0, 21.5],
+                    [5.3, 16.8],
+                    [9.6, 25.2],
+                    [13.4, 23.4],
+                    [9.1, 15.1],
+                    [16.6, 15.1]
+                ].map(([x, y]) => [x * scale, y * scale]);
+
+                ctx.beginPath();
+                const firstMidX = (pts[pts.length - 1][0] + pts[0][0]) / 2;
+                const firstMidY = (pts[pts.length - 1][1] + pts[0][1]) / 2;
+                ctx.moveTo(firstMidX, firstMidY);
+
+                for (let i = 0; i < pts.length; i++) {
+                    const curr = pts[i];
+                    const next = pts[(i + 1) % pts.length];
+                    const midX = (curr[0] + next[0]) / 2;
+                    const midY = (curr[1] + next[1]) / 2;
+                    ctx.quadraticCurveTo(curr[0], curr[1], midX, midY);
+                }
+                ctx.closePath();
+            }
+
+            function renderFlameCursor(now) {
+                ctx.clearRect(0, 0, width, height);
+
+                // Fade-out سلس عند التوقف عن الحركة أو مغادرة النافذة، وإبقاء الشفافية 0 أثناء الانفجار
+                const idleMs = now - pointer.lastMoveTime;
+                if (pointer.detonated || !pointer.inside) {
+                    pointer.targetOpacity = 0;
+                } else if (idleMs > 2600) {
+                    pointer.targetOpacity = 0.18;
+                } else if (idleMs > 1400) {
+                    pointer.targetOpacity = 0.65;
+                } else {
+                    pointer.targetOpacity = 1;
+                }
+
+                pointer.opacity += (pointer.targetOpacity - pointer.opacity) * (pointer.detonated ? 0.5 : 0.085);
+                if (!pointer.detonated) {
+                    pointer.renderX += (pointer.x - pointer.renderX) * 0.34;
+                    pointer.renderY += (pointer.y - pointer.renderY) * 0.34;
+                }
+                pointer.clickPulse *= 0.88;
+
+                // تحديث ورسم جزيئات اللهب والشرر المتلاشية (تستمر حتى بعد إخفاء المؤشر)
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy -= p.explosion ? 0.01 : 0.025;
+                    p.vx *= p.explosion ? 0.94 : 0.96;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    const baseOpacity = p.explosion ? 1 : pointer.opacity;
+                    const alpha = Math.max(0, p.life * baseOpacity * 0.92);
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.globalCompositeOperation = 'lighter';
+                    const grad = ctx.createRadialGradient(p.x, p.y, 0.2, p.x, p.y, p.radius * 1.8);
+                    grad.addColorStop(0, '#FFFBEB');
+                    grad.addColorStop(0.45, p.color);
+                    grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius * 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // توليد لهب خفيف متذبذب حول المؤشر أثناء ظهوره فقط
+                if (!pointer.detonated && pointer.opacity > 0.25 && Math.random() < 0.45) {
+                    spawnFlameParticle(pointer.renderX + 6, pointer.renderY + 11, false, false);
+                }
+
+                if (!pointer.detonated && pointer.opacity > 0.015) {
+                    const t = now * 0.008;
+                    const flicker = 1 + Math.sin(t * 2.3) * 0.06 + Math.cos(t * 4.1) * 0.04 + pointer.clickPulse * 0.14;
+                    const scale = 0.96;
+
+                    ctx.save();
+                    ctx.translate(pointer.renderX, pointer.renderY);
+                    ctx.globalAlpha = pointer.opacity;
+
+                    // حلقة عدّ تنازلي خفيفة جداً أثناء التجميد (3 ثوانٍ)
+                    if (pointer.locked) {
+                        const elapsed = now - pointer.lockStartTime;
+                        const remainingRatio = Math.max(0, 1 - elapsed / pointer.lockDuration);
+                        const ringCenterX = 8 * scale;
+                        const ringCenterY = 12 * scale;
+                        const ringRadius = 21 * scale;
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(ringCenterX, ringCenterY, ringRadius, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+                        ctx.lineWidth = 2.2;
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(
+                            ringCenterX,
+                            ringCenterY,
+                            ringRadius,
+                            -Math.PI / 2,
+                            -Math.PI / 2 + Math.PI * 2 * remainingRatio
+                        );
+                        ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
+                        ctx.lineWidth = 2.4;
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // هالة صفراء ناعمة جداً خلف السهم
+                    const auraGrad = ctx.createRadialGradient(8 * scale, 12 * scale, 1, 8 * scale, 12 * scale, 22 * scale * flicker);
+                    auraGrad.addColorStop(0, 'rgba(255, 251, 235, 0.55)');
+                    auraGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.34)');
+                    auraGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                    ctx.fillStyle = auraGrad;
+                    ctx.beginPath();
+                    ctx.arc(8 * scale, 12 * scale, 22 * scale * flicker, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // طبقة اللهب الأصفر الخارجية الناعمة
+                    ctx.save();
+                    ctx.translate(
+                        Math.sin(t * 1.9) * 1.1,
+                        -1.5 + Math.cos(t * 2.7) * 1.3
+                    );
+                    ctx.scale(1 + Math.sin(t * 3.1) * 0.05, 1 + Math.cos(t * 2.2) * 0.07);
+                    traceSoftPointerPath(ctx, scale * 1.04);
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+                    ctx.lineWidth = 5.4;
+                    ctx.shadowColor = '#F59E0B';
+                    ctx.shadowBlur = 13;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // ألسنة لهب علوية ناعمة متذبذبة أعلى السهم
+                    const flameTips = [
+                        { x: 1.5, y: -4.5, rx: 3.4, ry: 7.2, phase: 0.4 },
+                        { x: 7.5, y: -2.2, rx: 2.8, ry: 5.5, phase: 1.8 },
+                        { x: 13.5, y: 6.5, rx: 2.5, ry: 4.5, phase: 3.1 }
+                    ];
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    flameTips.forEach(tip => {
+                        const sway = Math.sin(t * 2.6 + tip.phase) * 1.6;
+                        const stretch = 1 + Math.cos(t * 3.4 + tip.phase) * 0.22;
+                        const g = ctx.createRadialGradient(
+                            (tip.x + sway) * scale,
+                            tip.y * scale,
+                            0.5,
+                            (tip.x + sway) * scale,
+                            tip.y * scale,
+                            tip.ry * scale * stretch
+                        );
+                        g.addColorStop(0, 'rgba(255, 251, 235, 0.85)');
+                        g.addColorStop(0.55, 'rgba(253, 230, 138, 0.55)');
+                        g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.ellipse(
+                            (tip.x + sway) * scale,
+                            tip.y * scale,
+                            tip.rx * scale,
+                            tip.ry * scale * stretch,
+                            sway * 0.12,
+                            0,
+                            Math.PI * 2
+                        );
+                        ctx.fill();
+                    });
+                    ctx.restore();
+
+                    // جسم المؤشر الكلاسيكي الناعم
+                    traceSoftPointerPath(ctx, scale);
+                    ctx.fillStyle = pointer.locked ? '#1B3163' : '#070D1F';
+                    ctx.fill();
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+                    ctx.lineWidth = 2.1;
+                    ctx.strokeStyle = pointer.locked ? '#FBBF24' : '#FDE68A';
+                    ctx.stroke();
+
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(renderFlameCursor);
+            }
+
+            requestAnimationFrame(renderFlameCursor);
+        }
+
         const sectionIds = ['cover', 'team', 'toc', 'intro', 'student1', 'student2', 'student3', 'student4', 'student5', 'references', 'conclusion'];
 
         // 1. التنقل السلس بين الأقسام
         function scrollToSection(id) {
             const el = document.getElementById(id);
             if (!el) return;
-            // إذا كان القسم مخفياً بسبب التصفية، أعد إظهار جميع الأقسام أولاً
             if (el.classList.contains('hidden')) {
                 const allBtn = document.querySelector('.filter-pill');
                 filterProjectView('all', allBtn);
@@ -1984,7 +2371,7 @@
             });
         }
 
-        // 2. تصفية عرض المشروع (عرض الكل أو التركيز على طالب محدد)
+        // 2. تصفية عرض المشروع
         function filterProjectView(mode, clickedBtn) {
             document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active-filter'));
             if (clickedBtn) clickedBtn.classList.add('active-filter');
@@ -2009,7 +2396,7 @@
             }
         }
 
-        // 3. قائمة الفهرس الجانبية السريعة (Drawer)
+        // 3. قائمة الفهرس الجانبية السريعة
         function toggleDrawer() {
             const drawer = document.getElementById('nav-drawer');
             const overlay = document.getElementById('nav-drawer-overlay');
@@ -2132,7 +2519,7 @@
             animate();
         }
 
-        // 7. التفاعل في قسم الطالب الأول (Timeline + محاكي HTTP vs HTTPS + اختبار التعديل)
+        // 7. التفاعل في قسم الطالب الأول
         function highlightTimelineCard(num) {
             document.querySelectorAll('.tl-card').forEach((c, idx) => {
                 if (idx + 1 === num) {
@@ -2239,7 +2626,7 @@
             }
         }
 
-        // 8. مختبر الطالب الثاني (التشفير الهجين)
+        // 8. مختبر الطالب الثاني
         let sessionKey = '';
         function hybridStep1() {
             const chars = 'ABCDEF0123456789';
@@ -2288,7 +2675,7 @@
             document.getElementById('h-live-plain').textContent = 'بانتظار الرسالة...';
         }
 
-        // 9. مختبر الطالب الثالث (سيناريوهات الشهادة + كشف التلاعب بالتوقيع + تشريح الحقول)
+        // 9. مختبر الطالب الثالث
         function testCertScenario(type) {
             const out = document.getElementById('cert-scenario-output');
             if (type === 'valid') {
@@ -2432,6 +2819,7 @@
                 }
             });
             initCyberCanvas();
+            initFlameCursorCanvas();
         });
     </script>
 </body>
