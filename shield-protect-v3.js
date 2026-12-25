@@ -440,35 +440,18 @@
     );
   }
 
-  // Modifier keys detection (Shift excluded)
+  // Modifier keys detection
+  // Only Ctrl is blocked when pressed alone.
+  // Shift, Alt and Windows/Command are excluded.
   function isModifierKey(event) {
     const key = String(
       event.key || ''
     ).toLowerCase();
 
-    const modifierKeys = [
-      'control',
-      'alt',
-      'meta',
-      'os',
-      'altgraph',
-      'windows'
-    ];
-
-    const modifierCodes = [
-      'ControlLeft',
-      'ControlRight',
-      'AltLeft',
-      'AltRight',
-      'MetaLeft',
-      'MetaRight',
-      'OSLeft',
-      'OSRight'
-    ];
-
     return (
-      modifierKeys.includes(key) ||
-      modifierCodes.includes(event.code)
+      key === 'control' ||
+      event.code === 'ControlLeft' ||
+      event.code === 'ControlRight'
     );
   }
 
@@ -531,7 +514,7 @@
             ? 'تم رصد اختصار تصوير الشاشة. تم حجب محتوى الصفحة.'
 
             : modifierPressed
-              ? 'استخدام مفاتيح Ctrl أو Alt أو Windows/Command غير مسموح أثناء عرض المحتوى.'
+              ? 'استخدام مفتاح Ctrl وحده غير مسموح أثناء عرض المحتوى.'
 
               : 'تم رصد اختصار غير مسموح به. تم حجب محتوى الصفحة.',
 
