@@ -3059,9 +3059,9 @@
             },
             {
                 id: 'certificates',
-                keywords: ['شهاده', 'شهادات', 'ca', 'سلطه التصديق', 'سلسله الثقه', 'chain of trust', 'توقيع رقمي', 'digital signature', 'عدم التنصل', 'non-repudiation', 'digicert'],
+                keywords: ['شهاده', 'شهادات', 'ca', 'certificate authority', 'certificate authorities', 'authority', 'سلطه التصديق', 'سلطة التصديق', 'سلسله الثقه', 'chain of trust', 'توقيع رقمي', 'digital signature', 'عدم التنصل', 'non-repudiation', 'digicert'],
                 answers: [
-                    'عشان تتأكد إن الموقع حقيقي ومش منتحل:<br>• الشهادة الرقمية تربط الهوية بـ <strong>Public Key</strong>.<br>• <strong>Certificate Authorities (CA)</strong> تصدرها وتبني <strong>Chain of Trust</strong>.<br>• <strong>Digital Signature</strong> يثبت سلامة الشهادة ويحقق <strong>Non-repudiation</strong>.',
+                    'سلطة التصديق <strong>Certificate Authority (CA)</strong> هي جهة موثوقة تتحقق من بيانات وملكية النطاق وفق إجراءاتها، ثم تصدر شهادة رقمية تربط اسم الموقع بمفتاحه العام وتوقّعها رقمياً. يفحص المتصفح توقيع الشهادة وصلاحيتها واسم النطاق وسلسلة الثقة قبل الوثوق بهوية الخادم. وهي لا تضمن أن محتوى الموقع نفسه آمن أو خالٍ من الاحتيال.',
                     'من غير <strong>Certificate Authorities (CA)</strong> و<strong>Digital Signature</strong>، أي مهاجم ممكن يزور هوية الخادم؛ و<strong>Chain of Trust</strong> هي اللي بتخلي المتصفح يثق في الشهادة قبل إتمام <strong>TLS Handshake</strong>.'
                 ]
             },
@@ -3207,8 +3207,15 @@
         function isFuzzyThanks(text) {
             const norm = normalizeArabic(text);
             const tokens = norm.split(' ').filter(Boolean);
-            if (tokens.length > 5) return false;
-            return tokens.some(tok => THANK_WORDS.some(t => fuzzyWordMatch(tok, t)));
+            if (!tokens.length || tokens.length > 5) return false;
+
+            // لا تستخدم المطابقة التقريبية هنا؛ لأنها قد تعتبر كلمات السؤال
+            // مثل «دور» كلمة شكر بالخطأ.
+            const exactThanks = new Set([
+                'شكرا', 'شكراً', 'متشكر', 'متشكره', 'تسلم', 'تسلمي',
+                'ثانكس', 'thanks', 'thank', 'thx', 'ممتاز', 'جامد', 'عاش', 'حلو'
+            ]);
+            return tokens.some(token => exactThanks.has(token));
         }
 
         function isExplicitlyOutOfScope(text) {
