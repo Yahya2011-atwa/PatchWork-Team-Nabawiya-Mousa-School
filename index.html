@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
-    <script src="shield-protect-v3.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>البرمجة والذكاء الاصطناعي | المشروع السادس: HTTPS/TLS</title>
@@ -76,7 +75,7 @@
             width: 100vw;
             height: 100vh;
             pointer-events: none;
-            z-index: 99999;
+            z-index: 99990;
             display: none;
         }
 
@@ -182,11 +181,16 @@
             85% { opacity: 1; transform: translateY(-50%) scale(1.05); }
             100% { right: 92%; opacity: 0; transform: translateY(-50%) scale(0.75); }
         }
+        @keyframes popupPop {
+            0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
 
         .animate-float { animation: floatY 5.2s ease-in-out infinite; }
         .animate-aura { animation: pulseAura 3.6s ease-in-out infinite; }
         .svg-flow { stroke-dasharray: 8 8; animation: dashFlow 1.4s linear infinite; }
         .packet-animate { animation: packetMoveRTL 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .ai-popup-enter { animation: popupPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
         /* تنسيق الجداول الفاخرة */
         .luxury-table th {
@@ -221,6 +225,46 @@
             border-color: #FDE68A;
             box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
         }
+
+        /* تنسيقات نافذة الذكاء الاصطناعي المنبثقة */
+        .ai-chat-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 4px;
+        }
+        .ai-chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.45);
+            border-radius: 999px;
+        }
+        @keyframes sectionSpotlight {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8), 0 0 40px rgba(56, 189, 248, 0.55); }
+            100% { box-shadow: 0 0 0 16px rgba(251, 191, 36, 0), 0 0 0 rgba(56, 189, 248, 0); }
+        }
+        .section-spotlight {
+            animation: sectionSpotlight 1.8s ease-out 2;
+            border-radius: 1.5rem;
+        }
+        /* تأثيرات فقاعة الرسالة الاستباقية ومؤشر التفكير */
+        @keyframes teaserFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .ai-teaser-bubble {
+            animation: popupPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards, teaserFloat 3.8s ease-in-out 0.4s infinite;
+        }
+        @keyframes aiTypingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+        .ai-typing-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #FBBF24;
+            animation: aiTypingBounce 1.2s infinite ease-in-out;
+        }
+        .ai-typing-dot:nth-child(2) { animation-delay: 0.16s; background: #38BDF8; }
+        .ai-typing-dot:nth-child(3) { animation-delay: 0.32s; background: #10B981; }
     </style>
 </head>
 <body class="cyber-grid-bg selection:bg-gold-500 selection:text-navy-950">
@@ -429,7 +473,7 @@
                         </h1>
                     </div>
 
-                    <!-- نص الغلاف الكامل والحرفي من صفحة 1 و 25 -->
+                    <!-- نص الغلاف الكامل -->
                     <div class="glass-card tilt-card rounded-3xl p-6 sm:p-7 border-r-4 border-r-gold-500 relative">
                         <span class="absolute top-3 left-4 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold">الغلاف</span>
                         <p class="text-slate-100 text-base sm:text-lg leading-relaxed font-medium">
@@ -467,7 +511,6 @@
                                     <stop offset="100%" stop-color="#040814"/>
                                 </linearGradient>
                             </defs>
-                            <!-- شريط المتصفح -->
                             <g transform="translate(50, 46)">
                                 <rect width="280" height="46" rx="14" fill="#070D1F" stroke="url(#gGold)" stroke-width="2.2"/>
                                 <circle cx="24" cy="23" r="5.5" fill="#EF4444"/>
@@ -476,20 +519,16 @@
                                 <rect x="80" y="10" width="184" height="26" rx="8" fill="#040814" stroke="#38BDF8" stroke-width="1.4"/>
                                 <text x="172" y="27" text-anchor="middle" fill="#10B981" font-family="monospace" font-weight="bold" font-size="13.5">🔒 https://tls-1.3</text>
                             </g>
-                            <!-- الدرع الذهبي -->
                             <path d="M190 108 L286 144 L286 222 C286 282 244 328 190 350 C136 328 94 282 94 222 L94 144 Z" fill="url(#gNavy)" stroke="url(#gGold)" stroke-width="5"/>
                             <path d="M190 122 L272 154 L272 220 C272 273 236 313 190 332 C144 313 108 273 108 220 L108 154 Z" fill="none" stroke="#38BDF8" stroke-width="1.8" class="svg-flow"/>
-                            <!-- القفل -->
                             <g transform="translate(150, 156)">
                                 <path d="M20 40 V25 C20 10 60 10 60 25 V40" fill="none" stroke="url(#gGold)" stroke-width="8.5" stroke-linecap="round"/>
                                 <rect x="8" y="38" width="64" height="52" rx="12" fill="url(#gGold)"/>
                                 <circle cx="40" cy="59" r="6.5" fill="#040814"/>
                                 <path d="M36 63 L44 63 L46 77 L34 77 Z" fill="#040814"/>
                             </g>
-                            <!-- شارة HTTPS -->
                             <rect x="130" y="262" width="120" height="30" rx="9" fill="#0EA5E9" fill-opacity="0.22" stroke="#38BDF8" stroke-width="1.6"/>
                             <text x="190" y="282" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="15">HTTPS / TLS</text>
-                            <!-- أيقونات جانبية -->
                             <g transform="translate(24, 200)">
                                 <rect width="48" height="48" rx="14" fill="#070D1F" stroke="#38BDF8" stroke-width="1.8"/>
                                 <text x="24" y="31" text-anchor="middle" font-size="22">🔑</text>
@@ -537,7 +576,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-            <!-- الطالب الأول -->
             <div onclick="scrollToSection('student1')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
                 <span class="absolute top-0 left-0 bg-gold-500 text-navy-950 font-heading font-black text-xs px-3 py-1 rounded-br-xl">10</span>
                 <div>
@@ -551,7 +589,6 @@
                 </div>
             </div>
 
-            <!-- الطالب الثاني -->
             <div onclick="scrollToSection('student2')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
                 <div>
                     <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🔐</div>
@@ -564,7 +601,6 @@
                 </div>
             </div>
 
-            <!-- الطالب الثالث -->
             <div onclick="scrollToSection('student3')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
                 <div>
                     <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">📜</div>
@@ -577,7 +613,6 @@
                 </div>
             </div>
 
-            <!-- الطالب الرابع -->
             <div onclick="scrollToSection('student4')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
                 <div>
                     <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">📊</div>
@@ -590,7 +625,6 @@
                 </div>
             </div>
 
-            <!-- الطالب الخامس -->
             <div onclick="scrollToSection('student5')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
                 <div>
                     <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🛡️</div>
@@ -699,7 +733,6 @@
             <span class="w-10 h-10 rounded-full bg-gold-500 text-navy-950 font-heading font-black flex items-center justify-center">2</span>
         </div>
 
-        <!-- نص المقدمة الكامل -->
         <div class="glass-card rounded-3xl p-6 sm:p-9 mb-10 border border-gold-500/30 space-y-5 text-slate-100 text-base sm:text-lg leading-relaxed">
             <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-cyber-400 border-b border-white/10 pb-3">
                 آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)
@@ -716,12 +749,11 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <!-- زوايا البحث -->
             <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8">
                 <div class="flex items-center gap-3 mb-6">
                     <span class="w-11 h-11 rounded-xl bg-cyber-500/20 border border-cyber-400 flex items-center justify-center text-2xl">🧭</span>
                     <div>
-                        <span class="text-xs text-gold-400 font-bold">موضوع البحث المختار : المشروع السادس (آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت HTTPS/TLS)</span>
+                        <span class="text-xs text-gold-400 font-bold">موضوع البحث المختار : المشروع السادس (HTTPS/TLS)</span>
                         <h3 class="font-heading font-extrabold text-xl text-white">زوايا البحث :</h3>
                     </div>
                 </div>
@@ -744,7 +776,6 @@
                 </div>
             </div>
 
-            <!-- أسباب اختيار الموضوع -->
             <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8">
                 <div class="flex items-center gap-3 mb-6">
                     <span class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400 flex items-center justify-center text-2xl">💡</span>
@@ -797,7 +828,6 @@
             <span class="px-4 py-1.5 rounded-full bg-cyber-500/20 border border-cyber-400 text-cyber-300 font-bold text-sm">المحتوى | 4 - 7</span>
         </div>
 
-        <!-- أولاً: مفهوم بروتوكول HTTPS والركائز الأمنية -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
             <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-gold-400 mb-4">
                 أولاً: مفهوم بروتوكول HTTPS وأهميته في أمن الويب :
@@ -825,7 +855,6 @@
             </div>
         </div>
 
-        <!-- ثانياً: مراحل مصافحة TLS التفاعلية -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-gold-400">
@@ -903,7 +932,6 @@
             </div>
         </div>
 
-        <!-- ثالثاً: جدول المقارنة + رابعاً: دور TLS والحدود الأمنية -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
             <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8">
                 <h3 class="font-heading font-extrabold text-xl text-gold-400 mb-4">
@@ -963,8 +991,7 @@
             </div>
         </div>
 
-        <!-- خامساً: مختبر الطالب الأول الحي المتطور -->
-        <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-cyber-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
+        <div id="lab-http-tls" class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-cyber-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
                     <span class="px-3 py-1 rounded-full bg-cyber-500/20 text-cyber-300 text-xs font-bold">خامساً: المخرج التطبيقي للطالب الأول (صفحة الويب التفاعلية)</span>
@@ -1160,7 +1187,6 @@
             </div>
         </div>
 
-        <!-- سادساً: مختبر الطالب الثاني التفاعلي -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-gold-400/60 bg-gradient-to-br from-navy-850 to-navy-950">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <div>
@@ -1958,15 +1984,82 @@
     </footer>
 
     <!-- ========================================================= -->
-    <!-- السكربتات التفاعلية المتكاملة + مؤشر النار الصفراء الناعمة -->
+    <!-- مساعد الذكاء الاصطناعي العائم (Minimal Glassmorphic Popup) -->
+    <!-- ========================================================= -->
+    <div id="ai-floating-root" class="fixed bottom-16 lg:bottom-6 left-0 z-50 flex flex-col items-start gap-3">
+        <!-- نافذة الشات المنبثقة البسيطة والأنيقة -->
+        <div id="ai-popup-panel" class="hidden ai-popup-enter w-[calc(100vw-0.75rem)] sm:w-[390px] md:w-[415px] max-h-[75vh] sm:max-h-[590px] rounded-3xl bg-navy-950/92 backdrop-blur-2xl border border-gold-400/35 shadow-[0_24px_70px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden">
+            <!-- رأس النافذة -->
+            <div class="px-4 py-3 bg-gradient-to-l from-navy-800/85 via-navy-900/95 to-navy-950 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-500 to-cyber-400 text-navy-950 flex items-center justify-center text-lg font-black shrink-0 shadow-[0_0_16px_rgba(251,191,36,0.35)]">
+                        ✦
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="font-heading font-black text-sm text-white truncate">مساعد المشروع</h3>
+                            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-bold shrink-0">ذكي</span>
+                        </div>
+                        <p id="ai-engine-status" class="text-[11px] text-cyber-300 truncate">Gemini AI • جاهز للاتصال</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="clearAIChat()" title="مسح المحادثة" class="w-8 h-8 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-white/10 text-slate-300 hover:text-gold-300 text-xs font-bold transition">↺</button>
+                    <button onclick="toggleAIMopExpand()" id="ai-expand-btn" title="تكبير/تصغير" class="hidden sm:flex items-center justify-center w-8 h-8 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-white/10 text-slate-300 hover:text-cyber-300 text-xs font-bold transition">⤢</button>
+                    <button onclick="toggleAIPopup(false)" title="إغلاق" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold transition">✕</button>
+                </div>
+            </div>
+
+            <!-- منطقة الرسائل (تصميم نظيف بدون شريط اقتراحات) -->
+            <div id="ai-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 ai-chat-scroll text-[13.5px] leading-relaxed">
+                <div class="p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 text-slate-100">
+                    <p class="font-heading font-bold text-gold-300 text-xs mb-1">✦ مساعد المشروع</p>
+                    <p>أهلاً! 👋 أنا مساعد المشروع السادس. عند تفعيل الاتصال الآمن أقدر أجاوبك بنموذج Gemini، مع الاستناد إلى محتوى المشروع نفسه. ولو الاتصال غير مضبوط، أستخدم قاعدة المعرفة المحلية للمشروع.</p>
+                    <div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">
+                        تم التطوير بواسطة الطلاب الـ 5 (فريق PatchWork بمجمع مدارس نبوية موسى بمدينة الشروق): يحيى عطوه، يحيى رمضان، يوسف غمري، يوسف إبراهيم، محمد سلامة • تحت إشراف <strong class="text-gold-300">م \ وائل عمر محمد</strong> • ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط الاعتماد السفلي المختصر -->
+            <div class="px-3 py-1.5 bg-navy-900/80 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug shrink-0">
+                تطوير الطلاب الـ 5 (PatchWork) • إشراف: <span class="text-gold-300 font-semibold">م \ وائل عمر محمد</span> • المديرة: <span class="text-cyber-300 font-semibold">همت محمد قنديل</span>
+            </div>
+
+            <!-- صندوق الإدخال -->
+            <form id="ai-chat-form" onsubmit="handleAISubmit(event)" class="p-2.5 bg-navy-950 border-t border-white/10 flex items-center gap-2 shrink-0">
+                <input id="ai-input" type="text" autocomplete="off" placeholder="اسأل أو اطلب مكان قسم..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-gold-400/60 transition">
+                <button type="submit" id="ai-send-btn" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-heading font-black text-sm hover:brightness-110 transition shrink-0">
+                    إرسال
+                </button>
+            </form>
+        </div>
+
+        <!-- فقاعة الرسالة الاستباقية الذكية (تظهر وهو مقفول وتتغير حسب القسم الحالي) -->
+        <div id="ai-teaser-bubble" class="ai-teaser-bubble relative max-w-[270px] sm:max-w-[295px] rounded-2xl rounded-br-sm bg-navy-900/95 backdrop-blur-xl border border-gold-400/45 shadow-[0_14px_34px_rgba(0,0,0,0.75)] px-3.5 py-2.5 text-right">
+            <button onclick="dismissAITeaser(event)" aria-label="إغلاق التلميح" class="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-navy-800 hover:bg-rose-500/80 border border-white/20 text-slate-200 hover:text-white text-[10px] font-bold flex items-center justify-center transition shadow">✕</button>
+            <div onclick="openChatFromTeaser()" class="cursor-pointer group flex items-start gap-2">
+                <span class="text-gold-400 text-sm leading-none mt-0.5 shrink-0">✦</span>
+                <p id="ai-teaser-text" class="text-[12px] text-slate-100 leading-snug font-semibold group-hover:text-gold-300 transition">
+                    أهلاً! اسألني عن أي جزء في مشروع HTTPS/TLS.
+                </p>
+            </div>
+        </div>
+
+        <!-- زر البوب أب العائم (FAB) -->
+        <button id="ai-toggle-btn" onclick="toggleAIPopup()" aria-label="فتح مساعد الذكاء الاصطناعي" class="group relative flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-gradient-to-l from-gold-400 via-amber-500 to-cyber-400 text-navy-950 font-heading font-black text-sm shadow-[0_12px_35px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 transition-all border border-gold-200/80">
+            <span class="text-lg leading-none">✦</span>
+            <span class="hidden sm:inline">مساعد المشروع</span>
+            <span class="absolute -top-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-navy-950"></span>
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- السكربتات التفاعلية المتكاملة + مؤشر النار + المساعد الذكي -->
     <!-- ========================================================= -->
     <script>
         /**
          * نظام مؤشر الماوس المخصص ذو اللهب الأصفر الناعم (Canvas Overlay)
-         * - حجم صغير وأنيق مستوحى من شكل السهم الكلاسيكي مع حواف ناعمة غير حادة
-         * - ألوان صفراء/ذهبية متناغمة مع هوية الموقع (#FFFBEB, #FDE68A, #FBBF24, #F59E0B)
-         * - تذبذب عضوي للهب + جزيئات شرر صاعدة + Fade-in / Fade-out عند التوقف أو مغادرة النافذة
-         * - يتعطل تلقائياً على شاشات اللمس / الأجهزة ذات المؤشر غير الدقيق
          */
         function initFlameCursorCanvas() {
             const canvas = document.getElementById('flame-cursor-canvas');
@@ -2038,14 +2131,12 @@
                     life: 1,
                     decay: explosion ? (0.022 + Math.random() * 0.02) : (burst ? (0.032 + Math.random() * 0.025) : (0.022 + Math.random() * 0.022)),
                     color: palette[Math.floor(Math.random() * palette.length)],
-                    isEmber: Math.random() < 0.25,
                     explosion
                 });
             }
 
             window.addEventListener('pointermove', (e) => {
                 if (e.pointerType && e.pointerType !== 'mouse') return;
-                // تجميد التتبع والحركة بالكامل أثناء فترة الانفجار والإخفاء
                 if (pointer.detonated) return;
                 pointer.prevX = pointer.x;
                 pointer.prevY = pointer.y;
@@ -2076,9 +2167,9 @@
                 }
             }, { passive: true });
 
-            // انفجار المؤشر عند الكليك يمين وإخفاؤه وتجميد حركته لمدة 3 ثوانٍ
             window.addEventListener('contextmenu', (e) => {
                 if (e.pointerType && e.pointerType !== 'mouse') return;
+                if (e.target && e.target.closest && e.target.closest('#ai-floating-root')) return;
                 e.preventDefault();
 
                 const blastX = pointer.detonated ? pointer.renderX : (e.clientX || pointer.x);
@@ -2124,18 +2215,10 @@
                 pointer.targetOpacity = 0;
             });
 
-            /**
-             * رسم مسار السهم الكلاسيكي بحواف دائرية ناعمة (بدون زوايا حادة)
-             */
             function traceSoftPointerPath(ctx, scale = 1) {
                 const pts = [
-                    [0, 0],
-                    [0, 21.5],
-                    [5.3, 16.8],
-                    [9.6, 25.2],
-                    [13.4, 23.4],
-                    [9.1, 15.1],
-                    [16.6, 15.1]
+                    [0, 0], [0, 21.5], [5.3, 16.8], [9.6, 25.2],
+                    [13.4, 23.4], [9.1, 15.1], [16.6, 15.1]
                 ].map(([x, y]) => [x * scale, y * scale]);
 
                 ctx.beginPath();
@@ -2156,7 +2239,6 @@
             function renderFlameCursor(now) {
                 ctx.clearRect(0, 0, width, height);
 
-                // Fade-out سلس عند التوقف عن الحركة أو مغادرة النافذة، وإبقاء الشفافية 0 أثناء الانفجار
                 const idleMs = now - pointer.lastMoveTime;
                 if (pointer.detonated || !pointer.inside) {
                     pointer.targetOpacity = 0;
@@ -2175,7 +2257,6 @@
                 }
                 pointer.clickPulse *= 0.88;
 
-                // تحديث ورسم جزيئات اللهب والشرر المتلاشية (تستمر حتى بعد إخفاء المؤشر)
                 for (let i = particles.length - 1; i >= 0; i--) {
                     const p = particles[i];
                     p.x += p.vx;
@@ -2205,7 +2286,6 @@
                     ctx.restore();
                 }
 
-                // توليد لهب خفيف متذبذب حول المؤشر أثناء ظهوره فقط
                 if (!pointer.detonated && pointer.opacity > 0.25 && Math.random() < 0.45) {
                     spawnFlameParticle(pointer.renderX + 6, pointer.renderY + 11, false, false);
                 }
@@ -2219,37 +2299,6 @@
                     ctx.translate(pointer.renderX, pointer.renderY);
                     ctx.globalAlpha = pointer.opacity;
 
-                    // حلقة عدّ تنازلي خفيفة جداً أثناء التجميد (3 ثوانٍ)
-                    if (pointer.locked) {
-                        const elapsed = now - pointer.lockStartTime;
-                        const remainingRatio = Math.max(0, 1 - elapsed / pointer.lockDuration);
-                        const ringCenterX = 8 * scale;
-                        const ringCenterY = 12 * scale;
-                        const ringRadius = 21 * scale;
-
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.arc(ringCenterX, ringCenterY, ringRadius, 0, Math.PI * 2);
-                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
-                        ctx.lineWidth = 2.2;
-                        ctx.stroke();
-
-                        ctx.beginPath();
-                        ctx.arc(
-                            ringCenterX,
-                            ringCenterY,
-                            ringRadius,
-                            -Math.PI / 2,
-                            -Math.PI / 2 + Math.PI * 2 * remainingRatio
-                        );
-                        ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
-                        ctx.lineWidth = 2.4;
-                        ctx.lineCap = 'round';
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-
-                    // هالة صفراء ناعمة جداً خلف السهم
                     const auraGrad = ctx.createRadialGradient(8 * scale, 12 * scale, 1, 8 * scale, 12 * scale, 22 * scale * flicker);
                     auraGrad.addColorStop(0, 'rgba(255, 251, 235, 0.55)');
                     auraGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.34)');
@@ -2259,12 +2308,8 @@
                     ctx.arc(8 * scale, 12 * scale, 22 * scale * flicker, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // طبقة اللهب الأصفر الخارجية الناعمة
                     ctx.save();
-                    ctx.translate(
-                        Math.sin(t * 1.9) * 1.1,
-                        -1.5 + Math.cos(t * 2.7) * 1.3
-                    );
+                    ctx.translate(Math.sin(t * 1.9) * 1.1, -1.5 + Math.cos(t * 2.7) * 1.3);
                     ctx.scale(1 + Math.sin(t * 3.1) * 0.05, 1 + Math.cos(t * 2.2) * 0.07);
                     traceSoftPointerPath(ctx, scale * 1.04);
                     ctx.lineJoin = 'round';
@@ -2276,7 +2321,6 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    // ألسنة لهب علوية ناعمة متذبذبة أعلى السهم
                     const flameTips = [
                         { x: 1.5, y: -4.5, rx: 3.4, ry: 7.2, phase: 0.4 },
                         { x: 7.5, y: -2.2, rx: 2.8, ry: 5.5, phase: 1.8 },
@@ -2288,39 +2332,26 @@
                         const sway = Math.sin(t * 2.6 + tip.phase) * 1.6;
                         const stretch = 1 + Math.cos(t * 3.4 + tip.phase) * 0.22;
                         const g = ctx.createRadialGradient(
-                            (tip.x + sway) * scale,
-                            tip.y * scale,
-                            0.5,
-                            (tip.x + sway) * scale,
-                            tip.y * scale,
-                            tip.ry * scale * stretch
+                            (tip.x + sway) * scale, tip.y * scale, 0.5,
+                            (tip.x + sway) * scale, tip.y * scale, tip.ry * scale * stretch
                         );
                         g.addColorStop(0, 'rgba(255, 251, 235, 0.85)');
                         g.addColorStop(0.55, 'rgba(253, 230, 138, 0.55)');
                         g.addColorStop(1, 'rgba(245, 158, 11, 0)');
                         ctx.fillStyle = g;
                         ctx.beginPath();
-                        ctx.ellipse(
-                            (tip.x + sway) * scale,
-                            tip.y * scale,
-                            tip.rx * scale,
-                            tip.ry * scale * stretch,
-                            sway * 0.12,
-                            0,
-                            Math.PI * 2
-                        );
+                        ctx.ellipse((tip.x + sway) * scale, tip.y * scale, tip.rx * scale, tip.ry * scale * stretch, sway * 0.12, 0, Math.PI * 2);
                         ctx.fill();
                     });
                     ctx.restore();
 
-                    // جسم المؤشر الكلاسيكي الناعم
                     traceSoftPointerPath(ctx, scale);
-                    ctx.fillStyle = pointer.locked ? '#1B3163' : '#070D1F';
+                    ctx.fillStyle = '#070D1F';
                     ctx.fill();
                     ctx.lineJoin = 'round';
                     ctx.lineCap = 'round';
                     ctx.lineWidth = 2.1;
-                    ctx.strokeStyle = pointer.locked ? '#FBBF24' : '#FDE68A';
+                    ctx.strokeStyle = '#FDE68A';
                     ctx.stroke();
 
                     ctx.restore();
@@ -2334,7 +2365,6 @@
 
         const sectionIds = ['cover', 'team', 'toc', 'intro', 'student1', 'student2', 'student3', 'student4', 'student5', 'references', 'conclusion'];
 
-        // 1. التنقل السلس بين الأقسام
         function scrollToSection(id) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -2371,7 +2401,6 @@
             });
         }
 
-        // 2. تصفية عرض المشروع
         function filterProjectView(mode, clickedBtn) {
             document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active-filter'));
             if (clickedBtn) clickedBtn.classList.add('active-filter');
@@ -2396,7 +2425,6 @@
             }
         }
 
-        // 3. قائمة الفهرس الجانبية السريعة
         function toggleDrawer() {
             const drawer = document.getElementById('nav-drawer');
             const overlay = document.getElementById('nav-drawer-overlay');
@@ -2410,7 +2438,6 @@
             }
         }
 
-        // 4. تتبع التمرير + تحريكات الظهور المتدرج
         window.addEventListener('scroll', () => {
             const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
             const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -2430,7 +2457,6 @@
             });
         });
 
-        // 5. تأثير 3D Tilt تفاعلي على البطاقات
         document.querySelectorAll('.tilt-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
@@ -2443,7 +2469,6 @@
             });
         });
 
-        // 6. خلفية Canvas سيبرانية تفاعلية مع الماوس
         function initCyberCanvas() {
             const canvas = document.getElementById('cyber-canvas');
             if (!canvas) return;
@@ -2519,7 +2544,7 @@
             animate();
         }
 
-        // 7. التفاعل في قسم الطالب الأول
+        // المختبرات التفاعلية (الطلاب 1 - 5)
         function highlightTimelineCard(num) {
             document.querySelectorAll('.tl-card').forEach((c, idx) => {
                 if (idx + 1 === num) {
@@ -2539,6 +2564,7 @@
         let sim1Mode = 'HTTP';
         function setSim1Mode(mode) {
             sim1Mode = mode;
+            aiSessionVars.sim1Mode = mode;
             const btnHttp = document.getElementById('btn-mode-http');
             const btnHttps = document.getElementById('btn-mode-https');
             const bar = document.getElementById('sim1-browser-bar');
@@ -2626,11 +2652,11 @@
             }
         }
 
-        // 8. مختبر الطالب الثاني
         let sessionKey = '';
         function hybridStep1() {
             const chars = 'ABCDEF0123456789';
             sessionKey = 'AES-' + Array.from({length: 8}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            aiSessionVars.hybridKeyGenerated = true;
             document.getElementById('h-step1-out').textContent = sessionKey;
             document.getElementById('btn-h-step2').disabled = false;
         }
@@ -2662,6 +2688,7 @@
         }
         function resetHybridLab() {
             sessionKey = '';
+            aiSessionVars.hybridKeyGenerated = false;
             document.getElementById('h-step1-out').textContent = '---';
             document.getElementById('h-step2-out').textContent = '---';
             document.getElementById('h-step3-out').textContent = '---';
@@ -2675,7 +2702,6 @@
             document.getElementById('h-live-plain').textContent = 'بانتظار الرسالة...';
         }
 
-        // 9. مختبر الطالب الثالث
         function testCertScenario(type) {
             const out = document.getElementById('cert-scenario-output');
             if (type === 'valid') {
@@ -2714,7 +2740,6 @@
             box.textContent = info[field];
         }
 
-        // 10. الاستبيان التفاعلي والرسوم البيانية للطالب الرابع
         let gapPct = 68, domainPct = 74, warnPct = 85;
         function submitSurvey(e) {
             e.preventDefault();
@@ -2725,6 +2750,9 @@
             if (fd.get('q3') === 'correct') score++;
             if (fd.get('q4') === 'correct') score++;
             if (fd.get('q5') === 'correct') score++;
+
+            aiSessionVars.lastSurveyScore = `${score}/5`;
+            aiSessionVars.surveyCompleted = true;
 
             gapPct = fd.get('q2') === 'wrong1' ? Math.min(99, gapPct + 1) : Math.max(10, gapPct - 1);
             domainPct = fd.get('q3') === 'wrong1' ? Math.min(99, domainPct + 1) : Math.max(10, domainPct - 1);
@@ -2770,8 +2798,8 @@
             }
         }
 
-        // 11. رادار كشف التصيد والمصادقة الثنائية 2FA للطالب الخامس
         function inspectUrl(kind) {
+            aiSessionVars.lastInspectedUrl = kind === 'fake1' ? 'g00gle.com (مزيف)' : (kind === 'fake2' ? 'bank-misr-login-verify.com (منتحل)' : 'google.com (أصلي)');
             const res = document.getElementById('url-inspector-result');
             if (kind === 'fake1') {
                 res.className = 'mt-4 p-3 rounded-xl bg-rose-950/90 border border-rose-500 text-xs text-rose-200 leading-relaxed';
@@ -2803,6 +2831,7 @@
             const val = document.getElementById('tfa-code-input').value.trim();
             const res = document.getElementById('tfa-result');
             if (val === current2FAToken || val === '743926' || val === '123456') {
+                aiSessionVars.verified2FA = true;
                 res.className = 'mt-4 p-3 rounded-xl bg-emerald-950/90 border border-emerald-400 text-xs text-emerald-200 leading-relaxed';
                 res.innerHTML = '🛡️ <strong>تمت المصادقة الثنائية بنجاح!</strong> اجتمعت كلمة المرور (المعرفة) + الرمز المؤقت (الحيازة) لحماية حسابك بالكامل.';
             } else {
@@ -2811,15 +2840,905 @@
             }
         }
 
-        // التهيئة عند التحميل
-        window.addEventListener('load', () => {
-            document.querySelectorAll('.reveal').forEach(sec => {
-                if (sec.getBoundingClientRect().top < window.innerHeight) {
-                    sec.classList.add('active');
+        // =========================================================
+        // مساعد ذكي متكامل مع تطبيع العربية وذكر المطورين في كل رد
+        // =========================================================
+        // مساعد ذكي متطور: Fuzzy Matching + ردود متنوعة + فقاعة استباقية + أزرار تنقل
+        // =========================================================
+        const PROJECT_CREDITS_VARIANTS = [
+            `<div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">بالمناسبة، المشروع ده من إبداع طلاب <strong class="text-gold-300">فريق PatchWork</strong> الخمسة بمدارس نبوية موسى بالشروق (يحيى عطوه، يحيى رمضان، يوسف غمري، يوسف إبراهيم، محمد سلامة) وتحت إشراف <strong class="text-gold-300">م \\ وائل عمر محمد</strong> ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.</div>`,
+            `<div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">مع تحيات مطوري الموقع — الطلاب الـ 5 (<strong class="text-gold-300">PatchWork</strong>: يحيى محمد السيد عطوه، يحيى محمد رمضان محمد، يوسف محمد غمري عبد السميع، يوسف احمد رمضان إبراهيم، محمد احمد سلامة مصيلحي) بإشراف <strong class="text-gold-300">م \\ وائل عمر محمد</strong> ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.</div>`,
+            `<div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">شغل وتطوير طلاب فريق <strong class="text-gold-300">PatchWork</strong> بمجمع مدارس نبوية موسى بمدينة الشروق (يحيى عطوه • يحيى رمضان • يوسف غمري • يوسف إبراهيم • محمد سلامة) تحت رعاية <strong class="text-gold-300">م \\ وائل عمر محمد</strong> والمديرة <strong class="text-cyber-300">همت محمد قنديل</strong>.</div>`,
+            `<div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">كل التقدير لطلابنا الـ 5 في <strong class="text-gold-300">فريق PatchWork</strong> (يحيى عطوه، يحيى رمضان، يوسف غمري، يوسف إبراهيم، محمد سلامة) اللي طوروا التجربة دي تحت إشراف <strong class="text-gold-300">م \\ وائل عمر محمد</strong> ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.</div>`
+        ];
+
+        const lastPickedIndex = {};
+        function pickVaried(poolKey, arr) {
+            if (!arr || !arr.length) return '';
+            if (arr.length === 1) return arr[0];
+            let idx = Math.floor(Math.random() * arr.length);
+            if (lastPickedIndex[poolKey] === idx) {
+                idx = (idx + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+            }
+            lastPickedIndex[poolKey] = idx;
+            return arr[idx];
+        }
+
+        function getCreditsFooter() { return ''; }
+
+        // ضع رابط Cloudflare Worker بعد نشره. لا تضع مفتاح Gemini هنا أبداً.
+        // مثال: https://https-tls-ai.YOUR-SUBDOMAIN.workers.dev
+        const AI_API_ENDPOINT = 'https://https-tls-assistant.y2020atwa.workers.dev';
+        const aiRemoteHistory = [];
+        let aiRemoteFailed = false;
+
+        function getProjectContextForAI() {
+            const sections = [...document.querySelectorAll('.project-section')];
+            return sections.map(section => {
+                const title = section.querySelector('h1,h2,h3')?.innerText?.trim() || section.id;
+                const content = section.innerText.replace(/\s+/g, ' ').trim();
+                return `\n[${title}]\n${content}`;
+            }).join('\n').slice(0, 26000);
+        }
+
+        function renderAIText(text) {
+            let safe = escapeHTML(String(text || '').trim());
+            safe = safe.replace(/^###?\s+(.+)$/gm, '<strong>$1</strong>')
+                       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                       .replace(/^\s*[-•]\s+/gm, '• ')
+                       .replace(/\n/g, '<br>');
+            return safe;
+        }
+
+        async function askRemoteAI(question) {
+            if (!AI_API_ENDPOINT) return null;
+            const response = await fetch(`${AI_API_ENDPOINT.replace(/\/$/, '')}/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question,
+                    history: aiRemoteHistory.slice(-10),
+                    projectContext: getProjectContextForAI()
+                }),
+                signal: AbortSignal.timeout(45000)
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+            if (!data.answer) throw new Error('لم يصل رد من نموذج الذكاء الاصطناعي.');
+            aiRemoteHistory.push({ role: 'user', text: question });
+            aiRemoteHistory.push({ role: 'model', text: data.answer });
+            if (aiRemoteHistory.length > 12) aiRemoteHistory.splice(0, aiRemoteHistory.length - 12);
+            return data.answer;
+        }
+
+        const aiSessionVars = {
+            userName: null,
+            pendingNavTarget: null,
+            pendingNavLabel: null,
+            currentSection: 'cover',
+            teaserDismissed: false,
+            sim1Mode: 'HTTP',
+            hybridKeyGenerated: false,
+            lastSurveyScore: null,
+            lastMatchedSection: null,
+            surveyCompleted: false,
+            lastInspectedUrl: null,
+            verified2FA: false
+        };
+
+        /** تطبيع عميق للنصوص العربية + إزالة التطويل وتكرار الحروف */
+        function normalizeArabic(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/ـ+/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/ؤ/g, 'و')
+                .replace(/ئ/g, 'ي')
+                .replace(/[\u064B-\u065F]/g, '')
+                .replace(/[إٱ]/g, 'ا')
+                .replace(/([^\s])\1{2,}/g, '$1$1')
+                .replace(/[؟?!.,،؛:"'()[\]{}\\\/|_+=~`@#$%^&*-]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        /** دالة مسافة ليفنشتاين (Levenshtein Distance) للمطابقة التقريبية */
+        function levenshteinDistance(a, b) {
+            const m = a.length, n = b.length;
+            if (!m) return n;
+            if (!n) return m;
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) dp[i][0] = i;
+            for (let j = 0; j <= n; j++) dp[0][j] = j;
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[m][n];
+        }
+
+        function fuzzyWordMatch(word, target) {
+            const w = normalizeArabic(word).replace(/([^\s])\1+/g, '$1');
+            const t = normalizeArabic(target).replace(/([^\s])\1+/g, '$1');
+            if (!w || !t) return false;
+            if (w === t || w.includes(t) || t.includes(w)) return true;
+            const maxDist = t.length <= 3 ? 1 : (t.length <= 6 ? 2 : 2);
+            return levenshteinDistance(w, t) <= maxDist;
+        }
+
+        const SECTION_TEASERS = {
+            cover: { text: 'تحب أساعدك بخصوص مقدمة المشروع السادس وآليات HTTPS / TLS؟', prompt: 'اشرحلي فكرة المشروع بسرعة' },
+            team: { text: 'تحب أساعدك بخصوص أدوار الطلاب الـ 5 في فريق PatchWork؟', prompt: 'مين الطلاب الـ 5 والمشرف ومديرة المدرسة؟' },
+            toc: { text: 'تحب أساعدك بخصوص الوصول السريع لأي قسم من الفهرس؟', prompt: 'فين الاستبيان؟' },
+            intro: { text: 'تحب أساعدك بخصوص المقدمة وزوايا البحث وأسباب اختيار HTTPS / TLS؟', prompt: 'اشرحلي أهمية HTTPS و TLS' },
+            student1: { text: 'تحب أساعدك بخصوص محاكي نفق الاتصال ومراحل TLS Handshake؟', prompt: 'اشرحلي TLS Handshake و Client Hello و Server Hello' },
+            student2: { text: 'تحب أساعدك بخصوص Symmetric Encryption و Asymmetric Encryption و Hybrid Encryption؟', prompt: 'اشرحلي الفرق بين التشفير المتماثل وغير المتماثل والتشفير الهجين' },
+            student3: { text: 'تحب أساعدك بخصوص Certificate Authorities (CA) و Chain of Trust و Digital Signature؟', prompt: 'اشرحلي الشهادات الرقمية و CA و Digital Signature' },
+            student4: { text: 'تحب أساعدك بخصوص الاستبيان والرسوم البيانية الحية؟', prompt: 'اشرحلي الاستبيان ونتائجه' },
+            student5: { text: 'تحب أساعدك بخصوص المصادقة الثنائية 2FA ورادار التصيد Phishing؟', prompt: 'هل علامة القفل كافية للحماية و 2FA و MFA؟' },
+            references: { text: 'تحب أساعدك بخصوص المصادر والمراجع المعتمدة للمشروع؟', prompt: 'ايه مصادر المشروع؟' },
+            conclusion: { text: 'تحب أساعدك بخصوص خلاصة المشروع وتكديس طبقات الحماية؟', prompt: 'لخصلي المشروع كله في نقطتين' }
+        };
+
+        function updateAITeaserForSection(sectionId) {
+            if (!sectionId) return;
+            const prevSection = aiSessionVars.currentSection;
+            aiSessionVars.currentSection = sectionId;
+            const bubble = document.getElementById('ai-teaser-bubble');
+            const textEl = document.getElementById('ai-teaser-text');
+            const panel = document.getElementById('ai-popup-panel');
+            if (!bubble || !textEl) return;
+
+            const info = SECTION_TEASERS[sectionId] || SECTION_TEASERS.cover;
+            textEl.textContent = info.text;
+
+            if (prevSection && prevSection !== sectionId) {
+                aiSessionVars.teaserDismissed = false;
+            }
+
+            const isPanelOpen = panel && !panel.classList.contains('hidden');
+            if (!isPanelOpen && !aiSessionVars.teaserDismissed) {
+                bubble.classList.remove('hidden');
+            }
+        }
+
+        function dismissAITeaser(e) {
+            if (e) e.stopPropagation();
+            aiSessionVars.teaserDismissed = true;
+            document.getElementById('ai-teaser-bubble')?.classList.add('hidden');
+        }
+
+        function openChatFromTeaser() {
+            const info = SECTION_TEASERS[aiSessionVars.currentSection] || SECTION_TEASERS.cover;
+            toggleAIPopup(true);
+            setTimeout(() => sendQuickAI(info.prompt), 180);
+        }
+
+        const SECTION_LOCATIONS = [
+            { id: 'cover', label: 'الغلاف والافتتاحية', desc: 'في أعلى الصفحة الرئيسية (البداية) مع رسم القفل التفاعلي ونبذة المشروع.', keys: ['الغلاف', 'البدايه', 'الرئيسيه', 'cover'] },
+            { id: 'team', label: 'قسم أعضاء الفريق والطلاب الـ 5', desc: 'بعد الغلاف مباشرة في بطاقات الفريق الخمس.', keys: ['الاعضاء', 'الفريق', 'الطلاب', 'المشرف', 'المديره', 'team'] },
+            { id: 'toc', label: 'فهرس المشروع الكامل', desc: 'بعد قسم الأعضاء مباشرة على هيئة جدول يوضح أرقام الصفحات.', keys: ['الفهرس', 'جدول المحتويات', 'toc'] },
+            { id: 'intro', label: 'المقدمة وزوايا البحث', desc: 'بعد الفهرس مباشرة ويشرح أهداف المشروع وأسباب اختياره.', keys: ['المقدمه', 'اسباب الاختيار', 'intro'] },
+            { id: 'student1', label: 'مشروع الطالب الأول (يحيى محمد السيد عطوه)', desc: 'في الجزء الأوسط العلوي؛ يضم شرح HTTPS/TLS ومراحل المصافحة ومحاكي نفق الاتصال الحي.', keys: ['الطالب الاول', 'الطالب 1', 'يحيي عطوه', 'المصافحه', 'handshake', 'نفق', 'student1'] },
+            { id: 'student2', label: 'مشروع الطالب الثاني (يحيى محمد رمضان محمد)', desc: 'بعد قسم الطالب الأول؛ يضم التشفير المتماثل وغير المتماثل والتشفير الهجين ومقارنة السرعة.', keys: ['الطالب الثاني', 'الطالب التاني', 'الطالب 2', 'يحيي رمضان', 'التشفير الهجين', 'hybrid', 'student2'] },
+            { id: 'student3', label: 'مشروع الطالب الثالث (يوسف محمد غمري عبد السميع)', desc: 'بعد قسم الطالب الثاني؛ يضم الشهادات الرقمية وسلطات التصديق CA والتوقيع الرقمي والملصق.', keys: ['الطالب الثالث', 'الطالب التالت', 'الطالب 3', 'يوسف غمري', 'الشهادات', 'ca', 'التوقيع الرقمي', 'student3'] },
+            { id: 'student4', label: 'مشروع الطالب الرابع (يوسف احمد رمضان إبراهيم)', desc: 'قبل قسم الطالب الخامس مباشرة؛ يضم الاستبيان الإلكتروني التفاعلي والرسوم البيانية الحية.', keys: ['الاستبيان', 'استبيان', 'الطالب الرابع', 'الطالب 4', 'يوسف ابراهيم', 'google forms', 'student4'] },
+            { id: 'student5', label: 'مشروع الطالب الخامس (محمد احمد سلامة مصيلحي)', desc: 'بعد الاستبيان مباشرة؛ يضم المقارنة النقدية لعلامة القفل ورادار كشف الروابط المزيفة ومحاكي 2FA.', keys: ['الطالب الخامس', 'الطالب 5', 'محمد سلامه', '2fa', 'المصادقه الثنائيه', 'رادار', 'التقييم النقدي', 'student5'] },
+            { id: 'references', label: 'المصادر والمراجع', desc: 'قرب نهاية الصفحة قبل الخاتمة مباشرة.', keys: ['المصادر', 'المراجع', 'references'] },
+            { id: 'conclusion', label: 'الخاتمة النهائية', desc: 'في نهاية الصفحة قبل التذييل مباشرة وتلخص خلاصة المشروع.', keys: ['الخاتمه', 'الخلاصه', 'conclusion'] }
+        ];
+
+        const PROJECT_KNOWLEDGE_BASE = [
+            {
+                id: 'summary',
+                keywords: ['لخص', 'ملخص', 'نقطتين', 'فكره المشروع', 'بسرعه', 'يعني ايه المشروع', 'مقدمه', 'اهميه https'],
+                answers: [
+                    'بصياغة مبسطة في نقطتين:<br>1. <strong>HTTPS</strong> بيعتمد على <strong>TLS</strong> عشان يحول الاتصال من <strong>Plaintext</strong> إلى <strong>Ciphertext</strong> مع <strong>Hybrid Encryption</strong> و<strong>Certificate Authorities (CA)</strong>.<br>2. وجود القفل لا يغني عن فحص اسم النطاق وتفعيل <strong>2FA</strong> و<strong>MFA</strong> ضد <strong>Phishing</strong>.',
+                    'خلاصة المشروع للطالب:<br>• تقنياً: <strong>TLS Handshake</strong> يثبت الهوية ويشتق <strong>Session Keys</strong> ثم ينقل البيانات بسرعة عبر <strong>Symmetric Encryption</strong>.<br>• عملياً: <strong>Chain of Trust</strong> و<strong>Digital Signature</strong> + <strong>2FA</strong> هم خط الدفاع الكامل.'
+                ]
+            },
+            {
+                id: 'handshake',
+                keywords: ['مصافحه', 'handshake', 'tls', 'خطوات', 'client hello', 'server hello', 'cipher suites', 'مراحل', 'نفق', 'اتصال', 'session keys'],
+                answers: [
+                    'تخيل <strong>TLS Handshake</strong> زي اتفاق سري سريع قبل إرسال أي بيانات:<br>1. <strong>Client Hello</strong> و<strong>Server Hello</strong> لاختيار <strong>Cipher Suites</strong> وإصدار <strong>TLS</strong>.<br>2. فحص الشهادة عبر <strong>Certificate Authorities (CA)</strong> و<strong>Chain of Trust</strong>.<br>3. اشتقاق <strong>Session Keys</strong> لحماية الجلسة.<br>4. بدء نقل <strong>Ciphertext</strong> بأمان.',
+                    'في <strong>TLS Handshake</strong> المتصفح مش بيبعت كلمة السر فوراً؛ الأول بيتم التفاوض على <strong>HTTPS</strong> و<strong>Cipher Suites</strong>، والتحقق من الشهادة بـ <strong>Digital Signature</strong>، وتجهيز <strong>Session Keys</strong>، وبعدها يبدأ التشفير السريع.'
+                ]
+            },
+            {
+                id: 'encryption',
+                keywords: ['تشفير', 'متماثل', 'غير متماثل', 'هجين', 'hybrid', 'مفتاح عام', 'مفتاح خاص', 'public', 'private', 'symmetric', 'asymmetric', 'سرعه', 'aes', 'rsa'],
+                answers: [
+                    'بأسلوب بسيط جداً:<br>• <strong>Symmetric Encryption</strong> سريع جداً للبيانات الكبيرة لكنه يحتاج مشاركة المفتاح السري.<br>• <strong>Asymmetric Encryption</strong> يستخدم <strong>Public Key</strong> و<strong>Private Key</strong> لحل مشكلة تبادل المفاتيح لكنه أبطأ.<br>• <strong>Hybrid Encryption</strong> في <strong>HTTPS</strong> يجمع بين الاتنين.',
+                    'ليه <strong>TLS</strong> بيستخدم <strong>Hybrid Encryption</strong>؟ لأن <strong>Public Key</strong> و<strong>Private Key</strong> ممتازين للمصادقة وتجهيز <strong>Session Keys</strong>، بينما <strong>Symmetric Encryption</strong> أسرع بكثير في تشفير تدفق البيانات الفعلي.'
+                ]
+            },
+            {
+                id: 'certificates',
+                keywords: ['شهاده', 'شهادات', 'ca', 'سلطه التصديق', 'سلسله الثقه', 'chain of trust', 'توقيع رقمي', 'digital signature', 'عدم التنصل', 'non-repudiation', 'digicert'],
+                answers: [
+                    'عشان تتأكد إن الموقع حقيقي ومش منتحل:<br>• الشهادة الرقمية تربط الهوية بـ <strong>Public Key</strong>.<br>• <strong>Certificate Authorities (CA)</strong> تصدرها وتبني <strong>Chain of Trust</strong>.<br>• <strong>Digital Signature</strong> يثبت سلامة الشهادة ويحقق <strong>Non-repudiation</strong>.',
+                    'من غير <strong>Certificate Authorities (CA)</strong> و<strong>Digital Signature</strong>، أي مهاجم ممكن يزور هوية الخادم؛ و<strong>Chain of Trust</strong> هي اللي بتخلي المتصفح يثق في الشهادة قبل إتمام <strong>TLS Handshake</strong>.'
+                ]
+            },
+            {
+                id: 'survey',
+                keywords: ['استبيان', 'google forms', 'نتائج', 'احصاء', 'وعي', 'رسوم بيانيه', 'فجوه', 'عينه', 'حلل', 'نتيجه'],
+                answers: [
+                    'نتائج الاستبيان أظهرت إن طلاب كتير يلاحظون <strong>HTTPS</strong> لكن يظنون خطأً أن القفل يمنع كل أنواع <strong>Phishing</strong>، بينما الاستجابة للتحذيرات كانت مرتفعة.',
+                    'الخلاصة الإحصائية من الاستبيان: فهم معنى <strong>TLS</strong> والتفرقة بين التشفير أثناء النقل وبين الحماية من <strong>Phishing</strong> وتفعيل <strong>2FA</strong> ما زالا بحاجة لتوعية مستمرة.'
+                ]
+            },
+            {
+                id: 'lock_critique',
+                keywords: ['قفل', 'كافيه', 'تصيد', 'phishing', 'g00gle', '2fa', 'مصادقه ثنائيه', 'mfa', 'تقييم', 'نقدي', 'تكديس', 'نطاق', 'url'],
+                answers: [
+                    'علامة القفل في <strong>HTTPS</strong> لا تكفي وحدها؛ لأن مواقع <strong>Phishing</strong> قد تستخدم شهادة <strong>TLS</strong> أيضاً. الحل هو فحص اسم النطاق وتفعيل <strong>2FA</strong> و<strong>MFA</strong>.',
+                    'التقييم النقدي في المشروع واضح: <strong>TLS</strong> يحمي من تحويل <strong>Plaintext</strong> إلى <strong>Ciphertext</strong> أثناء النقل، لكن حماية الحساب ضد <strong>Phishing</strong> تتطلب تدقيق الرابط وتفعيل <strong>2FA</strong> / <strong>MFA</strong>.'
+                ]
+            },
+            {
+                id: 'http_vs_https',
+                keywords: ['http', 'فرق', 'مقارنه', 'نص واضح', 'plaintext', 'ciphertext', 'تنصت', 'ركائز', 'سريه', 'سلامه', 'مصادقه'],
+                answers: [
+                    'الفرق الأساسي: <strong>HTTP</strong> يرسل البيانات كـ <strong>Plaintext</strong> يمكن اعتراضه، بينما <strong>HTTPS</strong> يستخدم <strong>TLS</strong> لتحويلها إلى <strong>Ciphertext</strong> مع ضمان السرية والسلامة والمصادقة.',
+                    'في <strong>HTTPS</strong> تتحقق السرية والسلامة والمصادقة عبر <strong>TLS Handshake</strong> و<strong>Symmetric Encryption</strong>، عكس <strong>HTTP</strong> اللي يترك البيانات مكشوفة.'
+                ]
+            }
+        ];
+
+        const EXACT_TEAM_KEYWORDS = [
+            'مين الطلاب', 'الطلاب ال 5', 'الطلاب الخمسه', 'اسماء الطلاب', 'فريق patchwork',
+            'اعضاء الفريق', 'المشرف', 'وائل عمر', 'مديره المدرسه', 'همت محمد', 'همت قنديل',
+            'مين عمل المشروع', 'مين طور', 'الطلاب'
+        ];
+
+        function isExactTeamQuery(text) {
+            const norm = normalizeArabic(text);
+            if (EXACT_TEAM_KEYWORDS.some(k => norm.includes(normalizeArabic(k)))) return true;
+            return /(مين|من|اسماء|اسم|اعضاء|فريق|طلاب).*(طلاب|فريق|patchwork)|طلاب.*(مين|اسم|فريق)|اسماء الطلاب/i.test(norm);
+        }
+
+        function getExactTeamReply() {
+            const variants = [
+                'الطلاب الـ 5 القائمون على المشروع (فريق <strong>PatchWork</strong> بمجمع مدارس نبوية موسى بمدينة الشروق):<br>1. <strong>يحيى محمد السيد عطوه</strong><br>2. <strong>يحيى محمد رمضان محمد</strong><br>3. <strong>يوسف محمد غمري عبد السميع</strong><br>4. <strong>يوسف احمد رمضان إبراهيم</strong><br>5. <strong>محمد احمد سلامة مصيلحي</strong><br>• تحت إشراف: <strong>م \\ وائل عمر محمد</strong><br>• مديرة المدرسة: <strong>همت محمد قنديل</strong>',
+                'إليك أسماء الطلاب الـ 5 في المشروع السادس (<strong>HTTPS / TLS</strong>) بدقة:<br>• <strong>يحيى محمد السيد عطوه</strong><br>• <strong>يحيى محمد رمضان محمد</strong><br>• <strong>يوسف محمد غمري عبد السميع</strong><br>• <strong>يوسف احمد رمضان إبراهيم</strong><br>• <strong>محمد احمد سلامة مصيلحي</strong><br>فريق <strong>PatchWork</strong> بمجمع مدارس نبوية موسى بمدينة الشروق • إشراف <strong>م \\ وائل عمر محمد</strong> • مديرة المدرسة <strong>همت محمد قنديل</strong>.',
+                'قائمة فريق <strong>PatchWork</strong> الكاملة (مجمع مدارس نبوية موسى بمدينة الشروق):<br>1) <strong>يحيى محمد السيد عطوه</strong> — 2) <strong>يحيى محمد رمضان محمد</strong> — 3) <strong>يوسف محمد غمري عبد السميع</strong> — 4) <strong>يوسف احمد رمضان إبراهيم</strong> — 5) <strong>محمد احمد سلامة مصيلحي</strong>.<br>المشرف: <strong>م \\ وائل عمر محمد</strong> • مديرة المدرسة: <strong>همت محمد قنديل</strong>.'
+            ];
+            return `${pickVaried('exact_team', variants)}${getCreditsFooter()}`;
+        }
+
+        const GREETING_WORDS = [
+            'hi', 'hey', 'hello', 'helo', 'hlo', 'hii', 'yo', 'sup', 'hola', 'salm', 'salam', 'salamo',
+            'اهلا', 'اهلن', 'مرحبا', 'سلام', 'سلامو', 'السلام', 'ازيك', 'ازييك', 'اسيك', 'ازايك',
+            'عامل', 'اخبارك', 'صباح', 'صباحو', 'مساء', 'مسا', 'هاي', 'هلو', 'هي', 'هلا'
+        ];
+
+        const THANK_WORDS = ['شكرا', 'شكراً', 'تسلم', 'متشكر', 'ثانكس', 'thanks', 'thank', 'thx', 'ممتاز', 'جامد', 'عاش', 'حلو'];
+
+        const OUT_OF_SCOPE_PATTERNS = [
+            'طبخ', 'وصفه', 'مكرونه', 'بيتزا', 'كوره', 'مباراه', 'ريال مدريد', 'برشلونه', 'الاهلي', 'الزمالك',
+            'سياسه', 'انتخابات', 'فيلم', 'مسلسل', 'اغنيه', 'طقس', 'الجو', 'بورصه', 'دولار', 'سعر',
+            'شعر', 'حب', 'سفر', 'فندق', 'مطعم', 'لعبه', 'ببجي', 'recipe', 'football', 'movie', 'weather', 'bitcoin', 'crypto'
+        ];
+
+        const GREETING_REPLIES = [
+            () => `أهلاً! 👋 أنا مساعد المشروع السادس، واسألني عن HTTPS وTLS والتشفير والشهادات الرقمية والاستبيان والمختبرات التفاعلية.`
+        ];
+
+        const THANK_REPLIES = [
+            (n) => `العفو ${n}! 😊 تحت أمرك في أي سؤال تاني جوه المشروع.`,
+            (n) => `تسلملي ${n}! لو حبيت أوديك على أي قسم أو أشرحلك حاجة زيادة قولي فوراً.`,
+            (n) => `على إيه بس ${n}! ده واجبي، بالتوفيق في استكشاف المشروع.`
+        ];
+
+        const OUT_OF_SCOPE_REPLIES = [
+            (n) => `سؤال لطيف ${n} 😄 بس أنا شاطر فقط في مشروع <strong>HTTPS/TLS</strong>! اسألني عن التشفير أو الشهادات أو الاستبيان وهبدع معاك.`,
+            (n) => `بصراحة ${n} ده بره تخصصي شوية — أنا مساعد أمن سيبراني متخصص في المشروع السادس بس 😉. تحب تسأل عن مصافحة TLS أو رادار التصيد؟`,
+            (n) => `هاها حبيت الفضول ${n}، لكن تخصصي هنا هو <strong>HTTPS/TLS</strong> فقط. جرب تسألني عن فرق HTTP و HTTPS أو عن فريق العمل!`,
+            (n) => `للأسف مش هقدر أساعدك في الموضوع ده ${n} لأن تركيزي كله على <strong>المشروع السادس (HTTPS/TLS)</strong>. قولي تحب تستكشف أي قسم؟`
+        ];
+
+        function buildSessionContextBadge() {
+            const parts = [`وضع المحاكي: <strong>${aiSessionVars.sim1Mode}</strong>`];
+            if (aiSessionVars.hybridKeyGenerated) parts.push('مفتاح هجين ✓');
+            if (aiSessionVars.lastSurveyScore) parts.push(`الاستبيان: <strong>${aiSessionVars.lastSurveyScore}</strong>`);
+            if (aiSessionVars.lastInspectedUrl) parts.push(`آخر رابط: <strong>${aiSessionVars.lastInspectedUrl}</strong>`);
+            if (aiSessionVars.verified2FA) parts.push('2FA ✓');
+            return `<div class="mt-1.5 text-[11px] text-cyber-300/90">📌 سياق جلستك: ${parts.join(' • ')}</div>`;
+        }
+
+        function learnFromUserText(text) {
+            const nameMatch = text.match(/(?:اسمي|أنا|انا)\s+([\u0600-\u06FFa-zA-Z]{2,20})/i);
+            if (nameMatch && !['طالب', 'عايز', 'عارف', 'مش', 'هنا', 'محتاج', 'واقف'].includes(nameMatch[1])) {
+                aiSessionVars.userName = nameMatch[1];
+            }
+            aiSessionVars.sim1Mode = sim1Mode;
+            aiSessionVars.hybridKeyGenerated = Boolean(sessionKey);
+        }
+
+        function isConfirmationReply(text) {
+            const cleaned = normalizeArabic(text);
+            return /^(نعم|اه|ايه|ايوه|اوك|اوكي|ok|okay|yes|yeah|yep|ماشي|تمام|يلا|وديني|روح|اتفضل|اكيد|طبعا)\b/i.test(cleaned) && cleaned.split(/\s+/).length <= 4;
+        }
+
+        function detectLocationQuery(text) {
+            const norm = normalizeArabic(text);
+            const asksWhere = /(فين|مكان|موقع|اين|الحته|الجزء|القسم|صفحه|وديني|انتقل|اروح|روح|where|go to)/i.test(norm);
+            for (const sec of SECTION_LOCATIONS) {
+                if (sec.keys.some(k => norm.includes(normalizeArabic(k)))) {
+                    if (asksWhere || norm.includes('مشروع') || norm.includes('حته') || norm.includes('الاستبيان') || norm.includes('استبيان') || norm.includes('رادار')) {
+                        return sec;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function highlightSectionSpotlight(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('section-spotlight');
+            void el.offsetWidth;
+            el.classList.add('section-spotlight');
+            setTimeout(() => el.classList.remove('section-spotlight'), 3800);
+        }
+
+        function navigateFromAIButton(sectionId, label) {
+            aiSessionVars.pendingNavTarget = null;
+            aiSessionVars.pendingNavLabel = null;
+            scrollToSection(sectionId);
+            highlightSectionSpotlight(sectionId);
+            updateAITeaserForSection(sectionId);
+            appendChatMessage('assistant', `تم نقلك بنجاح إلى <strong>${label}</strong> وحددته لك بتأثير مضيء ✨.${getCreditsFooter()}`, true);
+        }
+
+        function isFuzzyGreeting(text) {
+            const norm = normalizeArabic(text);
+            if (!norm || norm.length > 45) return false;
+            // التحية لازم تكون في بداية الرسالة؛ لا نعتبر كلمات داخل السؤال تحية.
+            return /^(اهلا|اهلن|مرحبا|سلام|السلام عليكم|هاي|هلو|هلا|ازيك|ازييك|اسيك|ازايك|اخبارك|صباح الخير|صباحو|مساء الخير|مسا الخير|عامل اي|عامل ايه|عامله اي|عامله ايه|عامل ازاي|hi|hii|hey|hello|helo|hlo|hola)(\s|$)/i.test(norm);
+        }
+
+        function isFuzzyThanks(text) {
+            const norm = normalizeArabic(text);
+            const tokens = norm.split(' ').filter(Boolean);
+            if (tokens.length > 5) return false;
+            return tokens.some(tok => THANK_WORDS.some(t => fuzzyWordMatch(tok, t)));
+        }
+
+        function isExplicitlyOutOfScope(text) {
+            const norm = normalizeArabic(text);
+            const hasProjectTerm = PROJECT_KNOWLEDGE_BASE.some(item =>
+                item.keywords.some(kw => norm.includes(normalizeArabic(kw)))
+            );
+            if (hasProjectTerm) return false;
+            return OUT_OF_SCOPE_PATTERNS.some(p => norm.includes(normalizeArabic(p)));
+        }
+
+
+        // قاموس مرادفات يساعد على فهم اختلاف صياغة السؤال باللهجة المصرية والعربية والإنجليزية.
+        const PROJECT_QUERY_SYNONYMS = {
+            'القفل': ['https', 'شهاده', 'تشفير', 'اتصال'],
+            'العلامه': ['القفل', 'https', 'مؤشر'],
+            'الهاكر': ['متسلل', 'مهاجم', 'تنصت'],
+            'الاختراق': ['هجوم', 'متسلل', 'تلاعب'],
+            'الباسورد': ['كلمه المرور', 'بيانات الدخول'],
+            'كلمه السر': ['كلمه المرور', 'بيانات الدخول'],
+            'المفتاح': ['public key', 'private key', 'session keys'],
+            'الشهاده': ['digital certificate', 'ca', 'اسم النطاق'],
+            'الاستبيان': ['google forms', 'الطلاب', 'النتائج'],
+            'المعمل': ['مختبر', 'محاكي', 'تفاعلي'],
+            'السرعه': ['aes', 'rsa', 'متماثل', 'غير متماثل'],
+            'الخصوصيه': ['سريه البيانات', 'confidentiality'],
+            'التعديل': ['سلامه البيانات', 'integrity'],
+            'التاكد': ['مصادقه', 'authentication', 'شهاده'],
+            'الموقع المزيف': ['تصيد', 'phishing', 'نطاق'],
+            'التحقق بخطوتين': ['2fa', 'مصادقه ثنائيه'],
+            'التحقق الثنائي': ['2fa', 'مصادقه ثنائيه']
+        };
+
+        function expandProjectQuery(query) {
+            const normalized = normalizeArabic(query);
+            const expanded = new Set(normalized.split(/\s+/).filter(Boolean));
+            for (const [key, values] of Object.entries(PROJECT_QUERY_SYNONYMS)) {
+                const nk = normalizeArabic(key);
+                if (normalized.includes(nk)) {
+                    values.forEach(v => normalizeArabic(v).split(/\s+/).forEach(t => expanded.add(t)));
+                }
+            }
+            return [...expanded];
+        }
+
+        function getProjectSectionForElement(el) {
+            const section = el.closest('.project-section') || el.closest('section[id]');
+            return section && section.id ? section : null;
+        }
+
+        // بحث احتياطي داخل نص المشروع نفسه، وليس في إجابات محفوظة فقط.
+        function retrieveProjectPassage(query) {
+            const tokens = expandProjectQuery(query).filter(t => t.length >= 3);
+            if (!tokens.length) return null;
+            const candidates = [];
+            document.querySelectorAll('.project-section h1, .project-section h2, .project-section h3, .project-section p, .project-section li, .project-section td, .project-section th, .project-section blockquote').forEach(el => {
+                if (el.closest('#ai-popup-panel') || el.closest('#ai-floating-root')) return;
+                const raw = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                if (raw.length < 45 || raw.length > 1100) return;
+                const normalized = normalizeArabic(raw);
+                let score = 0;
+                tokens.forEach(token => {
+                    if (normalized.includes(token)) score += token.length >= 6 ? 2.2 : 1.15;
+                });
+                if (score < 2.2) return;
+                const section = getProjectSectionForElement(el);
+                candidates.push({ el, raw, score, section });
+            });
+            candidates.sort((x, y) => y.score - x.score);
+            const best = candidates[0];
+            if (!best) return null;
+            aiSessionVars.lastMatchedSection = best.section?.id || null;
+            const sectionName = best.section?.querySelector('h1,h2,h3')?.innerText?.trim() || 'المحتوى';
+            const excerpt = best.raw.length > 430 ? best.raw.slice(0, 427).trim() + '…' : best.raw;
+            const nav = best.section?.id
+                ? `<button type="button" onclick="navigateFromAIButton('${best.section.id}', '${escapeHTML(sectionName).replace(/'/g, '&#39;')}')" class="mt-2.5 w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-bold text-xs">📍 افتح القسم المرتبط بالإجابة</button>`
+                : '';
+            return `لقيت الجزء الأقرب لسؤالك داخل المشروع:<br><strong>${escapeHTML(sectionName)}</strong><br><br>${escapeHTML(excerpt)}${nav}`;
+        }
+
+        function retrieveLocalProjectAnswer(query) {
+            const norm = normalizeArabic(query);
+            const usefulTokens = expandProjectQuery(query).filter(w =>
+                w.length >= 2 && !['انا','انت','انتي','هو','هي','هم','في','من','عن','على','الى','اي','ايه','يعني','ازاي','عايز','عاوزه','ممكن','لو','سمحت','بليز','please','what','who','how','is','the','a','an','of','to','for','اشرح','فهمني','وضح','عاوز','عايز']
+                    .includes(w)
+            );
+            let bestMatch = null;
+            let bestScore = 0;
+
+            for (const entry of PROJECT_KNOWLEDGE_BASE) {
+                let score = 0;
+                const matched = new Set();
+                for (const rawKeyword of entry.keywords) {
+                    const keyword = normalizeArabic(rawKeyword);
+                    if (!keyword) continue;
+                    if (norm.includes(keyword)) {
+                        score += keyword.length > 5 ? 4.2 : 2.6;
+                        matched.add(keyword);
+                        continue;
+                    }
+                    const keywordTokens = keyword.split(/\s+/).filter(w => w.length >= 3);
+                    for (const kt of keywordTokens) {
+                        for (const qt of usefulTokens) {
+                            if (qt === kt || (qt.length >= 4 && (qt.includes(kt) || kt.includes(qt)))) {
+                                score += 1.7; matched.add(kt); break;
+                            }
+                            if (Math.abs(qt.length - kt.length) <= 2 && Math.min(qt.length, kt.length) >= 5) {
+                                const d = levenshteinDistance(qt, kt);
+                                if (d <= 1) { score += 1.1; matched.add(kt); break; }
+                            }
+                        }
+                    }
+                }
+                score += Math.min(matched.size, 5) * 0.35;
+                if (score > bestScore) { bestScore = score; bestMatch = entry; }
+            }
+
+            if (bestMatch && bestScore >= 2.4) {
+                const chosenAnswer = pickVaried(`kb_${bestMatch.id}`, bestMatch.answers);
+                const sectionById = {
+                    summary: 'intro', handshake: 'student1', encryption: 'student2',
+                    certificates: 'student3', survey: 'student4',
+                    lock_critique: 'student5', http_vs_https: 'student1'
+                };
+                const targetId = sectionById[bestMatch.id];
+                aiSessionVars.lastMatchedSection = targetId || null;
+                const nav = targetId
+                    ? `<button type="button" onclick="navigateFromAIButton('${targetId}', 'القسم المرتبط بالسؤال')" class="mt-2.5 w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-bold text-xs">📍 افتح القسم المرتبط بالإجابة</button>`
+                    : '';
+                return `${chosenAnswer}${nav}<div class="mt-1.5 text-[11px] text-amber-300/90">💡 تقدر تسألني «اشرح بمثال» أو «قارن بينهم» أو تطلب فتح القسم المرتبط.</div>${buildSessionContextBadge()}`;
+            }
+
+            const passage = retrieveProjectPassage(query);
+            if (passage) return `${passage}<div class="mt-2 text-[11px] text-cyber-300/90">الإجابة مستخرجة من محتوى صفحة المشروع نفسها.</div>`;
+            return null;
+        }
+
+        function toggleAIPopup(forceOpen) {
+            const panel = document.getElementById('ai-popup-panel');
+            const bubble = document.getElementById('ai-teaser-bubble');
+            if (!panel) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldOpen);
+            if (shouldOpen) {
+                bubble?.classList.add('hidden');
+                setTimeout(() => document.getElementById('ai-input')?.focus(), 80);
+            } else if (!aiSessionVars.teaserDismissed) {
+                bubble?.classList.remove('hidden');
+            }
+        }
+
+        function toggleAIMopExpand() {
+            const panel = document.getElementById('ai-popup-panel');
+            const btn = document.getElementById('ai-expand-btn');
+            if (!panel) return;
+            const expanded = panel.classList.toggle('sm:w-[540px]');
+            panel.classList.toggle('md:w-[580px]', expanded);
+            panel.classList.toggle('sm:max-h-[700px]', expanded);
+            if (btn) btn.textContent = expanded ? '⤡' : '⤢';
+        }
+
+        function clearAIChat() {
+            const container = document.getElementById('ai-messages');
+            if (!container) return;
+            aiSessionVars.pendingNavTarget = null;
+            aiSessionVars.pendingNavLabel = null;
+            container.innerHTML = `<div class="p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 text-slate-100">
+                <p class="font-heading font-bold text-gold-300 text-xs mb-1">✦ مساعد المشروع</p>
+                <p>بدأنا شات جديد على نظافة! اسألني عن أي جزء في مشروع <strong>HTTPS/TLS</strong> أو اطلب مكان أي قسم.</p>
+                ${getCreditsFooter()}
+            </div>`;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('ai-messages');
+            if (!container) return null;
+            const el = document.createElement('div');
+            el.id = 'ai-typing-indicator';
+            el.className = 'inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 ml-3';
+            el.innerHTML = `<span class="ai-typing-dot"></span><span class="ai-typing-dot"></span><span class="ai-typing-dot"></span>`;
+            container.appendChild(el);
+            container.scrollTop = container.scrollHeight;
+            return el;
+        }
+
+        function appendChatMessage(role, htmlContent, useTyping = false) {
+            const container = document.getElementById('ai-messages');
+            if (!container) return;
+            const wrap = document.createElement('div');
+            if (role === 'user') {
+                wrap.className = 'p-3 rounded-2xl rounded-tl-sm bg-gradient-to-l from-cyber-600/35 to-navy-800 border border-cyber-400/35 text-white mr-8';
+                wrap.innerHTML = `<p class="font-heading font-bold text-cyber-300 text-[11px] mb-1">أنت</p><div>${htmlContent}</div>`;
+                container.appendChild(wrap);
+                container.scrollTop = container.scrollHeight;
+            } else {
+                wrap.className = 'p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/95 border border-gold-400/25 text-slate-100 ml-3';
+                const bodyEl = document.createElement('div');
+                wrap.innerHTML = `<p class="font-heading font-bold text-gold-300 text-[11px] mb-1">✦ مساعد المشروع</p>`;
+                wrap.appendChild(bodyEl);
+                container.appendChild(wrap);
+
+                if (useTyping && htmlContent.length > 10 && !htmlContent.includes('<button')) {
+                    let i = 0;
+                    const step = Math.max(5, Math.floor(htmlContent.length / 32));
+                    const timer = setInterval(() => {
+                        i = Math.min(htmlContent.length, i + step);
+                        const slice = htmlContent.slice(0, i);
+                        const lastOpen = slice.lastIndexOf('<');
+                        const lastClose = slice.lastIndexOf('>');
+                        if (lastOpen > lastClose && i < htmlContent.length) {
+                            i = htmlContent.indexOf('>', lastOpen) + 1 || htmlContent.length;
+                        }
+                        bodyEl.innerHTML = htmlContent.slice(0, i);
+                        container.scrollTop = container.scrollHeight;
+                        if (i >= htmlContent.length) clearInterval(timer);
+                    }, 16);
+                } else {
+                    bodyEl.innerHTML = htmlContent;
+                    container.scrollTop = container.scrollHeight;
+                }
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function sendQuickAI(text) {
+            const input = document.getElementById('ai-input');
+            if (!input) return;
+            input.value = text;
+            handleAISubmit({ preventDefault: () => {} });
+        }
+
+
+
+
+        // قاعدة إجابات محلية موسعة، مع بحث مباشر في محتوى أقسام الصفحة عند عدم وجود إجابة جاهزة.
+        const RANDOM_LESSON_TOPICS = [
+            { key: 'handshake', title: 'مصافحة TLS (TLS Handshake)', answer: 'تخيّل إن المتصفح والخادم قبل تبادل أي بيانات بيعملوا اتفاق أمان سريع. <strong>TLS Handshake</strong> بتبدأ برسائل <strong>Client Hello</strong> و<strong>Server Hello</strong> لاختيار إعدادات الاتصال، ثم يتحقق المتصفح من شهادة الخادم، وبعدها يشتق الطرفان <strong>Session Keys</strong>. بعد اكتمال الخطوات يبدأ نقل البيانات مشفّرة. الفكرة: لا نرسل البيانات الحساسة قبل تجهيز الاتصال الآمن.' },
+            { key: 'encryption', title: 'التشفير الهجين (Hybrid Encryption)', answer: 'الفكرة إننا نجمع ميزتين: <strong>Asymmetric Encryption</strong> يساعد في المصادقة والاتفاق الآمن على الأسرار، و<strong>Symmetric Encryption</strong> سريع ومناسب لتشفير كمية كبيرة من البيانات. لذلك يستخدم TLS مفاتيح جلسة مؤقتة، ثم يعتمد عليها في حماية البيانات أثناء الاتصال.' },
+            { key: 'certificates', title: 'الشهادات الرقمية وسلطات التصديق (CA)', answer: 'الشهادة الرقمية مثل بطاقة هوية للموقع؛ تربط اسم النطاق بمفتاحه العام. المتصفح يفحص صلاحيتها واسم النطاق وسلسلة الثقة التي تصل إلى <strong>Certificate Authority (CA)</strong> موثوقة. لو التحقق فشل، قد يعرض المتصفح تحذيراً بدلاً من اعتبار الاتصال موثوقاً.' },
+            { key: 'lock_critique', title: 'هل علامة القفل تعني أن الموقع موثوق؟', answer: 'لا. علامة القفل تعني أن الاتصال بين المتصفح والموقع محمي بـ<strong>HTTPS/TLS</strong> أثناء النقل، لكنها لا تثبت أن محتوى الموقع صادق أو أن الموقع ليس تصيدياً. افحص اسم النطاق بعناية، ولا تدخل بياناتك في رابط مشبوه، واستخدم <strong>2FA</strong> متى أمكن.' },
+            { key: 'http_vs_https', title: 'الفرق بين HTTP وHTTPS', answer: '<strong>HTTP</strong> لا يوفر تشفير TLS للاتصال، لذلك قد تكون البيانات المنقولة مكشوفة. أما <strong>HTTPS</strong> فيستخدم TLS لتوفير سرية البيانات وسلامتها والتحقق من هوية الخادم عبر الشهادة الرقمية. تذكّر أن HTTPS يحمي البيانات أثناء انتقالها، وليس كل ما يحدث داخل الموقع.' }
+        ];
+
+        function startsWithGreeting(text) {
+            const n = normalizeArabic(text);
+            return /^(اهلا|اهلن|مرحبا|سلام|السلام عليكم|هاي|هلو|hello|hi|hey)(\\s|$)/i.test(n);
+        }
+
+        function isRandomLessonRequest(text) {
+            const n = normalizeArabic(text);
+            return /(موضوع عشوائي|اختار موضوع|اختارلي موضوع|موضوع و اشرحه|اشرحلي حاجه|فاجئني|اي حاجه من المشروع|حاجه عشوائيه)/i.test(n);
+        }
+
+        function getLiveLabReply() {
+            return `المختبر الحي هو جزء عملي تفاعلي داخل الموقع، مش مجرد شرح نظري. بتجرب بنفسك وتشوف نتيجة الخطوات قدامك. في مشروعنا هتلاقي محاكيات مثل:<br>
+            • <strong>محاكي نفق الاتصال:</strong> يقارن انتقال البيانات في HTTP وHTTPS/TLS.<br>
+            • <strong>محاكي التشفير الهجين:</strong> يوضح فكرة مفتاح الجلسة وتكامل نوعَي التشفير.<br>
+            • <strong>مختبر الشهادات الرقمية:</strong> يوضح كيف يفحص المتصفح الشهادة وسلسلة الثقة.<br>
+            • <strong>مختبر التوقيع الرقمي:</strong> يوضح اكتشاف التعديل على المحتوى.<br>
+            • <strong>رادار الروابط ومحاكي 2FA:</strong> للتدرب على فحص النطاق وفهم المصادقة الثنائية.<br><br>
+            تقدر تفتح قسم <strong>المختبرات الحية</strong> من الفهرس أو تسألني: «وديني لمختبر التشفير الهجين».`;
+        }
+
+        function getRandomLessonReply() {
+            const topic = RANDOM_LESSON_TOPICS[Math.floor(Math.random() * RANDOM_LESSON_TOPICS.length)];
+            return `خلّينا ناخد موضوع: <strong>${topic.title}</strong> 🎯<br><br>${topic.answer}<br><br><strong>اختبر فهمك:</strong> هل علامة HTTPS وحدها تضمن أن الموقع صادق؟`;
+        }
+
+
+        function answerProjectMeta(question) {
+            const n = normalizeArabic(question);
+            const compact = n.replace(/\s+/g, '');
+
+            const hasAny = (...patterns) => patterns.some(p => p.test(n) || p.test(compact));
+
+            // Identity / authorship questions must be answered before generic greeting detection.
+            if (hasAny(
+                /(مين|من).{0,18}(عملك|صنعك|برمجك|طورك|صممك|انشاك|سواك|بناك)/,
+                /(مين|من).{0,18}(المطور|المبرمج|المصمم|صاحبك)/,
+                /(انت|انتي).{0,12}(مين|ايه)/,
+                /(مين).{0,12}(انت|انتي)/,
+                /(who).{0,15}(made|created|built|developed)/
+            )) {
+                return `أنا <strong>مساعد المشروع السادس (HTTPS/TLS)</strong>، مساعد تعليمي مدمج في صفحة المشروع. تم إعداد صفحة المشروع ومحتواها بواسطة فريق <strong>PatchWork</strong>، أما المساعد هنا فهو نظام برمجي محلي أعدّه الطلاب ليساعد في شرح المشروع والتنقل بين أقسامه. <strong>أنا لست ChatGPT نفسه</strong>، ولا أستخدم نموذجاً توليدياً متصلاً؛ لذلك أعتمد على معلومات المشروع وإجابات مبرمجة، وبقول بوضوح لما ما يكونش عندي جواب مؤكد.`;
+            }
+
+            if (hasAny(
+                /(تحت|ب|على).{0,10}اشراف/,
+                /(مين|من).{0,15}(المشرف|مشرف|اشرف|اشراف)/,
+                /(اسم).{0,10}(المشرف|المشرفين)/,
+                /وائل عمر/
+            )) {
+                return `المشروع تحت إشراف <strong>م \\ وائل عمر محمد</strong>.`;
+            }
+
+            if (hasAny(
+                /(مديره|مديرة).{0,12}(المدرسه|المدرسة)/,
+                /(مين|من).{0,12}(مديره|مديرة)/,
+                /(اسم).{0,12}(مديره|مديرة)/,
+                /همت محمد/,
+                /همت قنديل/
+            )) {
+                return `مديرة المدرسة المذكورة في المشروع هي <strong>همت محمد قنديل</strong>.`;
+            }
+
+            if (hasAny(
+                /(اسم|فين|مكان).{0,15}(المدرسه|المدرسة)/,
+                /مدارس نبويه/,
+                /مجمع مدارس/
+            )) {
+                return `المشروع من إعداد فريق <strong>PatchWork</strong> بمجمع مدارس <strong>نبوية موسى بمدينة الشروق</strong>.`;
+            }
+
+            if (hasAny(
+                /(اسم|مين).{0,12}(الفريق|التيم|المجموعه)/,
+                /patchwork/,
+                /الفريق اسمه/
+            )) {
+                return `اسم فريق العمل هو <strong>PatchWork</strong>، ويتكون من خمسة طلاب.`;
+            }
+
+            if (hasAny(
+                /(مين|من).{0,15}(الطلاب|الاعضاء|الفريق)/,
+                /(اسماء|اسم).{0,12}(الطلاب|الاعضاء)/,
+                /اعضاء الفريق/,
+                /طلاب المشروع/
+            )) {
+                return getExactTeamReply();
+            }
+
+            if (hasAny(
+                /(موضوع|عنوان|فكره).{0,15}(المشروع)/,
+                /المشروع بيتكلم عن/,
+                /اشرح المشروع كله/,
+                /ملخص المشروع/
+            )) {
+                return `عنوان المشروع هو <strong>آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS)</strong>. بيتناول آلية HTTPS ومراحل مصافحة TLS، والتشفير المتماثل وغير المتماثل والتشفير الهجين، والشهادات الرقمية وسلطات التصديق والتوقيع الرقمي، واستبيان وعي الطلاب، والتقييم الأمني لعلامة القفل والمصادقة الثنائية.`;
+            }
+
+            return null;
+        }
+
+        function answerProjectIntent(question) {
+            const n = normalizeArabic(question);
+            if (/(المختبر الحي|المختبرات الحيه|يعني ايه المختبر|ايه المختبر|ما هو المختبر|المختبر التفاعلي)/i.test(n)) return getLiveLabReply();
+            if (isRandomLessonRequest(question)) return getRandomLessonReply();
+            if (/(اشرح اكتر|وضح اكتر|بالتفصيل|كمل الشرح|مثال تاني|مش فاهم|مش فاهمه|عيد الشرح)/i.test(n) && aiSessionVars.lastMatchedSection) {
+                const section = document.getElementById(aiSessionVars.lastMatchedSection);
+                if (section) {
+                    const heading = section.querySelector('h1,h2,h3')?.innerText?.trim() || 'القسم السابق';
+                    const para = [...section.querySelectorAll('p,li')].map(x => x.innerText.trim()).find(x => x.length > 70);
+                    if (para) return `أكيد، نوضحها أكتر في سياق <strong>${escapeHTML(heading)}</strong>:<br>${escapeHTML(para)}<br><br>الفكرة الأساسية: اربط المصطلح بوظيفته في حماية الاتصال، مش بمجرد حفظ اسمه.`;
+                }
+            }
+            if (/(اشرح|فهمني|يعني ايه|ما هو|ايه هو|عرفلي|وضحلي)/i.test(n) && /(https|tls|http|تشفير|شهاده|شهادات|قفل|تصيد|مصادقه|استبيان|مفتاح|ca|2fa|mfa|handshake)/i.test(n)) {
+                return retrieveLocalProjectAnswer(question);
+            }
+            return null;
+        }
+
+        // المساعد يعمل محلياً كخطة احتياطية، ويمكنه استخدام Gemini عبر Worker آمن عند ضبط الرابط.
+        // عند تفعيل Gemini، تُرسل الأسئلة وسياق المشروع إلى مزود الخدمة لمعالجة الرد.
+
+        function isFirstLabCommand(text) {
+            const n = normalizeArabic(text);
+            const asksToGo = /(وديني|روحني|انقلني|افتحلي|افتح|اذهب|انتقل|عايز اروح|عاوز اروح)/.test(n);
+            const mentionsFirst = /(اول|الاول|اولاني|بدايه|بداية)/.test(n);
+            const mentionsLab = /(مختبر|معمل|لاب|تفاعلي|محاكي|نفق الاتصال)/.test(n);
+            return (asksToGo && (mentionsFirst || mentionsLab)) || /(اول مختبر|المختبر الاول|اول لاب|اول محاكي)/.test(n);
+        }
+
+        function goToFirstInteractiveLab() {
+            const target = document.getElementById('lab-http-tls');
+            if (!target) return false;
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            highlightSectionSpotlight('lab-http-tls');
+            aiSessionVars.currentSection = 'student1';
+            updateAITeaserForSection('student1');
+            return true;
+        }
+
+        function appendPlainAIReply(text) {
+            const safe = escapeHTML(String(text || '')).replace(/\n/g, '<br>');
+            appendChatMessage('assistant', safe, true);
+        }
+
+        async function handleAISubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            const statusEl = document.getElementById('ai-engine-status');
+            if (!input) return;
+
+            const question = input.value.trim();
+            if (!question) return;
+
+            input.value = '';
+            learnFromUserText(question);
+            appendChatMessage('user', escapeHTML(question), false);
+
+            if (aiSessionVars.pendingNavTarget && isConfirmationReply(question)) {
+                navigateFromAIButton(aiSessionVars.pendingNavTarget, aiSessionVars.pendingNavLabel);
+                return;
+            }
+
+            if (sendBtn) sendBtn.disabled = true;
+            if (statusEl) statusEl.textContent = 'يفكر في سؤالك...';
+            const typingEl = showTypingIndicator();
+
+            const finish = (html, useTyping = true) => {
+                typingEl?.remove();
+                if (sendBtn) sendBtn.disabled = false;
+                if (statusEl) statusEl.textContent = AI_API_ENDPOINT ? (aiRemoteFailed ? 'تعذر الاتصال • وضع محلي' : 'Gemini AI • متصل') : 'وضع محلي • API غير مضبوط';
+                appendChatMessage('assistant', html, useTyping);
+            };
+
+            // أوامر التنقل الواضحة تُنفّذ مباشرة ولا تحتاج سؤالاً إضافياً من النموذج.
+            if (isFirstLabCommand(question)) {
+                const moved = goToFirstInteractiveLab();
+                finish(moved
+                    ? 'تمام، فتحت لك أول مختبر تفاعلي: <strong>محاكي نفق الاتصال HTTP مقابل HTTPS/TLS</strong>. جرّب تبديل الوضع بين HTTP وHTTPS ثم أرسل البيانات وشوف الفرق.'
+                    : 'أول مختبر تفاعلي موجود داخل قسم الطالب الأول، لكن لم أتمكن من تحديد موضعه في الصفحة.');
+                return;
+            }
+
+            if (statusEl) statusEl.textContent = AI_API_ENDPOINT ? 'Gemini AI • يجهز الرد...' : 'وضع محلي • دون اتصال';
+
+            // تحية قصيرة في بداية الرد فقط، من غير تكرار أسماء الفريق في كل إجابة.
+            const greetingPrefix = startsWithGreeting(question) ? 'أهلاً! ' : '';
+
+            const metaAnswer = answerProjectMeta(question);
+            if (metaAnswer) {
+                finish(`${greetingPrefix}${metaAnswer}`, true);
+                return;
+            }
+
+            if (isFuzzyGreeting(question)) {
+                finish(`أهلاً! 👋 أنا مساعد المشروع السادس. اسألني عن HTTPS/TLS أو التشفير أو الشهادات الرقمية أو الاستبيان أو المختبرات الحية.`);
+                return;
+            }
+
+            if (isFuzzyThanks(question)) {
+                finish(`العفو! سعيد إن الشرح كان مفيد 😊 اسألني في أي نقطة تخص المشروع السادس.`);
+                return;
+            }
+
+            if (isExactTeamQuery(question)) {
+                finish(getExactTeamReply(), true);
+                return;
+            }
+
+            const locMatch = detectLocationQuery(question);
+            if (locMatch) {
+                aiSessionVars.pendingNavTarget = locMatch.id;
+                aiSessionVars.pendingNavLabel = locMatch.label;
+                const safeLabel = locMatch.label.replace(/'/g, "\\'");
+                finish(
+                    `القسم المطلوب هو <strong>${locMatch.label}</strong>، ${locMatch.desc}<br>
+                    <button type="button" onclick="navigateFromAIButton('${locMatch.id}', '${safeLabel}')" class="mt-2.5 w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-heading font-black text-xs hover:brightness-110 active:scale-95 transition shadow-lg flex items-center justify-center gap-1.5">
+                        🚀 وديني للقسم
+                    </button>`,
+                    false
+                );
+                return;
+            }
+
+            if (AI_API_ENDPOINT) {
+                try {
+                    aiRemoteFailed = false;
+                    if (statusEl) statusEl.textContent = 'Gemini AI • بيحلل سؤالك...';
+                    const aiAnswer = await askRemoteAI(question);
+                    finish(renderAIText(aiAnswer), true);
+                    return;
+                } catch (error) {
+                    aiRemoteFailed = true;
+                    console.warn('AI request failed:', error);
+                    if (statusEl) statusEl.textContent = 'تعذر الاتصال • هستخدم المساعد المحلي';
+                }
+            }
+
+            const intentAnswer = answerProjectIntent(question);
+            if (intentAnswer) {
+                finish(`${greetingPrefix}${intentAnswer}`, true);
+                return;
+            }
+
+            // لا نرسل أسئلة الطالب إلى API خارجي ولا نحتاج مفتاحاً مدفوعاً.
+            const localAns = retrieveLocalProjectAnswer(question);
+            if (localAns) {
+                finish(`${greetingPrefix}${localAns}`, true);
+                return;
+            }
+
+            if (isExplicitlyOutOfScope(question)) {
+                finish(`أقدر أساعدك في موضوعات المشروع السادس فقط: <strong>HTTPS/TLS</strong>، التشفير، الشهادات الرقمية، الاستبيان، التصيد الإلكتروني، و<strong>2FA</strong>. سؤالك الحالي خارج نطاق المشروع.`);
+                return;
+            }
+
+            finish(`أهلاً! فهمت سؤالك، لكن مش لاقي له إجابة مؤكدة في محتوى المشروع. جرّب تحدد المصطلح أو الجزء المقصود، مثل <strong>TLS Handshake</strong> أو <strong>Hybrid Encryption</strong> أو <strong>CA</strong> أو الاستبيان. ومش هخمن إجابة من خارج موضوع المشروع.`);
+        }
+
+        function initAISectionObserver() {
+            if (!('IntersectionObserver' in window)) return;
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && entry.target && entry.target.id) {
+                        updateAITeaserForSection(entry.target.id);
+                    }
+                });
+            }, { threshold: 0.25 });
+
+            sectionIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) observer.observe(el);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initFlameCursorCanvas();
+            initCyberCanvas();
+            initAISectionObserver();
+            document.getElementById('cover').classList.add('active');
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight) {
+                    el.classList.add('active');
                 }
             });
-            initCyberCanvas();
-            initFlameCursorCanvas();
         });
     </script>
 </body>
