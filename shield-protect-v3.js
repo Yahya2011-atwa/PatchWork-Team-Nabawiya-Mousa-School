@@ -440,7 +440,7 @@
     );
   }
 
-  // Modifier keys detection
+  // Modifier keys detection (Shift excluded)
   function isModifierKey(event) {
     const key = String(
       event.key || ''
@@ -448,7 +448,6 @@
 
     const modifierKeys = [
       'control',
-      'shift',
       'alt',
       'meta',
       'os',
@@ -459,8 +458,6 @@
     const modifierCodes = [
       'ControlLeft',
       'ControlRight',
-      'ShiftLeft',
-      'ShiftRight',
       'AltLeft',
       'AltRight',
       'MetaLeft',
@@ -534,7 +531,7 @@
             ? 'تم رصد اختصار تصوير الشاشة. تم حجب محتوى الصفحة.'
 
             : modifierPressed
-              ? 'استخدام مفاتيح Ctrl أو Shift أو Alt أو Windows/Command غير مسموح أثناء عرض المحتوى.'
+              ? 'استخدام مفاتيح Ctrl أو Alt أو Windows/Command غير مسموح أثناء عرض المحتوى.'
 
               : 'تم رصد اختصار غير مسموح به. تم حجب محتوى الصفحة.',
 
