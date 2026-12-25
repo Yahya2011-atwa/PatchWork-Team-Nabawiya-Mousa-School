@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
+    <script src="shield-protect-v3.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>البرمجة والذكاء الاصطناعي | المشروع السادس: HTTPS/TLS</title>
@@ -265,6 +266,124 @@
         }
         .ai-typing-dot:nth-child(2) { animation-delay: 0.16s; background: #38BDF8; }
         .ai-typing-dot:nth-child(3) { animation-delay: 0.32s; background: #10B981; }
+    
+        /* ===== تحسين شريط التنقل والمساعد العائم ===== */
+        header.sticky {
+            top: 12px !important;
+            margin-top: 12px !important;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+        }
+        header.sticky > nav {
+            min-height: 66px;
+            padding: 10px 16px !important;
+            border: 1px solid rgba(125, 211, 252, .20) !important;
+            border-radius: 18px !important;
+            background: rgba(5, 12, 29, .94) !important;
+            box-shadow: 0 10px 35px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            gap: 14px;
+        }
+        header.sticky nav > a { flex-shrink: 0; gap: 10px !important; }
+        header.sticky nav > a > div:first-child {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 12px !important;
+            box-shadow: none !important;
+        }
+        header.sticky .top-nav-btn {
+            padding: 8px 9px !important;
+            border-radius: 9px !important;
+            color: #cbd5e1;
+            white-space: nowrap;
+        }
+        header.sticky .top-nav-btn:hover,
+        header.sticky .top-nav-btn.active {
+            background: rgba(56,189,248,.10) !important;
+            color: #7dd3fc !important;
+        }
+        header.sticky nav > div:last-child { flex-shrink: 0; }
+        header.sticky nav > div:last-child > button:first-child {
+            border-radius: 10px !important;
+            box-shadow: none !important;
+            padding: 9px 13px !important;
+        }
+        header.sticky nav > div:last-child > button:last-child {
+            border-radius: 10px !important;
+            border-color: rgba(125,211,252,.25) !important;
+        }
+
+        /* إلغاء فقاعة الرسالة الخارجية نهائياً */
+        #ai-teaser-bubble { display: none !important; }
+
+        /* تثبيت المساعد في الركن السفلي الأيمن مع هامش آمن */
+        #ai-floating-root {
+            position: fixed !important;
+            right: max(22px, env(safe-area-inset-right)) !important;
+            left: auto !important;
+            bottom: max(22px, env(safe-area-inset-bottom)) !important;
+            align-items: flex-end !important;
+            gap: 0 !important;
+            max-width: calc(100vw - 44px);
+        }
+        #ai-toggle-btn {
+            min-height: 52px;
+            padding: 12px 17px !important;
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+            border: 1px solid rgba(253,230,138,.65) !important;
+            box-shadow: 0 8px 24px rgba(0,0,0,.35) !important;
+        }
+        #ai-toggle-btn:hover { transform: translateY(-2px) !important; }
+        #ai-popup-panel {
+            width: min(415px, calc(100vw - 44px)) !important;
+            max-height: min(590px, calc(100dvh - 110px)) !important;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 640px) {
+            header.sticky {
+                top: 7px !important;
+                margin-top: 7px !important;
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+            header.sticky > nav {
+                min-height: 58px;
+                padding: 8px 10px !important;
+                border-radius: 14px !important;
+                gap: 8px;
+            }
+            header.sticky nav > a > div:last-child span:first-child {
+                font-size: 12px !important;
+            }
+            header.sticky nav > a > div:last-child span:last-child {
+                font-size: 9px !important;
+            }
+            header.sticky nav > div:last-child { gap: 6px !important; }
+            header.sticky nav > div:last-child > button:first-child {
+                padding: 8px 9px !important;
+                font-size: 10px !important;
+            }
+            header.sticky nav > div:last-child > button:last-child {
+                padding: 8px !important;
+            }
+            #ai-floating-root {
+                right: max(16px, env(safe-area-inset-right)) !important;
+                bottom: max(16px, env(safe-area-inset-bottom)) !important;
+                max-width: calc(100vw - 32px);
+            }
+            #ai-toggle-btn {
+                min-height: 48px;
+                padding: 11px 14px !important;
+                font-size: 12px !important;
+            }
+            #ai-popup-panel {
+                width: min(415px, calc(100vw - 32px)) !important;
+                max-height: calc(100dvh - 90px) !important;
+            }
+        }
+
     </style>
 </head>
 <body class="cyber-grid-bg selection:bg-gold-500 selection:text-navy-950">
@@ -575,65 +694,259 @@
             <span class="px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-sm font-bold">فريق البحث (5 طلاب)</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-            <div onclick="scrollToSection('student1')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
-                <span class="absolute top-0 left-0 bg-gold-500 text-navy-950 font-heading font-black text-xs px-3 py-1 rounded-br-xl">10</span>
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🌐</div>
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الأول :</span>
-                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يحيى محمد السيد عطوه.</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">آلية عمل HTTPS ودور TLS ومراحل المصافحة + محاكي نفق الاتصال.</p>
+        <style>
+            .team-member-card {
+                cursor: pointer;
+                position: relative;
+                overflow: hidden;
+                border: 1px solid rgba(255,255,255,.12);
+                background: rgba(10,24,48,.72);
+                transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+                text-align: center;
+            }
+            .team-member-card:hover, .team-member-card:focus-visible {
+                transform: translateY(-7px);
+                border-color: rgba(245,190,75,.85);
+                box-shadow: 0 18px 45px rgba(0,0,0,.32), 0 0 24px rgba(245,190,75,.13);
+                outline: none;
+            }
+            .team-member-photo {
+                width: 100%;
+                aspect-ratio: 1 / 1;
+                display: block;
+                object-fit: cover;
+                filter: grayscale(1);
+                transition: filter .55s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+                background: linear-gradient(135deg,#182a43,#34445a);
+            }
+            .team-member-card:hover .team-member-photo,
+            .team-member-card:focus-visible .team-member-photo {
+                filter: grayscale(0);
+                transform: scale(1.045);
+            }
+            .team-member-photo-wrap { overflow: hidden; position: relative; }
+            .team-member-photo-wrap:after {
+                content: ""; position: absolute; inset: 45% 0 0;
+                background: linear-gradient(transparent,rgba(3,10,24,.45));
+                pointer-events: none;
+            }
+            /* جميع الطلاب في صف واحد وبطاقات متساوية تماماً */
+            .team-regular-grid {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 1rem;
+                align-items: stretch;
+                width: 100%;
+            }
+            .team-regular-grid > .team-member-card {
+                width: 100%;
+                min-width: 0;
+                height: 100%;
+            }
+            .team-regular-grid .team-member-photo-wrap {
+                width: 100%;
+                aspect-ratio: 1 / 1;
+            }
+            .team-regular-grid .team-member-photo {
+                width: 100%;
+                height: 100%;
+                aspect-ratio: 1 / 1;
+                object-fit: cover;
+            }
+            .team-regular-grid .team-member-info {
+                min-height: 190px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .team-regular-grid .team-member-info p {
+                flex-grow: 1;
+            }
+            @media (max-width: 900px) {
+                .team-regular-grid {
+                    display: flex;
+                    flex-wrap: nowrap;
+                    overflow-x: auto;
+                    padding: 8px 4px 16px;
+                    scroll-snap-type: x mandatory;
+                }
+                .team-regular-grid > .team-member-card {
+                    flex: 0 0 190px;
+                    scroll-snap-align: start;
+                }
+            }
+            @media (max-width: 480px) {
+                .team-regular-grid { gap: .75rem; }
+                .team-regular-grid > .team-member-card { flex-basis: 165px; }
+                .team-member-card .team-member-info { padding: .85rem .65rem; min-height: 180px; }
+                .team-member-card h3 { font-size: .9rem; line-height: 1.5; }
+            }
+        
+        /* ===== Liquid Glass navigation + fixed assistant button ===== */
+        header.sticky > nav {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background:
+                linear-gradient(125deg,
+                    rgba(255,255,255,.13) 0%,
+                    rgba(148,163,184,.075) 28%,
+                    rgba(56,189,248,.075) 62%,
+                    rgba(255,255,255,.045) 100%) !important;
+            border: 1px solid rgba(226,232,240,.24) !important;
+            box-shadow:
+                0 12px 38px rgba(0,0,0,.25),
+                inset 0 1px 0 rgba(255,255,255,.24),
+                inset 0 -1px 0 rgba(255,255,255,.055) !important;
+            backdrop-filter: blur(26px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+        }
+        header.sticky > nav::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(115deg,
+                rgba(255,255,255,.12),
+                transparent 34%,
+                transparent 72%,
+                rgba(125,211,252,.07));
+            border-radius: inherit;
+        }
+        header.sticky > nav::after {
+            content: "";
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            top: 0;
+            height: 1px;
+            pointer-events: none;
+            background: linear-gradient(90deg,
+                transparent, rgba(255,255,255,.55), transparent);
+        }
+
+        /* Keep the assistant button anchored in exactly the same spot
+           whether the chat panel is open or closed. */
+        #ai-floating-root {
+            position: fixed !important;
+            right: max(22px, env(safe-area-inset-right)) !important;
+            left: auto !important;
+            bottom: max(22px, env(safe-area-inset-bottom)) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-end !important;
+            justify-content: flex-end !important;
+            gap: 12px !important;
+            width: max-content !important;
+            z-index: 9999 !important;
+            pointer-events: none;
+        }
+        #ai-floating-root > * { pointer-events: auto; }
+        #ai-toggle-btn {
+            position: relative !important;
+            flex: 0 0 auto !important;
+            transform: none !important;
+            transition: box-shadow .2s ease, filter .2s ease !important;
+        }
+        #ai-toggle-btn:hover,
+        #ai-toggle-btn:focus-visible,
+        #ai-toggle-btn:active {
+            transform: none !important;
+        }
+        #ai-toggle-btn:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 10px 28px rgba(0,0,0,.38) !important;
+        }
+        #ai-popup-panel {
+            flex: 0 1 auto !important;
+            margin: 0 0 0 auto !important;
+            transform-origin: bottom right;
+        }
+        @media (max-width: 640px) {
+            #ai-floating-root {
+                right: max(16px, env(safe-area-inset-right)) !important;
+                bottom: max(16px, env(safe-area-inset-bottom)) !important;
+                gap: 10px !important;
+            }
+        }
+
+    </style>
+
+        <!-- الطلاب الخمسة: صف واحد وبطاقات متساوية -->
+        <div class="team-regular-grid">
+            <div role="button" tabindex="0" onclick="scrollToSection('student1')"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student1')}"
+                 class="team-member-card rounded-2xl group">
+                <div class="team-member-photo-wrap">
+                    <img src="student-1.jpg" alt="صورة الطالب الأول" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الأول</span>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
-                    <span>انتقل لمشروع الطالب 1</span><span>←</span>
+                <div class="team-member-info p-5">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الأول</span>
+                    <h3 class="font-heading font-extrabold text-xl text-white group-hover:text-gold-400 transition">يحيى محمد السيد عطوه</h3>
+                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">HTTPS / TLS ومراحل المصافحة ومحاكي نفق الاتصال</p>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-sm font-bold text-gold-400">انتقل لمشروع الطالب الأول ←</div>
                 </div>
             </div>
 
-            <div onclick="scrollToSection('student2')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🔐</div>
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثاني :</span>
-                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يحيى محمد رمضان محمد.</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">التشفير المتماثل وغير المتماثل والتشفير الهجين + سباق السرعة.</p>
+            <div role="button" tabindex="0" onclick="scrollToSection('student2')"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student2')}"
+                 class="team-member-card rounded-2xl group">
+                <div class="team-member-photo-wrap">
+                    <img src="student-2.jpg" alt="صورة الطالب الثاني" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الثاني</span>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
-                    <span>انتقل لمشروع الطالب 2</span><span>←</span>
-                </div>
-            </div>
-
-            <div onclick="scrollToSection('student3')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">📜</div>
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثالث :</span>
-                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يوسف محمد غمري عبد السميع.</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">الشهادات الرقمية وسلطات التصديق (CA) والتوقيع الرقمي + الملصق.</p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
-                    <span>انتقل لمشروع الطالب 3</span><span>←</span>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثاني</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يحيى محمد رمضان محمد</h3>
+                    <p class="text-xs text-slate-300 mt-2">التشفير المتماثل وغير المتماثل والتشفير الهجين</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
 
-            <div onclick="scrollToSection('student4')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">📊</div>
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الرابع :</span>
-                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">يوسف احمد رمضان إبراهيم.</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">الاستبيان الإلكتروني لقياس وعي الطلاب + الرسوم البيانية الحية.</p>
+            <div role="button" tabindex="0" onclick="scrollToSection('student3')"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student3')}"
+                 class="team-member-card rounded-2xl group">
+                <div class="team-member-photo-wrap">
+                    <img src="student-3.jpg" alt="صورة الطالب الثالث" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الثالث</span>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
-                    <span>انتقل لمشروع الطالب 4</span><span>←</span>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثالث</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يوسف محمد غمري عبد السميع</h3>
+                    <p class="text-xs text-slate-300 mt-2">الشهادات الرقمية وسلطات التصديق والتوقيع الرقمي</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
 
-            <div onclick="scrollToSection('student5')" class="glass-card tilt-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-cyber-500/15 border border-cyber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">🛡️</div>
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الخامس :</span>
-                    <h3 class="font-heading font-extrabold text-lg text-white group-hover:text-gold-400 transition">محمد احمد سلامة مصيلحي.</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">المقارنة النقدية والتقييم الأمني لمؤشرات القفل وتكديس الحماية.</p>
+            <div role="button" tabindex="0" onclick="scrollToSection('student4')"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student4')}"
+                 class="team-member-card rounded-2xl group">
+                <div class="team-member-photo-wrap">
+                    <img src="student-4.jpg" alt="صورة الطالب الرابع" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الرابع</span>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-gold-400">
-                    <span>انتقل لمشروع الطالب 5</span><span>←</span>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الرابع</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يوسف احمد رمضان إبراهيم</h3>
+                    <p class="text-xs text-slate-300 mt-2">الاستبيان الإلكتروني وقياس وعي الطلاب</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
+                </div>
+            </div>
+
+            <div role="button" tabindex="0" onclick="scrollToSection('student5')"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student5')}"
+                 class="team-member-card rounded-2xl group">
+                <div class="team-member-photo-wrap">
+                    <img src="student-5.jpg" alt="صورة الطالب الخامس" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الخامس</span>
+                </div>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الخامس</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">محمد احمد سلامة مصيلحي</h3>
+                    <p class="text-xs text-slate-300 mt-2">التقييم الأمني لمؤشرات القفل وتكديس الحماية</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
         </div>

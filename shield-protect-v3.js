@@ -1,426 +1,767 @@
+
 /**
- * ShieldProtect.js (v3) - Enterprise Frontend Content, Media & Anti-Tampering Protection
+ * ShieldProtect v5.0
+ * Combined protection layer
+ * Frontend deterrence only.
+ * Cannot guarantee OS-level screenshot blocking.
  */
 (function () {
   'use strict';
 
+  if (window.__SHIELD_PROTECT_V5__) return;
+  window.__SHIELD_PROTECT_V5__ = true;
+
   const CONFIG = {
     allowedDomains: [],
     reportEndpoint: '',
-    protectImagesAsCanvas: true,
-    watermarkText: 'PROTECTED CONTENT'
+
+    protectImages: true,
+    blockContextMenu: true,
+    blockCopy: true,
+    blockCommonShortcuts: true,
+
+    blackoutOnTabSwitch: true,
+    blackoutOnWindowBlur: true,
+    blackoutOnPrint: true,
+    blackoutOnResize: true,
+
+    blockModifierKeys: true,
+    restoreDelay: 250
   };
 
-  if (CONFIG.allowedDomains.length > 0) {
-    const currentHost = window.location.hostname.toLowerCase();
-    const isAllowed = CONFIG.allowedDomains.some(d => currentHost === d.toLowerCase() || currentHost.endsWith('.' + d.toLowerCase()));
-    if (!isAllowed) {
-      document.documentElement.innerHTML = '';
-      throw new Error('Unauthorized domain');
+  let overlay = null;
+  let observer = null;
+  let internalMutation = false;
+  let blackoutTimer = null;
+
+  // Domain validation
+  if (CONFIG.allowedDomains.length) {
+    const host = location.hostname.toLowerCase();
+
+    const allowed = CONFIG.allowedDomains.some(domain => {
+      domain = domain.toLowerCase();
+      return host === domain || host.endsWith('.' + domain);
+    });
+
+    if (!allowed) {
+      document.documentElement.textContent = '';
+      throw new Error('ShieldProtect: Unauthorized domain');
     }
   }
 
-  function reportSecurityEvent(eventType, details) {
+  // Event reporting
+  function report(eventName, details = '') {
     if (!CONFIG.reportEndpoint) return;
+
     try {
       const payload = JSON.stringify({
-        event: eventType,
-        details: details || '',
-        url: window.location.href,
-        userAgent: navigator.userAgent,
-        timestamp: new Date().toISOString()
+        event: eventName,
+        details,
+        timestamp: new Date().toISOString(),
+        page: location.pathname,
+        userAgent: navigator.userAgent
       });
+
       if (navigator.sendBeacon) {
-        navigator.sendBeacon(CONFIG.reportEndpoint, payload);
+        navigator.sendBeacon(
+          CONFIG.reportEndpoint,
+          payload
+        );
       } else {
         fetch(CONFIG.reportEndpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json'
+          },
           body: payload,
           keepalive: true
         }).catch(() => {});
       }
-    } catch (e) {}
+    } catch (_) {}
   }
 
-  function injectProtectionStyles() {
-    if (document.getElementById('shield-protect-styles')) return;
+  // Inject protection styles
+  function injectStyles() {
+    if (document.getElementById('shield-protect-styles')) {
+      return;
+    }
+
     const style = document.createElement('style');
     style.id = 'shield-protect-styles';
+
     style.textContent = `
-      html, body, * {
+      html, body, body * {
         -webkit-user-select: none !important;
-        -moz-user-select: none !important;
-        -ms-user-select: none !important;
         user-select: none !important;
         -webkit-touch-callout: none !important;
+      }
+
+      input,
+      textarea,
+      select,
+      [contenteditable="true"],
+      [contenteditable=""],
+      .shield-allow-select {
+        -webkit-user-select: text !important;
+        user-select: text !important;
+        -webkit-touch-callout: default !important;
+      }
+
+      img, video, canvas {
         -webkit-user-drag: none !important;
       }
 
-      input, textarea, [contenteditable="true"] {
-        -webkit-user-select: text !important;
-        -moz-user-select: text !important;
-        -ms-user-select: text !important;
-        user-select: text !important;
-      }
-
-      canvas.shield-protected-img {
-        pointer-events: none !important;
-        user-select: none !important;
-      }
-
-      @media print {
-        html, body {
-          display: none !important;
-          visibility: hidden !important;
-          opacity: 0 !important;
-        }
-      }
-
       #shield-blackout-overlay {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        background-color: #000000 !important;
-        color: #ffffff !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
         z-index: 2147483647 !important;
+
         display: none;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        text-align: center;
-        font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
-        padding: 24px;
+        flex-direction: column;
+
         box-sizing: border-box;
+        padding: 24px;
+
+        background: #000 !important;
+        color: #fff !important;
+
         direction: rtl;
+        text-align: center;
+
+        font-family:
+          system-ui,
+          Tahoma,
+          Arial,
+          sans-serif;
       }
 
       #shield-blackout-overlay.active {
         display: flex !important;
       }
 
-      #shield-blackout-overlay svg {
-        width: 110px;
-        height: 110px;
-        margin-bottom: 20px;
-        filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.55));
+      #shield-blackout-icon {
+        width: 112px;
+        height: 112px;
+        max-width: 30vw;
+        margin-bottom: 22px;
+
+        filter:
+          drop-shadow(
+            0 0 18px rgba(239, 68, 68, .22)
+          );
       }
 
-      #shield-blackout-overlay h1 {
-        font-size: 28px;
-        font-weight: 800;
-        margin: 0 0 12px 0;
+      #shield-blackout-overlay h2 {
         color: #ef4444;
+        font-size: 25px;
+        margin: 0 0 14px;
       }
 
       #shield-blackout-overlay p {
-        font-size: 16px;
-        color: #d1d5db;
-        max-width: 460px;
-        line-height: 1.6;
-        margin: 0 0 24px 0;
+        color: #ddd;
+        max-width: 480px;
+        line-height: 1.8;
+        font-size: 15px;
+        margin: 0 0 22px;
       }
 
       #shield-restore-btn {
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 24px;
+
         background: #ef4444;
-        color: #ffffff;
-        border: none;
-        padding: 10px 26px;
+        color: #fff;
+
         font-size: 15px;
         font-weight: 700;
-        border-radius: 8px;
+
         cursor: pointer;
       }
 
-      #shield-watermark {
-        position: fixed;
-        inset: 0;
-        pointer-events: none !important;
-        z-index: 2147483640 !important;
-        opacity: 0.05;
-        background-repeat: repeat;
+      #shield-restore-btn:hover {
+        background: #dc2626;
+      }
+
+      @media (max-width: 480px) {
+        #shield-blackout-icon {
+          width: 90px;
+          height: 90px;
+        }
+
+        #shield-blackout-overlay h2 {
+          font-size: 21px;
+        }
+
+        #shield-blackout-overlay p {
+          font-size: 14px;
+        }
+      }
+
+      @media print {
+        html, body {
+          visibility: hidden !important;
+          background: #000 !important;
+        }
+
+        #shield-blackout-overlay {
+          visibility: visible !important;
+          display: flex !important;
+        }
       }
     `;
-    (document.head || document.documentElement).appendChild(style);
+
+    (document.head || document.documentElement)
+      .appendChild(style);
   }
-  injectProtectionStyles();
 
-  function createBlackoutScreen() {
-    if (!document.body) return;
-    if (document.getElementById('shield-blackout-overlay')) return;
-    const overlay = document.createElement('div');
-    overlay.id = 'shield-blackout-overlay';
-    overlay.innerHTML = `
-      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="54" stroke="#EF4444" stroke-width="6" fill="#111111"/>
-        <rect x="30" y="42" width="60" height="40" rx="8" stroke="#FFFFFF" stroke-width="4" fill="#1F2937"/>
-        <path d="M46 42L51 34H69L74 42" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
-        <circle cx="60" cy="62" r="11" stroke="#FFFFFF" stroke-width="4"/>
-        <line x1="22" y1="98" x2="98" y2="22" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
-      </svg>
-      <h1>ممنوع أخذ لقطة شاشة أو فحص المحتوى</h1>
-      <p id="shield-reason-text">تم حجب الشاشة تلقائياً لحماية حقوق الملكية الفكرية ومنع تصوير أو نسخ محتوى الموقع.</p>
-      <button id="shield-restore-btn" type="button">العودة للموقع</button>
+  // Create blackout overlay
+  function createOverlay() {
+    if (!document.body) return null;
+
+    let el = document.getElementById(
+      'shield-blackout-overlay'
+    );
+
+    if (el) {
+      overlay = el;
+      return el;
+    }
+
+    el = document.createElement('div');
+    el.id = 'shield-blackout-overlay';
+
+    // Professional prohibition icon
+    const icon = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg'
+    );
+
+    icon.setAttribute('id', 'shield-blackout-icon');
+    icon.setAttribute('viewBox', '0 0 120 120');
+    icon.setAttribute('role', 'img');
+    icon.setAttribute('aria-label', 'ممنوع');
+
+    icon.innerHTML = `
+      <circle
+        cx="60"
+        cy="60"
+        r="52"
+        fill="#111"
+        stroke="#ef4444"
+        stroke-width="5"
+      />
+
+      <rect
+        x="37"
+        y="53"
+        width="46"
+        height="34"
+        rx="7"
+        fill="#222"
+        stroke="#fff"
+        stroke-width="4"
+      />
+
+      <path
+        d="M46 53V43a14 14 0 0 1 28 0v10"
+        fill="none"
+        stroke="#fff"
+        stroke-width="5"
+        stroke-linecap="round"
+      />
+
+      <circle
+        cx="60"
+        cy="69"
+        r="4"
+        fill="#ef4444"
+      />
+
+      <path
+        d="M23 97 97 23"
+        stroke="#ef4444"
+        stroke-width="8"
+        stroke-linecap="round"
+      />
     `;
-    document.body.appendChild(overlay);
 
-    document.getElementById('shield-restore-btn').addEventListener('click', function () {
-      if (!isDevToolsOpen) {
+    const title = document.createElement('h2');
+    title.textContent = 'تم حجب الشاشة';
+
+    const message = document.createElement('p');
+    message.id = 'shield-blackout-message';
+
+    message.textContent =
+      'لا يُسمح بمحاولة تصوير أو نسخ محتوى الموقع.';
+
+    const button = document.createElement('button');
+
+    button.id = 'shield-restore-btn';
+    button.type = 'button';
+    button.textContent = 'العودة للموقع';
+
+    button.addEventListener('click', () => {
+      if (!document.hidden && document.hasFocus()) {
         hideBlackout();
       }
     });
+
+    el.append(icon, title, message, button);
+
+    document.body.appendChild(el);
+
+    overlay = el;
+    return el;
   }
 
-  let isBlackoutActive = false;
+  // Show blackout
+  function showBlackout(
+    reason,
+    eventName = 'CONTENT_HIDDEN'
+  ) {
+    const el = createOverlay();
+    if (!el) return;
 
-  function showBlackout(reason, eventTag) {
-    createBlackoutScreen();
-    const overlay = document.getElementById('shield-blackout-overlay');
-    const reasonEl = document.getElementById('shield-reason-text');
-    if (reason && reasonEl) reasonEl.textContent = reason;
-    if (overlay) overlay.classList.add('active');
-    isBlackoutActive = true;
-    reportSecurityEvent(eventTag || 'BLOCKED_ACTION', reason);
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText('').catch(() => {});
-      }
-    } catch (e) {}
-  }
+    clearTimeout(blackoutTimer);
 
-  function hideBlackout() {
-    const overlay = document.getElementById('shield-blackout-overlay');
-    if (overlay) overlay.classList.remove('active');
-    isBlackoutActive = false;
-  }
-
-  function initWatermark() {
-    return;
-  }
-
-  function protectImages() {
-    if (!CONFIG.protectImagesAsCanvas) return;
-    const images = document.querySelectorAll('img:not([data-shield-processed])');
-    images.forEach(function (img) {
-      img.setAttribute('data-shield-processed', 'true');
-      img.setAttribute('draggable', 'false');
-
-      const convert = function () {
-        try {
-          if (!img.naturalWidth || !img.naturalHeight) return;
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          canvas.className = (img.className ? img.className + ' ' : '') + 'shield-protected-img';
-          canvas.style.cssText = img.style.cssText;
-          if (!canvas.style.width && img.width) canvas.style.width = img.width + 'px';
-          if (!canvas.style.height && img.height) canvas.style.height = img.height + 'px';
-
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-
-          ctx.font = '12px sans-serif';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-          ctx.fillText(window.location.hostname, 12, canvas.height - 12);
-
-          if (img.parentNode) {
-            img.parentNode.replaceChild(canvas, img);
-          }
-        } catch (err) {
-          const wrapper = document.createElement('div');
-          wrapper.style.position = 'relative';
-          wrapper.style.display = 'inline-block';
-          const blocker = document.createElement('div');
-          blocker.style.cssText = 'position:absolute;inset:0;z-index:10;background:transparent;';
-          if (img.parentNode) {
-            img.parentNode.insertBefore(wrapper, img);
-            wrapper.appendChild(img);
-            wrapper.appendChild(blocker);
-          }
-        }
-      };
-
-      if (img.complete) {
-        convert();
-      } else {
-        img.addEventListener('load', convert, { once: true });
-      }
-    });
-  }
-
-  let isMutatingInternally = false;
-  function initAntiTamperObserver() {
-    const observer = new MutationObserver(function (mutations) {
-      if (isMutatingInternally) return;
-      let tampered = false;
-
-      for (const m of mutations) {
-        if (m.removedNodes && m.removedNodes.length > 0) {
-          m.removedNodes.forEach(function (node) {
-            if (
-              node.id === 'shield-blackout-overlay' ||
-              node.id === 'shield-watermark' ||
-              node.id === 'shield-protect-styles'
-            ) {
-              tampered = true;
-            }
-          });
-        }
-        if (m.target && (m.target.id === 'shield-blackout-overlay' || m.target.id === 'shield-watermark')) {
-          tampered = true;
-        }
-      }
-
-      if (tampered) {
-        isMutatingInternally = true;
-        injectProtectionStyles();
-        createBlackoutScreen();
-        initWatermark();
-        showBlackout('تم اكتشاف محاولة التلاعب بعناصر حماية الموقع!', 'DOM_TAMPER');
-        setTimeout(() => { isMutatingInternally = false; }, 100);
-      } else {
-        protectImages();
-      }
-    });
-
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['style', 'class', 'hidden']
-    });
-  }
-
-  ['contextmenu', 'copy', 'cut', 'paste', 'dragstart', 'selectstart'].forEach(function (evt) {
-    document.addEventListener(evt, function (e) {
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      if ((evt === 'paste' || evt === 'selectstart') && (tag === 'input' || tag === 'textarea')) {
-        return;
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      return false;
-    }, true);
-  });
-
-  const allowedPattern = /^[a-zA-Z0-9؀-ۿ\s]$/;
-  const allowedInputControls = ['Backspace', 'Delete', 'Enter', 'ArrowLeft', 'ArrowRight', 'Tab'];
-  const blockedModifierKeys = ['Control', 'Shift', 'Alt', 'Meta', 'OS', 'AltGraph'];
-  const blockedModifierCodes = [
-    'ControlLeft', 'ControlRight',
-    'ShiftLeft', 'ShiftRight',
-    'AltLeft', 'AltRight',
-    'MetaLeft', 'MetaRight',
-    'OSLeft', 'OSRight'
-  ];
-
-  document.addEventListener('keydown', function (e) {
-    const key = e.key;
-    const code = e.code;
-    const isInput = e.target && (
-      e.target.tagName === 'INPUT' ||
-      e.target.tagName === 'TEXTAREA' ||
-      e.target.isContentEditable
+    const message = el.querySelector(
+      '#shield-blackout-message'
     );
 
-    if (
-      key === 'PrintScreen' ||
-      code === 'PrintScreen' ||
-      (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(key)) ||
-      (e.metaKey && e.shiftKey && key.toLowerCase() === 's')
-    ) {
-      e.preventDefault();
-      e.stopPropagation();
-      showBlackout('ممنوع أخذ لقطة شاشة (Screenshot) لهذا الموقع.', 'SCREENSHOT_ATTEMPT');
-      return false;
+    if (message) {
+      message.textContent = reason;
     }
 
-    if (
-      e.ctrlKey || e.shiftKey || e.altKey || e.metaKey ||
-      blockedModifierKeys.includes(key) ||
-      blockedModifierCodes.includes(code)
-    ) {
-      e.preventDefault();
-      e.stopPropagation();
-      showBlackout('ممنوع استخدام مفاتيح الاختصارات أو أخذ لقطة شاشة لحماية محتوى الموقع.', 'MODIFIER_KEY_BLOCKED');
-      return false;
-    }
+    el.classList.add('active');
 
-    if (isInput) {
-      if (allowedPattern.test(key) || allowedInputControls.includes(key)) {
-        return true;
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      return false;
-    }
-
-    if (!allowedPattern.test(key)) {
-      e.preventDefault();
-      e.stopPropagation();
-      return false;
-    }
-  }, true);
-
-  document.addEventListener('keyup', function (e) {
-    if (
-      e.key === 'PrintScreen' ||
-      e.code === 'PrintScreen' ||
-      blockedModifierKeys.includes(e.key) ||
-      blockedModifierCodes.includes(e.code)
-    ) {
-      showBlackout('ممنوع أخذ لقطة شاشة (Screenshot) أو استخدام مفاتيح التحكم في هذا الموقع.', 'KEYUP_BLOCKED');
-    }
-  }, true);
-
-  window.addEventListener('blur', function () {
-    showBlackout('تم إخفاء المحتوى تلقائياً عند مغادرة نافذة المتصفح أو محاولة التقاط الشاشة.', 'WINDOW_BLUR');
-  });
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      showBlackout('ممنوع أخذ لقطة شاشة أو تسجيل الشاشة أثناء تصفح الموقع.', 'VISIBILITY_HIDDEN');
-    }
-  });
-
-  let isDevToolsOpen = false;
-  const threshold = 160;
-
-  setInterval(function () {
-    const widthDiff = window.outerWidth - window.innerWidth > threshold;
-    const heightDiff = window.outerHeight - window.innerHeight > threshold;
-
-    if (widthDiff || heightDiff) {
-      isDevToolsOpen = true;
-      showBlackout('تم اكتشاف فتح أدوات المطورين (Inspect). يرجى إغلاقها للمتابعة.', 'DEVTOOLS_OPEN');
-    } else if (isDevToolsOpen) {
-      isDevToolsOpen = false;
-      hideBlackout();
-    }
-  }, 600);
-
-  const noop = function () {};
-  ['log', 'warn', 'error', 'info', 'debug', 'table', 'dir'].forEach(function (method) {
-    if (window.console && window.console[method]) {
-      window.console[method] = noop;
-    }
-  });
-
-  if (window.top !== window.self) {
-    window.top.location = window.self.location;
+    report(eventName, reason);
   }
 
-  function bootstrap() {
-    createBlackoutScreen();
-    initWatermark();
+  // Hide blackout
+  function hideBlackout() {
+    const el = document.getElementById(
+      'shield-blackout-overlay'
+    );
+
+    if (el) {
+      el.classList.remove('active');
+    }
+  }
+
+  // Delayed restoration
+  function scheduleRestore() {
+    clearTimeout(blackoutTimer);
+
+    blackoutTimer = window.setTimeout(() => {
+      if (
+        !document.hidden &&
+        (!CONFIG.blackoutOnWindowBlur || document.hasFocus())
+      ) {
+        hideBlackout();
+      }
+    }, CONFIG.restoreDelay);
+  }
+
+  // Editable elements
+  function isEditable(target) {
+    return !!(
+      target &&
+      target.closest &&
+      target.closest(
+        'input, textarea, select, ' +
+        '[contenteditable="true"], ' +
+        '[contenteditable=""], ' +
+        '.shield-allow-select'
+      )
+    );
+  }
+
+  // Context menu protection
+  if (CONFIG.blockContextMenu) {
+    document.addEventListener(
+      'contextmenu',
+      event => {
+        if (isEditable(event.target)) return;
+
+        event.preventDefault();
+
+        report('CONTEXT_MENU_BLOCKED');
+      },
+      true
+    );
+  }
+
+  // Copy / cut / drag protection
+  if (CONFIG.blockCopy) {
+    ['copy', 'cut', 'dragstart'].forEach(type => {
+      document.addEventListener(
+        type,
+        event => {
+          if (isEditable(event.target)) return;
+
+          event.preventDefault();
+
+          report(type.toUpperCase() + '_BLOCKED');
+        },
+        true
+      );
+    });
+
+    document.addEventListener(
+      'selectstart',
+      event => {
+        if (!isEditable(event.target)) {
+          event.preventDefault();
+        }
+      },
+      true
+    );
+  }
+
+  // Screenshot shortcut detection
+  function isScreenshotShortcut(event) {
+    const key = String(
+      event.key || ''
+    ).toLowerCase();
+
+    return (
+      key === 'printscreen' ||
+      event.code === 'PrintScreen' ||
+      (
+        (event.metaKey || event.ctrlKey) &&
+        event.shiftKey &&
+        ['3', '4', '5'].includes(key)
+      )
+    );
+  }
+
+  // Modifier keys detection
+  function isModifierKey(event) {
+    const key = String(
+      event.key || ''
+    ).toLowerCase();
+
+    const modifierKeys = [
+      'control',
+      'shift',
+      'alt',
+      'meta',
+      'os',
+      'altgraph',
+      'windows'
+    ];
+
+    const modifierCodes = [
+      'ControlLeft',
+      'ControlRight',
+      'ShiftLeft',
+      'ShiftRight',
+      'AltLeft',
+      'AltRight',
+      'MetaLeft',
+      'MetaRight',
+      'OSLeft',
+      'OSRight'
+    ];
+
+    return (
+      modifierKeys.includes(key) ||
+      modifierCodes.includes(event.code)
+    );
+  }
+
+  // Restricted shortcuts
+  function isRestrictedShortcut(event) {
+    if (!CONFIG.blockCommonShortcuts) {
+      return false;
+    }
+
+    const key = String(
+      event.key || ''
+    ).toLowerCase();
+
+    return (
+      key === 'f12' ||
+
+      (
+        event.ctrlKey &&
+        ['p', 's', 'u'].includes(key)
+      ) ||
+
+      (
+        event.ctrlKey &&
+        event.shiftKey &&
+        ['i', 'j', 'c'].includes(key)
+      ) ||
+
+      (
+        event.metaKey &&
+        event.altKey &&
+        key === 'i'
+      )
+    );
+  }
+
+  // Keyboard protection
+  document.addEventListener(
+    'keydown',
+    event => {
+      const screenshot =
+        isScreenshotShortcut(event);
+
+      const modifierPressed =
+        CONFIG.blockModifierKeys &&
+        isModifierKey(event);
+
+      const restricted =
+        isRestrictedShortcut(event);
+
+      if (
+        screenshot ||
+        modifierPressed ||
+        restricted
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        showBlackout(
+          screenshot
+            ? 'تم رصد اختصار تصوير الشاشة. تم حجب محتوى الصفحة.'
+
+            : modifierPressed
+              ? 'استخدام مفاتيح Ctrl أو Shift أو Alt أو Windows/Command غير مسموح أثناء عرض المحتوى.'
+
+              : 'تم رصد اختصار غير مسموح به. تم حجب محتوى الصفحة.',
+
+          screenshot
+            ? 'SCREENSHOT_SHORTCUT'
+
+            : modifierPressed
+              ? 'MODIFIER_KEY_PRESSED'
+
+              : 'RESTRICTED_SHORTCUT'
+        );
+      }
+    },
+    true
+  );
+
+  // Screenshot key release detection
+  document.addEventListener(
+    'keyup',
+    event => {
+      if (isScreenshotShortcut(event)) {
+        showBlackout(
+          'تم رصد محاولة استخدام اختصار تصوير الشاشة. تم حجب المحتوى.',
+          'SCREENSHOT_KEYUP'
+        );
+      }
+    },
+    true
+  );
+
+  // Tab switching protection
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (!CONFIG.blackoutOnTabSwitch) return;
+
+      if (document.hidden) {
+        showBlackout(
+          'تم إخفاء محتوى الموقع عند الانتقال إلى تبويب أو نافذة أخرى.',
+          'TAB_HIDDEN'
+        );
+      } else {
+        scheduleRestore();
+      }
+    },
+    true
+  );
+
+  // Application / window switching protection
+  if (CONFIG.blackoutOnWindowBlur) {
+    window.addEventListener('blur', () => {
+      showBlackout(
+        'تم إخفاء محتوى الموقع عند الانتقال إلى تطبيق أو نافذة أخرى.',
+        'WINDOW_BLUR'
+      );
+    });
+
+    window.addEventListener('focus', () => {
+      scheduleRestore();
+    });
+  }
+
+  // Screen and viewport dimensions monitoring
+  let lastViewportWidth = window.innerWidth;
+  let lastViewportHeight = window.innerHeight;
+
+  let lastScreenWidth = window.screen
+    ? window.screen.width
+    : 0;
+
+  let lastScreenHeight = window.screen
+    ? window.screen.height
+    : 0;
+
+  if (CONFIG.blackoutOnResize) {
+    window.addEventListener(
+      'resize',
+      () => {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        const screenWidth = window.screen
+          ? window.screen.width
+          : 0;
+
+        const screenHeight = window.screen
+          ? window.screen.height
+          : 0;
+
+        const viewportChanged =
+          width !== lastViewportWidth ||
+          height !== lastViewportHeight;
+
+        const screenChanged =
+          screenWidth !== lastScreenWidth ||
+          screenHeight !== lastScreenHeight;
+
+        lastViewportWidth = width;
+        lastViewportHeight = height;
+
+        lastScreenWidth = screenWidth;
+        lastScreenHeight = screenHeight;
+
+        if (viewportChanged || screenChanged) {
+          showBlackout(
+            'تم رصد تغيير في أبعاد نافذة العرض أو الشاشة. تم حجب المحتوى لحمايته.',
+            'DISPLAY_SIZE_CHANGED'
+          );
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  // Print protection
+  if (CONFIG.blackoutOnPrint) {
+    window.addEventListener(
+      'beforeprint',
+      () => {
+        showBlackout(
+          'الطباعة غير متاحة لمحتوى الموقع.',
+          'PRINT_ATTEMPT'
+        );
+      }
+    );
+
+    window.addEventListener(
+      'afterprint',
+      () => {
+        scheduleRestore();
+      }
+    );
+  }
+
+  // Image protection
+  function protectImages() {
+    if (!CONFIG.protectImages) return;
+
+    document.querySelectorAll(
+      'img:not([data-shield-processed])'
+    ).forEach(img => {
+      img.setAttribute(
+        'data-shield-processed',
+        'true'
+      );
+
+      img.setAttribute('draggable', 'false');
+    });
+  }
+
+  // Protection DOM monitoring
+  function initObserver() {
+    if (
+      observer ||
+      !document.documentElement
+    ) {
+      return;
+    }
+
+    observer = new MutationObserver(mutations => {
+      if (internalMutation) return;
+
+      let protectionRemoved = false;
+
+      for (const mutation of mutations) {
+        for (const node of mutation.removedNodes) {
+          if (
+            node.nodeType === 1 &&
+            [
+              'shield-blackout-overlay',
+              'shield-protect-styles'
+            ].includes(node.id)
+          ) {
+            protectionRemoved = true;
+          }
+        }
+      }
+
+      if (protectionRemoved) {
+        internalMutation = true;
+
+        injectStyles();
+        createOverlay();
+
+        showBlackout(
+          'تم رصد تغيير في عناصر الحماية الأساسية.',
+          'PROTECTION_DOM_CHANGE'
+        );
+
+        queueMicrotask(() => {
+          internalMutation = false;
+        });
+      }
+
+      protectImages();
+    });
+
+    observer.observe(
+      document.documentElement,
+      {
+        childList: true,
+        subtree: true
+      }
+    );
+  }
+
+  // Initialize protection
+  function initialize() {
+    injectStyles();
+    createOverlay();
     protectImages();
-    initAntiTamperObserver();
+    initObserver();
+
+    report(
+      'SHIELD_INITIALIZED',
+      'ShieldProtect v5.0'
+    );
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootstrap);
+    document.addEventListener(
+      'DOMContentLoaded',
+      initialize,
+      { once: true }
+    );
   } else {
-    bootstrap();
+    initialize();
   }
+
 })();
