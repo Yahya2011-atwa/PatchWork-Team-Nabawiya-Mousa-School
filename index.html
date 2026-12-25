@@ -2014,7 +2014,7 @@
             <div id="ai-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 ai-chat-scroll text-[13.5px] leading-relaxed">
                 <div class="p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 text-slate-100">
                     <p class="font-heading font-bold text-gold-300 text-xs mb-1">✦ مساعد المشروع</p>
-                    <p>أهلاً! 👋 أنا مساعد المشروع السادس. عند تفعيل الاتصال الآمن أقدر أجاوبك بنموذج Gemini، مع الاستناد إلى محتوى المشروع نفسه. ولو الاتصال غير مضبوط، أستخدم قاعدة المعرفة المحلية للمشروع.</p>
+                    <p>أهلاً! 👋 أنا مساعد المشروع السادس. كل إجابة على أسئلتك يتم توليدها عبر Gemini من خلال الاتصال الآمن. إذا تعذر الاتصال، سأوضح سبب المشكلة وأطلب منك إعادة المحاولة لاحقاً؛ لا أستخدم إجابات محلية بديلة.</p>
                     <div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">
                         تم التطوير بواسطة الطلاب الـ 5 (فريق PatchWork بمجمع مدارس نبوية موسى بمدينة الشروق): يحيى عطوه، يحيى رمضان، يوسف غمري، يوسف إبراهيم، محمد سلامة • تحت إشراف <strong class="text-gold-300">م \ وائل عمر محمد</strong> • ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.
                     </div>
@@ -2891,20 +2891,54 @@
         }
 
         async function askRemoteAI(question) {
-            if (!AI_API_ENDPOINT) return null;
-            const response = await fetch(`${AI_API_ENDPOINT.replace(/\/$/, '')}/chat`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    question,
-                    history: aiRemoteHistory.slice(-10),
-                    projectContext: getProjectContextForAI()
-                }),
-                signal: AbortSignal.timeout(45000)
-            });
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-            if (!data.answer) throw new Error('لم يصل رد من نموذج الذكاء الاصطناعي.');
+            if (!AI_API_ENDPOINT) {
+                throw new Error('لم يتم ضبط رابط خدمة Gemini في الموقع.');
+            }
+
+            let response;
+            try {
+                response = await fetch(`${AI_API_ENDPOINT.replace(/\/$/, '')}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question,
+                        history: aiRemoteHistory.slice(-10),
+                        projectContext: getProjectContextForAI()
+                    }),
+                    signal: AbortSignal.timeout(45000)
+                });
+            } catch (error) {
+                if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+                    throw new Error('انتهت مهلة الاتصال قبل وصول رد Gemini.');
+                }
+                throw new Error('تعذر الوصول إلى Cloudflare Worker؛ تحقق من الإنترنت أو من حالة الخدمة.');
+            }
+
+            let data;
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error(`الخدمة أعادت استجابة غير مفهومة (HTTP ${response.status}).`);
+            }
+
+            if (!response.ok) {
+                const serverMessage = typeof data.error === 'string' ? data.error : '';
+                if (response.status === 401 || response.status === 403) {
+                    throw new Error('الخدمة رفضت الطلب؛ تحقق من إعدادات صلاحية Gemini API والمفتاح السري داخل Worker.');
+                }
+                if (response.status === 429) {
+                    throw new Error('تم تجاوز حد الطلبات المسموح به مؤقتاً. انتظر قليلاً ثم أعد المحاولة.');
+                }
+                if (response.status >= 500) {
+                    throw new Error(serverMessage || 'حدث خطأ داخل Cloudflare Worker أو أثناء الاتصال بخدمة Gemini.');
+                }
+                throw new Error(serverMessage || `تعذر تنفيذ الطلب (HTTP ${response.status}).`);
+            }
+
+            if (!data || typeof data.answer !== 'string' || !data.answer.trim()) {
+                throw new Error('اتصل الموقع بالخدمة، لكن Gemini لم يُرجع إجابة صالحة.');
+            }
+
             aiRemoteHistory.push({ role: 'user', text: question });
             aiRemoteHistory.push({ role: 'model', text: data.answer });
             if (aiRemoteHistory.length > 12) aiRemoteHistory.splice(0, aiRemoteHistory.length - 12);
@@ -3607,6 +3641,7 @@
 
         async function handleAISubmit(e) {
             e.preventDefault();
+
             const input = document.getElementById('ai-input');
             const sendBtn = document.getElementById('ai-send-btn');
             const statusEl = document.getElementById('ai-engine-status');
@@ -3616,108 +3651,42 @@
             if (!question) return;
 
             input.value = '';
-            learnFromUserText(question);
             appendChatMessage('user', escapeHTML(question), false);
 
-            if (aiSessionVars.pendingNavTarget && isConfirmationReply(question)) {
-                navigateFromAIButton(aiSessionVars.pendingNavTarget, aiSessionVars.pendingNavLabel);
-                return;
-            }
-
             if (sendBtn) sendBtn.disabled = true;
-            if (statusEl) statusEl.textContent = 'يفكر في سؤالك...';
+            if (statusEl) statusEl.textContent = 'Gemini AI • جاري الاتصال...';
             const typingEl = showTypingIndicator();
 
             const finish = (html, useTyping = true) => {
                 typingEl?.remove();
                 if (sendBtn) sendBtn.disabled = false;
-                if (statusEl) statusEl.textContent = AI_API_ENDPOINT ? (aiRemoteFailed ? 'تعذر الاتصال • وضع محلي' : 'Gemini AI • متصل') : 'وضع محلي • API غير مضبوط';
                 appendChatMessage('assistant', html, useTyping);
             };
 
-            // أوامر التنقل الواضحة تُنفّذ مباشرة ولا تحتاج سؤالاً إضافياً من النموذج.
-            if (isFirstLabCommand(question)) {
-                const moved = goToFirstInteractiveLab();
-                finish(moved
-                    ? 'تمام، فتحت لك أول مختبر تفاعلي: <strong>محاكي نفق الاتصال HTTP مقابل HTTPS/TLS</strong>. جرّب تبديل الوضع بين HTTP وHTTPS ثم أرسل البيانات وشوف الفرق.'
-                    : 'أول مختبر تفاعلي موجود داخل قسم الطالب الأول، لكن لم أتمكن من تحديد موضعه في الصفحة.');
-                return;
-            }
+            try {
+                if (statusEl) statusEl.textContent = 'Gemini AI • يحلل سؤالك...';
+                aiRemoteFailed = false;
 
-            if (statusEl) statusEl.textContent = AI_API_ENDPOINT ? 'Gemini AI • يجهز الرد...' : 'وضع محلي • دون اتصال';
+                // كل سؤال يذهب إلى Gemini عبر Cloudflare Worker.
+                // لا توجد إجابات محلية بديلة عند فشل الاتصال.
+                const aiAnswer = await askRemoteAI(question);
 
-            // تحية قصيرة في بداية الرد فقط، من غير تكرار أسماء الفريق في كل إجابة.
-            const greetingPrefix = startsWithGreeting(question) ? 'أهلاً! ' : '';
+                if (statusEl) statusEl.textContent = 'Gemini AI • متصل';
+                finish(renderAIText(aiAnswer), true);
+            } catch (error) {
+                aiRemoteFailed = true;
+                console.warn('Gemini connection failed:', error);
 
-            const metaAnswer = answerProjectMeta(question);
-            if (metaAnswer) {
-                finish(`${greetingPrefix}${metaAnswer}`, true);
-                return;
-            }
+                const reason = escapeHTML(error?.message || 'حدث خطأ غير معروف أثناء الاتصال.');
+                if (statusEl) statusEl.textContent = 'Gemini AI • غير متاح حالياً';
 
-            if (isFuzzyGreeting(question)) {
-                finish(`أهلاً! 👋 أنا مساعد المشروع السادس. اسألني عن HTTPS/TLS أو التشفير أو الشهادات الرقمية أو الاستبيان أو المختبرات الحية.`);
-                return;
-            }
-
-            if (isFuzzyThanks(question)) {
-                finish(`العفو! سعيد إن الشرح كان مفيد 😊 اسألني في أي نقطة تخص المشروع السادس.`);
-                return;
-            }
-
-            if (isExactTeamQuery(question)) {
-                finish(getExactTeamReply(), true);
-                return;
-            }
-
-            const locMatch = detectLocationQuery(question);
-            if (locMatch) {
-                aiSessionVars.pendingNavTarget = locMatch.id;
-                aiSessionVars.pendingNavLabel = locMatch.label;
-                const safeLabel = locMatch.label.replace(/'/g, "\\'");
                 finish(
-                    `القسم المطلوب هو <strong>${locMatch.label}</strong>، ${locMatch.desc}<br>
-                    <button type="button" onclick="navigateFromAIButton('${locMatch.id}', '${safeLabel}')" class="mt-2.5 w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-heading font-black text-xs hover:brightness-110 active:scale-95 transition shadow-lg flex items-center justify-center gap-1.5">
-                        🚀 وديني للقسم
-                    </button>`,
+                    `⚠️ <strong>تعذر الحصول على رد من Gemini.</strong><br><br>` +
+                    `<strong>سبب المشكلة:</strong> ${reason}<br><br>` +
+                    `من فضلك أعد المحاولة لاحقاً. لم يتم استخدام أي إجابة محلية أو تخمين بديل.`,
                     false
                 );
-                return;
             }
-
-            if (AI_API_ENDPOINT) {
-                try {
-                    aiRemoteFailed = false;
-                    if (statusEl) statusEl.textContent = 'Gemini AI • بيحلل سؤالك...';
-                    const aiAnswer = await askRemoteAI(question);
-                    finish(renderAIText(aiAnswer), true);
-                    return;
-                } catch (error) {
-                    aiRemoteFailed = true;
-                    console.warn('AI request failed:', error);
-                    if (statusEl) statusEl.textContent = 'تعذر الاتصال • هستخدم المساعد المحلي';
-                }
-            }
-
-            const intentAnswer = answerProjectIntent(question);
-            if (intentAnswer) {
-                finish(`${greetingPrefix}${intentAnswer}`, true);
-                return;
-            }
-
-            // لا نرسل أسئلة الطالب إلى API خارجي ولا نحتاج مفتاحاً مدفوعاً.
-            const localAns = retrieveLocalProjectAnswer(question);
-            if (localAns) {
-                finish(`${greetingPrefix}${localAns}`, true);
-                return;
-            }
-
-            if (isExplicitlyOutOfScope(question)) {
-                finish(`أقدر أساعدك في موضوعات المشروع السادس فقط: <strong>HTTPS/TLS</strong>، التشفير، الشهادات الرقمية، الاستبيان، التصيد الإلكتروني، و<strong>2FA</strong>. سؤالك الحالي خارج نطاق المشروع.`);
-                return;
-            }
-
-            finish(`أهلاً! فهمت سؤالك، لكن مش لاقي له إجابة مؤكدة في محتوى المشروع. جرّب تحدد المصطلح أو الجزء المقصود، مثل <strong>TLS Handshake</strong> أو <strong>Hybrid Encryption</strong> أو <strong>CA</strong> أو الاستبيان. ومش هخمن إجابة من خارج موضوع المشروع.`);
         }
 
         function initAISectionObserver() {
