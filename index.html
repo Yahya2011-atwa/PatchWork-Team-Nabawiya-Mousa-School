@@ -4,7 +4,8 @@
     <script src="shield-protect-v3.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>البرمجة والذكاء الاصطناعي | المشروع السادس: HTTPS/TLS</title>
+    <title>PatchWork</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <!-- خطوط Google Fonts العربية الفاخرة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -403,13 +404,8 @@
         <nav class="glass-card rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between border border-gold-500/35">
             <!-- الشعار -->
             <a href="#cover" onclick="scrollToSection('cover')" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-black text-xl shadow-lg shadow-gold-500/30 group-hover:rotate-6 transition-transform">
-                    🛡️
-                </div>
-                <div>
-                    <span class="font-heading font-black text-gold-400 text-sm sm:text-base block leading-tight">البرمجة والذكاء الاصطناعي</span>
-                    <span class="text-[11px] text-cyber-400 font-semibold">المشروع السادس: HTTPS / TLS</span>
-                </div>
+                <img src="logo.png" alt="PatchWork logo" class="w-10 h-10 sm:w-11 sm:h-11 object-contain bg-transparent p-0 drop-shadow-[0_0_10px_rgba(245,158,11,.22)] group-hover:scale-105 transition-transform">
+                <span class="font-heading font-black text-white text-lg sm:text-xl tracking-wide">PatchWork</span>
             </a>
 
             <!-- روابط التنقل السريعة للشاشات الكبيرة -->
@@ -712,16 +708,16 @@
             }
             .team-member-photo {
                 width: 100%;
-                aspect-ratio: 1 / 1;
+                aspect-ratio: 4 / 5;
                 display: block;
                 object-fit: cover;
-                filter: grayscale(1);
-                transition: filter .55s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+                filter: grayscale(0) saturate(1.08);
+                transition: transform .65s cubic-bezier(.2,.7,.2,1);
                 background: linear-gradient(135deg,#182a43,#34445a);
             }
             .team-member-card:hover .team-member-photo,
             .team-member-card:focus-visible .team-member-photo {
-                filter: grayscale(0);
+                filter: grayscale(0) saturate(1.08);
                 transform: scale(1.045);
             }
             .team-member-photo-wrap { overflow: hidden; position: relative; }
@@ -745,22 +741,35 @@
             }
             .team-regular-grid .team-member-photo-wrap {
                 width: 100%;
-                aspect-ratio: 1 / 1;
+                aspect-ratio: 4 / 5;
             }
             .team-regular-grid .team-member-photo {
                 width: 100%;
                 height: 100%;
-                aspect-ratio: 1 / 1;
+                aspect-ratio: 4 / 5;
                 object-fit: cover;
             }
             .team-regular-grid .team-member-info {
-                min-height: 190px;
+                min-height: 112px;
+                padding: .85rem .65rem 1rem;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
+                justify-content: center;
+                gap: .35rem;
+            }
+            .team-regular-grid .team-member-info h3 {
+                margin: 0;
+                font-size: clamp(.78rem, 1vw, .98rem);
+                line-height: 1.55;
+                color: #facc15;
+                text-shadow: 0 0 12px rgba(250, 204, 21, .18);
             }
             .team-regular-grid .team-member-info p {
-                flex-grow: 1;
+                margin: 0;
+                font-size: clamp(.68rem, .82vw, .78rem);
+                line-height: 1.55;
+                color: #cbd5e1;
             }
             @media (max-width: 900px) {
                 .team-regular-grid {
@@ -778,8 +787,8 @@
             @media (max-width: 480px) {
                 .team-regular-grid { gap: .75rem; }
                 .team-regular-grid > .team-member-card { flex-basis: 165px; }
-                .team-member-card .team-member-info { padding: .85rem .65rem; min-height: 180px; }
-                .team-member-card h3 { font-size: .9rem; line-height: 1.5; }
+                .team-member-card .team-member-info { padding: .75rem .55rem; min-height: 112px; }
+                .team-member-card h3 { font-size: .82rem; line-height: 1.5; }
             }
         
         /* ===== Liquid Glass navigation + fixed assistant button ===== */
@@ -873,83 +882,70 @@
 
     </style>
 
-        <!-- الطلاب الخمسة: صف واحد وبطاقات متساوية -->
+        <!-- بطاقات أعضاء فريق PatchWork -->
         <div class="team-regular-grid">
             <div role="button" tabindex="0" onclick="scrollToSection('student1')"
                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student1')}"
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
-                    <img src="student-1.jpg" alt="صورة الطالب الأول" class="team-member-photo" loading="lazy">
+                    <img src="student-1.jpg" alt="يحيى محمد السيد عطوه" class="team-member-photo" loading="lazy">
                     <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الأول</span>
                 </div>
-                <div class="team-member-info p-5">
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الأول</span>
-                    <h3 class="font-heading font-extrabold text-xl text-white group-hover:text-gold-400 transition">يحيى محمد السيد عطوه</h3>
-                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">HTTPS / TLS ومراحل المصافحة ومحاكي نفق الاتصال</p>
-                    <div class="mt-4 pt-3 border-t border-white/10 text-sm font-bold text-gold-400">انتقل لمشروع الطالب الأول ←</div>
+                <div class="team-member-info">
+                    <h3 class="font-heading font-extrabold text-white">يحيى محمد السيد عطوه</h3>
+                    <p>HTTPS / TLS ومراحل المصافحة ومحاكي نفق الاتصال</p>
                 </div>
             </div>
-
             <div role="button" tabindex="0" onclick="scrollToSection('student2')"
                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student2')}"
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
-                    <img src="student-2.jpg" alt="صورة الطالب الثاني" class="team-member-photo" loading="lazy">
+                    <img src="student-2.jpg" alt="يحيى محمد رمضان محمد" class="team-member-photo" loading="lazy">
                     <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الثاني</span>
                 </div>
-                <div class="team-member-info p-4">
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثاني</span>
-                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يحيى محمد رمضان محمد</h3>
-                    <p class="text-xs text-slate-300 mt-2">التشفير المتماثل وغير المتماثل والتشفير الهجين</p>
-                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
+                <div class="team-member-info">
+                    <h3 class="font-heading font-extrabold text-white">يحيى محمد رمضان محمد</h3>
+                    <p>التشفير المتماثل وغير المتماثل والتشفير الهجين</p>
                 </div>
             </div>
-
             <div role="button" tabindex="0" onclick="scrollToSection('student3')"
                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student3')}"
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
-                    <img src="student-3.jpg" alt="صورة الطالب الثالث" class="team-member-photo" loading="lazy">
+                    <img src="student-3.jpg" alt="يوسف محمد غمري عبد السميع" class="team-member-photo" loading="lazy">
                     <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الثالث</span>
                 </div>
-                <div class="team-member-info p-4">
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثالث</span>
-                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يوسف محمد غمري عبد السميع</h3>
-                    <p class="text-xs text-slate-300 mt-2">الشهادات الرقمية وسلطات التصديق والتوقيع الرقمي</p>
-                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
+                <div class="team-member-info">
+                    <h3 class="font-heading font-extrabold text-white">يوسف محمد غمري عبد السميع</h3>
+                    <p>الشهادات الرقمية وسلطات التصديق والتوقيع الرقمي</p>
                 </div>
             </div>
-
             <div role="button" tabindex="0" onclick="scrollToSection('student4')"
                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student4')}"
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
-                    <img src="student-4.jpg" alt="صورة الطالب الرابع" class="team-member-photo" loading="lazy">
+                    <img src="student-4.jpg" alt="يوسف احمد رمضان إبراهيم" class="team-member-photo" loading="lazy">
                     <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الرابع</span>
                 </div>
-                <div class="team-member-info p-4">
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الرابع</span>
-                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يوسف احمد رمضان إبراهيم</h3>
-                    <p class="text-xs text-slate-300 mt-2">الاستبيان الإلكتروني وقياس وعي الطلاب</p>
-                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
+                <div class="team-member-info">
+                    <h3 class="font-heading font-extrabold text-white">يوسف احمد رمضان إبراهيم</h3>
+                    <p>الاستبيان الإلكتروني وقياس وعي الطلاب</p>
                 </div>
             </div>
-
             <div role="button" tabindex="0" onclick="scrollToSection('student5')"
                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToSection('student5')}"
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
-                    <img src="student-5.jpg" alt="صورة الطالب الخامس" class="team-member-photo" loading="lazy">
+                    <img src="student-5.jpg" alt="محمد احمد سلامة مصيلحي" class="team-member-photo" loading="lazy">
                     <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الخامس</span>
                 </div>
-                <div class="team-member-info p-4">
-                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الخامس</span>
-                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">محمد احمد سلامة مصيلحي</h3>
-                    <p class="text-xs text-slate-300 mt-2">التقييم الأمني لمؤشرات القفل وتكديس الحماية</p>
-                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
+                <div class="team-member-info">
+                    <h3 class="font-heading font-extrabold text-white">محمد احمد سلامة مصيلحي</h3>
+                    <p>التقييم الأمني لمؤشرات القفل وتكديس الحماية</p>
                 </div>
             </div>
         </div>
+
     </section>
 
     <!-- ========================================================= -->
