@@ -695,57 +695,42 @@
         </div>
 
         <style>
-            /* بطاقات موحدة للطلاب الخمسة */
             .team-member-card {
                 cursor: pointer;
                 position: relative;
                 overflow: hidden;
-                display: flex;
-                flex-direction: column;
-                min-width: 0;
-                height: 100%;
-                border: 1px solid rgba(148,163,184,.2);
-                border-radius: 1.25rem;
-                background: linear-gradient(155deg, rgba(20,38,70,.94), rgba(7,15,33,.98));
-                box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);
-                transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+                border: 1px solid rgba(255,255,255,.12);
+                background: rgba(10,24,48,.72);
+                transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
                 text-align: center;
             }
             .team-member-card:hover, .team-member-card:focus-visible {
-                transform: translateY(-6px);
-                border-color: rgba(56,189,248,.65);
-                box-shadow: 0 20px 42px rgba(0,0,0,.32), 0 0 22px rgba(56,189,248,.12);
+                transform: translateY(-7px);
+                border-color: rgba(245,190,75,.85);
+                box-shadow: 0 18px 45px rgba(0,0,0,.32), 0 0 24px rgba(245,190,75,.13);
                 outline: none;
             }
-            .team-member-photo-wrap {
-                position: relative;
-                width: 100%;
-                aspect-ratio: 4 / 4.4;
-                flex: 0 0 auto;
-                overflow: hidden;
-                background: linear-gradient(135deg,#182a43,#34445a);
-            }
             .team-member-photo {
-                display: block;
                 width: 100%;
-                height: 100%;
+                aspect-ratio: 1 / 1;
+                display: block;
                 object-fit: cover;
-                object-position: center 28%;
-                filter: saturate(.82);
-                transition: filter .45s ease, transform .6s cubic-bezier(.2,.7,.2,1);
+                filter: grayscale(1);
+                transition: filter .55s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+                background: linear-gradient(135deg,#182a43,#34445a);
             }
             .team-member-card:hover .team-member-photo,
             .team-member-card:focus-visible .team-member-photo {
-                filter: saturate(1.08);
-                transform: scale(1.035);
+                filter: grayscale(0);
+                transform: scale(1.045);
             }
+            .team-member-photo-wrap { overflow: hidden; position: relative; }
             .team-member-photo-wrap:after {
-                content: "";
-                position: absolute;
-                inset: 58% 0 0;
-                background: linear-gradient(transparent,rgba(3,10,24,.42));
+                content: ""; position: absolute; inset: 45% 0 0;
+                background: linear-gradient(transparent,rgba(3,10,24,.45));
                 pointer-events: none;
             }
+            /* جميع الطلاب في صف واحد وبطاقات متساوية تماماً */
             .team-regular-grid {
                 display: grid;
                 grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -753,30 +738,29 @@
                 align-items: stretch;
                 width: 100%;
             }
-            .team-regular-grid > .team-member-card { width: 100%; min-width: 0; }
+            .team-regular-grid > .team-member-card {
+                width: 100%;
+                min-width: 0;
+                height: 100%;
+            }
+            .team-regular-grid .team-member-photo-wrap {
+                width: 100%;
+                aspect-ratio: 1 / 1;
+            }
+            .team-regular-grid .team-member-photo {
+                width: 100%;
+                height: 100%;
+                aspect-ratio: 1 / 1;
+                object-fit: cover;
+            }
             .team-regular-grid .team-member-info {
+                min-height: 190px;
                 display: flex;
-                flex: 1 1 auto;
                 flex-direction: column;
                 align-items: center;
-                padding: 1.1rem .85rem 1.25rem;
-                min-height: 178px;
-            }
-            .team-regular-grid .team-member-info > span { font-size: .75rem; }
-            .team-regular-grid .team-member-info h3 {
-                min-height: 3.4rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: clamp(.88rem, 1.05vw, 1.02rem);
-                line-height: 1.65;
             }
             .team-regular-grid .team-member-info p {
-                flex: 1 1 auto;
-                margin-top: .45rem;
-                font-size: .78rem;
-                line-height: 1.75;
-                color: #cbd5e1;
+                flex-grow: 1;
             }
             @media (max-width: 900px) {
                 .team-regular-grid {
@@ -787,17 +771,107 @@
                     scroll-snap-type: x mandatory;
                 }
                 .team-regular-grid > .team-member-card {
-                    flex: 0 0 205px;
+                    flex: 0 0 190px;
                     scroll-snap-align: start;
                 }
-                .team-member-photo-wrap { aspect-ratio: 4 / 4.4; }
             }
             @media (max-width: 480px) {
-                .team-regular-grid { gap: .8rem; }
-                .team-regular-grid > .team-member-card { flex-basis: 190px; }
-                .team-regular-grid .team-member-info { padding: .95rem .7rem 1.1rem; }
+                .team-regular-grid { gap: .75rem; }
+                .team-regular-grid > .team-member-card { flex-basis: 165px; }
+                .team-member-card .team-member-info { padding: .85rem .65rem; min-height: 180px; }
+                .team-member-card h3 { font-size: .9rem; line-height: 1.5; }
             }
-        </style>
+        
+        /* ===== Liquid Glass navigation + fixed assistant button ===== */
+        header.sticky > nav {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background:
+                linear-gradient(125deg,
+                    rgba(255,255,255,.13) 0%,
+                    rgba(148,163,184,.075) 28%,
+                    rgba(56,189,248,.075) 62%,
+                    rgba(255,255,255,.045) 100%) !important;
+            border: 1px solid rgba(226,232,240,.24) !important;
+            box-shadow:
+                0 12px 38px rgba(0,0,0,.25),
+                inset 0 1px 0 rgba(255,255,255,.24),
+                inset 0 -1px 0 rgba(255,255,255,.055) !important;
+            backdrop-filter: blur(26px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+        }
+        header.sticky > nav::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(115deg,
+                rgba(255,255,255,.12),
+                transparent 34%,
+                transparent 72%,
+                rgba(125,211,252,.07));
+            border-radius: inherit;
+        }
+        header.sticky > nav::after {
+            content: "";
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            top: 0;
+            height: 1px;
+            pointer-events: none;
+            background: linear-gradient(90deg,
+                transparent, rgba(255,255,255,.55), transparent);
+        }
+
+        /* Keep the assistant button anchored in exactly the same spot
+           whether the chat panel is open or closed. */
+        #ai-floating-root {
+            position: fixed !important;
+            right: max(22px, env(safe-area-inset-right)) !important;
+            left: auto !important;
+            bottom: max(22px, env(safe-area-inset-bottom)) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-end !important;
+            justify-content: flex-end !important;
+            gap: 12px !important;
+            width: max-content !important;
+            z-index: 9999 !important;
+            pointer-events: none;
+        }
+        #ai-floating-root > * { pointer-events: auto; }
+        #ai-toggle-btn {
+            position: relative !important;
+            flex: 0 0 auto !important;
+            transform: none !important;
+            transition: box-shadow .2s ease, filter .2s ease !important;
+        }
+        #ai-toggle-btn:hover,
+        #ai-toggle-btn:focus-visible,
+        #ai-toggle-btn:active {
+            transform: none !important;
+        }
+        #ai-toggle-btn:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 10px 28px rgba(0,0,0,.38) !important;
+        }
+        #ai-popup-panel {
+            flex: 0 1 auto !important;
+            margin: 0 0 0 auto !important;
+            transform-origin: bottom right;
+        }
+        @media (max-width: 640px) {
+            #ai-floating-root {
+                right: max(16px, env(safe-area-inset-right)) !important;
+                bottom: max(16px, env(safe-area-inset-bottom)) !important;
+                gap: 10px !important;
+            }
+        }
+
+    </style>
 
         <!-- الطلاب الخمسة: صف واحد وبطاقات متساوية -->
         <div class="team-regular-grid">
@@ -806,10 +880,13 @@
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
                     <img src="student-1.jpg" alt="صورة الطالب الأول" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الأول</span>
                 </div>
-                <div class="team-member-info">
-                    <h3 class="font-heading font-extrabold text-white group-hover:text-gold-400 transition">يحيى محمد السيد عطوه</h3>
-                    <p class="text-slate-300 mt-2 leading-relaxed">HTTPS / TLS ومراحل المصافحة ومحاكي نفق الاتصال</p>
+                <div class="team-member-info p-5">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الأول</span>
+                    <h3 class="font-heading font-extrabold text-xl text-white group-hover:text-gold-400 transition">يحيى محمد السيد عطوه</h3>
+                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">HTTPS / TLS ومراحل المصافحة ومحاكي نفق الاتصال</p>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-sm font-bold text-gold-400">انتقل لمشروع الطالب الأول ←</div>
                 </div>
             </div>
 
@@ -818,10 +895,13 @@
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
                     <img src="student-2.jpg" alt="صورة الطالب الثاني" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الثاني</span>
                 </div>
-                <div class="team-member-info">
-                    <h3 class="font-heading font-extrabold text-white group-hover:text-gold-400 transition">يحيى محمد رمضان محمد</h3>
-                    <p class="text-slate-300 mt-2">التشفير المتماثل وغير المتماثل والتشفير الهجين</p>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثاني</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يحيى محمد رمضان محمد</h3>
+                    <p class="text-xs text-slate-300 mt-2">التشفير المتماثل وغير المتماثل والتشفير الهجين</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
 
@@ -830,10 +910,13 @@
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
                     <img src="student-3.jpg" alt="صورة الطالب الثالث" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الثالث</span>
                 </div>
-                <div class="team-member-info">
-                    <h3 class="font-heading font-extrabold text-white group-hover:text-gold-400 transition">يوسف محمد غمري عبد السميع</h3>
-                    <p class="text-slate-300 mt-2">الشهادات الرقمية وسلطات التصديق والتوقيع الرقمي</p>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الثالث</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يوسف محمد غمري عبد السميع</h3>
+                    <p class="text-xs text-slate-300 mt-2">الشهادات الرقمية وسلطات التصديق والتوقيع الرقمي</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
 
@@ -842,10 +925,13 @@
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
                     <img src="student-4.jpg" alt="صورة الطالب الرابع" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الرابع</span>
                 </div>
-                <div class="team-member-info">
-                    <h3 class="font-heading font-extrabold text-white group-hover:text-gold-400 transition">يوسف احمد رمضان إبراهيم</h3>
-                    <p class="text-slate-300 mt-2">الاستبيان الإلكتروني وقياس وعي الطلاب</p>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الرابع</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">يوسف احمد رمضان إبراهيم</h3>
+                    <p class="text-xs text-slate-300 mt-2">الاستبيان الإلكتروني وقياس وعي الطلاب</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
 
@@ -854,10 +940,13 @@
                  class="team-member-card rounded-2xl group">
                 <div class="team-member-photo-wrap">
                     <img src="student-5.jpg" alt="صورة الطالب الخامس" class="team-member-photo" loading="lazy">
+                    <span class="absolute top-3 right-3 z-10 bg-gold-500 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-full">الطالب الخامس</span>
                 </div>
-                <div class="team-member-info">
-                    <h3 class="font-heading font-extrabold text-white group-hover:text-gold-400 transition">محمد احمد سلامة مصيلحي</h3>
-                    <p class="text-slate-300 mt-2">التقييم الأمني لمؤشرات القفل وتكديس الحماية</p>
+                <div class="team-member-info p-4">
+                    <span class="text-xs font-bold text-cyber-400 block mb-1">الطالب الخامس</span>
+                    <h3 class="font-heading font-extrabold text-base text-white group-hover:text-gold-400 transition">محمد احمد سلامة مصيلحي</h3>
+                    <p class="text-xs text-slate-300 mt-2">التقييم الأمني لمؤشرات القفل وتكديس الحماية</p>
+                    <div class="mt-3 pt-3 border-t border-white/10 text-xs font-bold text-gold-400">انتقل للمشروع ←</div>
                 </div>
             </div>
         </div>
@@ -2222,9 +2311,9 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <h3 class="font-heading font-black text-sm text-white truncate">مساعد المشروع</h3>
-                            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-bold shrink-0">متاح</span>
+                            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-bold shrink-0">ذكي</span>
                         </div>
-                        <p id="ai-engine-status" class="text-[11px] text-cyber-300 truncate">مساعد المشروع • جاهز</p>
+                        <p id="ai-engine-status" class="text-[11px] text-cyber-300 truncate">Gemini AI • جاهز للاتصال</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
@@ -2238,16 +2327,16 @@
             <div id="ai-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 ai-chat-scroll text-[13.5px] leading-relaxed">
                 <div class="p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 text-slate-100">
                     <p class="font-heading font-bold text-gold-300 text-xs mb-1">✦ مساعد المشروع</p>
-                    <p>أهلاً! 👋 أنا مساعد المشروع السادس. اسألني عن أي جزء في مشروع HTTPS/TLS، وهساعدك بإجابات واضحة مرتبطة بمحتوى المشروع.</p>
+                    <p>أهلاً! 👋 أنا مساعد المشروع السادس. كل إجابة على أسئلتك يتم توليدها عبر Gemini من خلال الاتصال الآمن. إذا تعذر الاتصال، سأوضح سبب المشكلة وأطلب منك إعادة المحاولة لاحقاً؛ لا أستخدم إجابات محلية بديلة.</p>
                     <div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">
-                        تطوير الموقع والمساعد: يحيى محمد السيد عطوه • ضمن مشروع فريق PatchWork.
+                        تم التطوير بواسطة الطلاب الـ 5 (فريق PatchWork بمجمع مدارس نبوية موسى بمدينة الشروق): يحيى عطوه، يحيى رمضان، يوسف غمري، يوسف إبراهيم، محمد سلامة • تحت إشراف <strong class="text-gold-300">م \ وائل عمر محمد</strong> • ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.
                     </div>
                 </div>
             </div>
 
             <!-- شريط الاعتماد السفلي المختصر -->
             <div class="px-3 py-1.5 bg-navy-900/80 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug shrink-0">
-                تطوير الموقع والمساعد: يحيى محمد السيد عطوه • ضمن مشروع فريق PatchWork
+                تطوير الطلاب الـ 5 (PatchWork) • إشراف: <span class="text-gold-300 font-semibold">م \ وائل عمر محمد</span> • المديرة: <span class="text-cyber-300 font-semibold">همت محمد قنديل</span>
             </div>
 
             <!-- صندوق الإدخال -->
@@ -3090,7 +3179,7 @@
 
         function getCreditsFooter() { return ''; }
 
-        // ضع رابط Cloudflare Worker بعد نشره. لا تضع أي مفاتيح سرية داخل الصفحة.
+        // ضع رابط Cloudflare Worker بعد نشره. لا تضع مفتاح Gemini هنا أبداً.
         // مثال: https://https-tls-ai.YOUR-SUBDOMAIN.workers.dev
         const AI_API_ENDPOINT = 'https://https-tls-assistant.y2020atwa.workers.dev';
         const aiRemoteHistory = [];
@@ -3106,10 +3195,7 @@
         }
 
         function renderAIText(text) {
-            // إبقاء صياغة المساعد مرتبطة بالمشروع دون ذكر أسماء أدوات أو مزودات.
-            const cleanText = String(text || '').trim()
-                .replace(/Gemini|جيميني|ChatGPT|OpenAI|Google AI|ذكاء\s*اصطناعي|نموذج\s*لغوي/gi, 'المساعد');
-            let safe = escapeHTML(cleanText);
+            let safe = escapeHTML(String(text || '').trim());
             safe = safe.replace(/^###?\s+(.+)$/gm, '<strong>$1</strong>')
                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
                        .replace(/^\s*[-•]\s+/gm, '• ')
@@ -3119,7 +3205,7 @@
 
         async function askRemoteAI(question) {
             if (!AI_API_ENDPOINT) {
-                throw new Error('خدمة الرد غير مهيأة.');
+                throw new Error('لم يتم ضبط رابط خدمة Gemini في الموقع.');
             }
 
             let response;
@@ -3136,7 +3222,7 @@
                 });
             } catch (error) {
                 if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
-                    throw new Error('انتهت مهلة الاتصال.');
+                    throw new Error('انتهت مهلة الاتصال قبل وصول رد Gemini.');
                 }
                 throw new Error('تعذر الوصول إلى Cloudflare Worker؛ تحقق من الإنترنت أو من حالة الخدمة.');
             }
@@ -3151,19 +3237,19 @@
             if (!response.ok) {
                 const serverMessage = typeof data.error === 'string' ? data.error : '';
                 if (response.status === 401 || response.status === 403) {
-                    throw new Error('الخدمة رفضت الطلب؛ يرجى المحاولة مرة أخرى لاحقاً.');
+                    throw new Error('الخدمة رفضت الطلب؛ تحقق من إعدادات صلاحية Gemini API والمفتاح السري داخل Worker.');
                 }
                 if (response.status === 429) {
                     throw new Error('تم تجاوز حد الطلبات المسموح به مؤقتاً. انتظر قليلاً ثم أعد المحاولة.');
                 }
                 if (response.status >= 500) {
-                    throw new Error(serverMessage || 'حدثت مشكلة مؤقتة أثناء معالجة الطلب.');
+                    throw new Error(serverMessage || 'حدث خطأ داخل Cloudflare Worker أو أثناء الاتصال بخدمة Gemini.');
                 }
                 throw new Error(serverMessage || `تعذر تنفيذ الطلب (HTTP ${response.status}).`);
             }
 
             if (!data || typeof data.answer !== 'string' || !data.answer.trim()) {
-                throw new Error('لم يصل رد صالح على الطلب.');
+                throw new Error('اتصل الموقع بالخدمة، لكن Gemini لم يُرجع إجابة صالحة.');
             }
 
             aiRemoteHistory.push({ role: 'user', text: question });
@@ -3456,100 +3542,6 @@
             highlightSectionSpotlight(sectionId);
             updateAITeaserForSection(sectionId);
             appendChatMessage('assistant', `تم نقلك بنجاح إلى <strong>${label}</strong> وحددته لك بتأثير مضيء ✨.${getCreditsFooter()}`, true);
-        }
-
-
-        // كشف طلبات الانتقال محلياً حتى لا يعتمد التنقل على صياغة Gemini.
-        function detectProjectNavigationTarget(message) {
-            const text = normalizeArabic(message);
-            const navigationIntent =
-                /(افتح|افتحلي|افتح لي|روح|روحي|وديني|وديني ل|انقلني|انتقل|انتقلي|اذهب|خدني|خذني|اعرضلي|اعرض لي|وريني|ورني|عايز اشوف|عاوزه اشوف|عايز اروح|عاوزه اروح|فين|اين|اذهب الى|انتقل الى|روح على|روح لقسم|افتح قسم|افتح جزء)/i.test(text);
-
-            if (!navigationIntent) return null;
-
-            const targets = [
-                { id: "survey-form", sectionId: "student4", label: "الاستبيان الإلكتروني", keys: ["الاستبيان", "استبيان", "google forms", "نموذج جوجل", "الرسوم البيانيه"] },
-                { id: "student1", sectionId: "student1", label: "قسم الطالب الأول", keys: ["الطالب الاول", "الطالب 1", "يحيى عطوه", "يحيي عطوه", "https tls", "tls handshake"] },
-                { id: "student2", sectionId: "student2", label: "قسم الطالب الثاني", keys: ["الطالب الثاني", "الطالب التاني", "الطالب 2", "يحيى رمضان", "التشفير الهجين"] },
-                { id: "student3", sectionId: "student3", label: "قسم الطالب الثالث", keys: ["الطالب الثالث", "الطالب التالت", "الطالب 3", "يوسف غمري", "الشهادات الرقميه", "سلطه التصديق"] },
-                { id: "student4", sectionId: "student4", label: "قسم الطالب الرابع", keys: ["الطالب الرابع", "الطالب 4", "يوسف ابراهيم"] },
-                { id: "student5", sectionId: "student5", label: "قسم الطالب الخامس", keys: ["الطالب الخامس", "الطالب 5", "محمد سلامه", "2fa", "التقييم الامني"] },
-                { id: "team", sectionId: "team", label: "قسم أعضاء الفريق", keys: ["الاعضاء", "الفريق", "اسماء الطلاب", "الطلاب الخمسه"] },
-                { id: "toc", sectionId: "toc", label: "فهرس المشروع", keys: ["الفهرس", "جدول المحتويات"] },
-                { id: "intro", sectionId: "intro", label: "المقدمة", keys: ["المقدمه", "اسباب اختيار الموضوع"] },
-                { id: "references", sectionId: "references", label: "المصادر والمراجع", keys: ["المصادر", "المراجع"] },
-                { id: "conclusion", sectionId: "conclusion", label: "الخاتمة", keys: ["الخاتمه", "الخلاصه"] },
-                { id: "cover", sectionId: "cover", label: "الغلاف والافتتاحية", keys: ["الغلاف", "البدايه", "الافتتاحيه"] }
-            ];
-
-            // نختار أكثر هدف محدد ورد في الرسالة، مع إعطاء الاستبيان أولوية.
-            for (const target of targets) {
-                if (target.keys.some(key => text.includes(normalizeArabic(key)))) return target;
-            }
-            return null;
-        }
-
-        function showProjectNavigationOffer(target) {
-            const safeId = target.id;
-            const safeLabel = escapeHTML(target.label);
-            const message =
-                `أقدر أنقلك مباشرة إلى <strong>${safeLabel}</strong> داخل الموقع.<br>` +
-                `تحب أنتقل للقسم دلوقتي؟` +
-                `<button type="button" onclick="confirmProjectNavigation('${safeId}')" ` +
-                `class="mt-3 w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-bold text-xs">` +
-                `📍 موافق، انقلني</button>` +
-                `<button type="button" onclick="cancelProjectNavigation(this)" ` +
-                `class="mt-2 w-full py-2 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 font-semibold text-xs">` +
-                `مش دلوقتي</button>`;
-            appendChatMessage("assistant", message, false);
-        }
-
-        function confirmProjectNavigation(targetId) {
-            const allowed = {
-                cover: { sectionId: "cover", label: "الغلاف والافتتاحية" },
-                team: { sectionId: "team", label: "أعضاء الفريق" },
-                toc: { sectionId: "toc", label: "الفهرس" },
-                intro: { sectionId: "intro", label: "المقدمة" },
-                student1: { sectionId: "student1", label: "قسم الطالب الأول" },
-                student2: { sectionId: "student2", label: "قسم الطالب الثاني" },
-                student3: { sectionId: "student3", label: "قسم الطالب الثالث" },
-                student4: { sectionId: "student4", label: "قسم الطالب الرابع" },
-                student5: { sectionId: "student5", label: "قسم الطالب الخامس" },
-                "survey-form": { sectionId: "student4", label: "الاستبيان الإلكتروني" },
-                references: { sectionId: "references", label: "المصادر والمراجع" },
-                conclusion: { sectionId: "conclusion", label: "الخاتمة" }
-            };
-
-            const target = allowed[targetId];
-            if (!target) return;
-
-            scrollToSection(target.sectionId);
-            const destination = targetId === "survey-form"
-                ? document.getElementById("survey-form")
-                : document.getElementById(target.sectionId);
-
-            if (targetId === "survey-form") {
-                setTimeout(() => {
-                    const form = document.getElementById("survey-form");
-                    if (form) {
-                        form.scrollIntoView({ behavior: "smooth", block: "center" });
-                        highlightSectionSpotlight("student4");
-                    }
-                }, 450);
-            } else {
-                highlightSectionSpotlight(target.sectionId);
-            }
-
-            updateAITeaserForSection(target.sectionId);
-            appendChatMessage("assistant", `تم الانتقال إلى <strong>${escapeHTML(target.label)}</strong> بنجاح.`, false);
-        }
-
-        function cancelProjectNavigation(button) {
-            const card = button?.closest(".ml-3");
-            const controls = button?.parentElement;
-            if (controls) {
-                controls.innerHTML = `<span class="text-slate-300 text-xs">تمام، مش هنتقل لأي قسم. تقدر تطلب الانتقال في أي وقت.</span>`;
-            }
         }
 
         function isFuzzyGreeting(text) {
@@ -3934,8 +3926,8 @@
             return null;
         }
 
-        // تتم معالجة أسئلة المساعد عبر خدمة الرد المرتبطة بالموقع.
-        // يُرسل السؤال مع سياق المشروع للمساعدة في تقديم إجابة مرتبطة بالمحتوى.
+        // المساعد يعمل محلياً كخطة احتياطية، ويمكنه استخدام Gemini عبر Worker آمن عند ضبط الرابط.
+        // عند تفعيل Gemini، تُرسل الأسئلة وسياق المشروع إلى مزود الخدمة لمعالجة الرد.
 
         function isFirstLabCommand(text) {
             const n = normalizeArabic(text);
@@ -3971,20 +3963,11 @@
             const question = input.value.trim();
             if (!question) return;
 
-            // أوامر التنقل تُنفذ داخل الصفحة مباشرة وتطلب موافقة المستخدم.
-            const navigationTarget = detectProjectNavigationTarget(question);
-            if (navigationTarget) {
-                input.value = '';
-                appendChatMessage('user', escapeHTML(question), false);
-                showProjectNavigationOffer(navigationTarget);
-                return;
-            }
-
             input.value = '';
             appendChatMessage('user', escapeHTML(question), false);
 
             if (sendBtn) sendBtn.disabled = true;
-            if (statusEl) statusEl.textContent = 'مساعد المشروع • جاري تجهيز الرد...';
+            if (statusEl) statusEl.textContent = 'Gemini AI • جاري الاتصال...';
             const typingEl = showTypingIndicator();
 
             const finish = (html, useTyping = true) => {
@@ -3994,34 +3977,28 @@
             };
 
             try {
-                if (statusEl) statusEl.textContent = 'مساعد المشروع • جاري تجهيز الرد...';
+                if (statusEl) statusEl.textContent = 'Gemini AI • يحلل سؤالك...';
                 aiRemoteFailed = false;
 
-                // إرسال السؤال لمعالجته مع سياق المشروع.
-                // عند تعذر الاتصال، يستخدم المساعد محتوى المشروع المتاح محلياً.
+                // كل سؤال يذهب إلى Gemini عبر Cloudflare Worker.
+                // لا توجد إجابات محلية بديلة عند فشل الاتصال.
                 const aiAnswer = await askRemoteAI(question);
 
-                if (statusEl) statusEl.textContent = 'مساعد المشروع • جاهز';
+                if (statusEl) statusEl.textContent = 'Gemini AI • متصل';
                 finish(renderAIText(aiAnswer), true);
             } catch (error) {
                 aiRemoteFailed = true;
-                console.warn('Assistant request failed:', error);
+                console.warn('Gemini connection failed:', error);
 
-                // الاستعانة بمحتوى المشروع المحلي عند تعذر الاتصال.
-                const localAnswer = retrieveLocalProjectAnswer(question);
-                if (statusEl) statusEl.textContent = 'مساعد المشروع • جاهز';
+                const reason = escapeHTML(error?.message || 'حدث خطأ غير معروف أثناء الاتصال.');
+                if (statusEl) statusEl.textContent = 'Gemini AI • غير متاح حالياً';
 
-                if (localAnswer) {
-                    finish(
-                        `${localAnswer}<div class="mt-2 text-[11px] text-amber-300/90">تمت الإجابة بالاعتماد على محتوى المشروع المتاح.</div>`,
-                        false
-                    );
-                } else {
-                    finish(
-                        `مش قادر أوصل لإجابة دقيقة للسؤال ده دلوقتي. جرّب صياغة السؤال بشكل أوضح، أو افتح القسم المرتبط من فهرس المشروع وهتلاقي المعلومات الموجودة فيه.`,
-                        false
-                    );
-                }
+                finish(
+                    `⚠️ <strong>تعذر الحصول على رد من Gemini.</strong><br><br>` +
+                    `<strong>سبب المشكلة:</strong> ${reason}<br><br>` +
+                    `من فضلك أعد المحاولة لاحقاً. لم يتم استخدام أي إجابة محلية أو تخمين بديل.`,
+                    false
+                );
             }
         }
 
