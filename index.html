@@ -4086,7 +4086,10 @@
             enabled: false, listening: false, busy: false, speaking: false,
             recognition: null, restartTimer: null, lastTranscript: '',
             supported: false, lastAnswer: '', partialUser: '', spokenText: '',
-            interruptHandled: false, recognitionRestarting: false
+            interruptHandled: false, recognitionRestarting: false,
+            speakingPaused: false, voiceMonitorStream: null, voiceMonitorContext: null,
+            voiceMonitorTimer: null, voiceMonitorActiveFrames: 0, resumeTimer: null,
+            currentUtterance: null, speechGeneration: 0
         };
 
         function setAIVoiceUI(status, hint, mode = 'idle') {
@@ -4142,7 +4145,7 @@
             } else stopAIVoiceConversation();
         }
 
-        function startAIVoiceConversation() {
+        async function startAIVoiceConversation() {
             const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!Recognition) {
                 setAIVoiceUI('التعرف الصوتي غير مدعوم', 'جرّب أحدث Chrome أو Edge.');
@@ -4154,60 +4157,67 @@
                 return;
             }
             if (aiVoiceState.enabled) return;
+            try {
+                aiVoiceState.voiceMonitorStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                });
+            } catch (error) {
+                setAIVoiceUI('الميكروفون غير متاح', 'اسمح باستخدام الميكروفون من إعدادات المتصفح.');
+                return;
+            }
             aiVoiceState.enabled = true;
             aiVoiceState.supported = true;
             document.getElementById('ai-voice-start')?.classList.add('hidden');
             document.getElementById('ai-voice-stop')?.classList.remove('hidden');
-
             const recognition = new Recognition();
-            // Arabic (Egypt) is the base locale; mixed Arabic/English recognition depends on browser speech service.
             recognition.lang = 'ar-EG';
             recognition.continuous = true;
             recognition.interimResults = true;
             recognition.maxAlternatives = 3;
             aiVoiceState.recognition = recognition;
-
             recognition.onstart = () => {
                 aiVoiceState.listening = true;
                 if (!aiVoiceState.busy && !aiVoiceState.speaking)
                     setAIVoiceUI('سامعك', 'اتكلم براحتك، والكلام هيظهر قدامك أول بأول.', 'listening');
             };
-
             recognition.onresult = (event) => {
                 let finalText = '', interimText = '';
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const result = event.results[i];
-                    const transcript = result[0]?.transcript || '';
-                    if (result.isFinal) finalText += transcript;
-                    else interimText += transcript;
+                    const t = event.results[i][0]?.transcript || '';
+                    if (event.results[i].isFinal) finalText += t; else interimText += t;
                 }
-
                 if (interimText.trim()) {
                     aiVoiceState.partialUser = interimText.trim();
                     updateAIVoiceLive('user', aiVoiceState.partialUser);
-                    // Stop/summarize commands are handled even while the assistant is speaking.
-                    if (aiVoiceState.speaking && detectAIVoiceCommand(interimText)) {
-                        handleAIVoiceInterruption(interimText);
-                        return;
-                    }
                 }
-                if (finalText.trim()) {
-                    const clean = finalText.trim();
-                    updateAIVoiceLive('user', clean);
-                    if (aiVoiceState.speaking && detectAIVoiceCommand(clean)) {
-                        handleAIVoiceInterruption(clean);
+                if (!finalText.trim()) return;
+                const clean = finalText.trim();
+                updateAIVoiceLive('user', clean);
+                if (aiVoiceState.speakingPaused) {
+                    const normalized = normalizeArabic(clean).toLowerCase();
+                    if (/(^|\s)(كمل|كمّل|استكمل|تابع|continue|resume)(\s|$)/i.test(normalized)) {
+                        clearTimeout(aiVoiceState.resumeTimer);
+                        aiVoiceState.speakingPaused = false;
+                        aiVoiceState.listening = false;
+                        try { recognition.stop(); } catch (_) {}
+                        window.speechSynthesis.resume();
+                        setAIVoiceUI('بكمل من مكان ما وقفت', 'تقدر تقاطعني تاني في أي وقت.', 'speaking');
                         return;
                     }
-                    if (aiVoiceState.busy || clean === aiVoiceState.lastTranscript) return;
-                    aiVoiceState.lastTranscript = clean;
-                    if (detectAIVoiceCommand(clean)) {
-                        handleAIVoiceInterruption(clean);
-                        return;
-                    }
+                    if (detectAIVoiceCommand(clean)) { handleAIVoiceInterruption(clean); return; }
+                    window.speechSynthesis.cancel();
+                    aiVoiceState.speaking = false;
+                    aiVoiceState.speakingPaused = false;
+                    aiVoiceState.speechGeneration++;
+                    try { recognition.stop(); } catch (_) {}
                     processAIVoiceQuestion(clean);
+                    return;
                 }
+                if (aiVoiceState.busy || clean === aiVoiceState.lastTranscript) return;
+                aiVoiceState.lastTranscript = clean;
+                if (detectAIVoiceCommand(clean)) { handleAIVoiceInterruption(clean); return; }
+                processAIVoiceQuestion(clean);
             };
-
             recognition.onerror = (event) => {
                 if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                     aiVoiceState.enabled = false;
@@ -4216,34 +4226,89 @@
                     document.getElementById('ai-voice-stop')?.classList.add('hidden');
                 }
             };
-
             recognition.onend = () => {
                 aiVoiceState.listening = false;
-                if (aiVoiceState.enabled) {
+                if (aiVoiceState.enabled && !aiVoiceState.speaking && !aiVoiceState.busy) {
                     clearTimeout(aiVoiceState.restartTimer);
-                    aiVoiceState.restartTimer = setTimeout(() => {
-                        try { recognition.start(); } catch (_) {}
-                    }, 250);
+                    aiVoiceState.restartTimer = setTimeout(() => { try { recognition.start(); } catch (_) {} }, 250);
                 }
             };
-            try { recognition.start(); setAIVoiceUI('سامعك', 'اتكلم براحتك، والكلام هيظهر قدامك أول بأول.', 'listening'); }
-            catch (_) {
+            try {
+                recognition.start();
+                setAIVoiceUI('سامعك', 'اتكلم براحتك، والكلام هيظهر قدامك أول بأول.', 'listening');
+            } catch (_) {
                 aiVoiceState.enabled = false;
                 setAIVoiceUI('تعذر تشغيل الميكروفون', 'تأكد من إذن الميكروفون وعدم استخدامه في تطبيق آخر.');
-                document.getElementById('ai-voice-start')?.classList.remove('hidden');
-                document.getElementById('ai-voice-stop')?.classList.add('hidden');
             }
+        }
+
+        function startAIVoiceInterruptionMonitor() {
+            stopAIVoiceInterruptionMonitor();
+            const stream = aiVoiceState.voiceMonitorStream;
+            if (!stream || !window.AudioContext) return;
+            try {
+                const context = new AudioContext();
+                const source = context.createMediaStreamSource(stream);
+                const analyser = context.createAnalyser();
+                analyser.fftSize = 1024;
+                source.connect(analyser);
+                const data = new Uint8Array(analyser.fftSize);
+                aiVoiceState.voiceMonitorContext = context;
+                aiVoiceState.voiceMonitorActiveFrames = 0;
+                aiVoiceState.voiceMonitorTimer = setInterval(() => {
+                    if (!aiVoiceState.enabled || !aiVoiceState.speaking || aiVoiceState.speakingPaused) return;
+                    analyser.getByteTimeDomainData(data);
+                    let sum = 0;
+                    for (let i = 0; i < data.length; i++) {
+                        const v = (data[i] - 128) / 128;
+                        sum += v * v;
+                    }
+                    const rms = Math.sqrt(sum / data.length);
+                    aiVoiceState.voiceMonitorActiveFrames = rms > 0.035
+                        ? aiVoiceState.voiceMonitorActiveFrames + 1 : 0;
+                    if (aiVoiceState.voiceMonitorActiveFrames >= 4) {
+                        aiVoiceState.speakingPaused = true;
+                        window.speechSynthesis.pause();
+                        setAIVoiceUI('وقفت عشان أسمعك', 'قول «كمل» عشان أكمل من نفس المكان، أو قول اللي انت عايزه.', 'listening');
+                        try { aiVoiceState.recognition?.start(); } catch (_) {}
+                        clearTimeout(aiVoiceState.resumeTimer);
+                        aiVoiceState.resumeTimer = setTimeout(() => {
+                            if (aiVoiceState.speakingPaused && aiVoiceState.enabled) {
+                                aiVoiceState.speakingPaused = false;
+                                try { aiVoiceState.recognition?.stop(); } catch (_) {}
+                                window.speechSynthesis.resume();
+                                setAIVoiceUI('بكمل من مكان ما وقفت', 'ممكن تقاطعني في أي وقت.', 'speaking');
+                            }
+                        }, 6500);
+                        aiVoiceState.voiceMonitorActiveFrames = 0;
+                    }
+                }, 90);
+            } catch (error) { console.warn('Voice interruption monitor unavailable:', error); }
+        }
+
+        function stopAIVoiceInterruptionMonitor() {
+            clearInterval(aiVoiceState.voiceMonitorTimer);
+            aiVoiceState.voiceMonitorTimer = null;
+            clearTimeout(aiVoiceState.resumeTimer);
+            aiVoiceState.resumeTimer = null;
+            try { aiVoiceState.voiceMonitorContext?.close(); } catch (_) {}
+            aiVoiceState.voiceMonitorContext = null;
         }
 
         function stopAIVoiceConversation() {
             aiVoiceState.enabled = false;
             aiVoiceState.busy = false;
             aiVoiceState.speaking = false;
+            aiVoiceState.speakingPaused = false;
             aiVoiceState.listening = false;
+            aiVoiceState.speechGeneration++;
             clearTimeout(aiVoiceState.restartTimer);
+            stopAIVoiceInterruptionMonitor();
             try { aiVoiceState.recognition?.stop(); } catch (_) {}
             aiVoiceState.recognition = null;
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            try { aiVoiceState.voiceMonitorStream?.getTracks().forEach(track => track.stop()); } catch (_) {}
+            aiVoiceState.voiceMonitorStream = null;
             document.getElementById('ai-voice-start')?.classList.remove('hidden');
             document.getElementById('ai-voice-stop')?.classList.add('hidden');
             setAIVoiceUI('تم إيقاف المحادثة', 'تقدر تشغلها تاني أو ترجع للكتابة.');
@@ -4260,23 +4325,24 @@
             if (aiVoiceState.interruptHandled) return;
             aiVoiceState.interruptHandled = true;
             const wantsSummary = /(ملخص|باختصار|اختصر)/i.test(normalizeArabic(command));
+            clearTimeout(aiVoiceState.resumeTimer);
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             aiVoiceState.speaking = false;
-            aiVoiceState.busy = false;
+            aiVoiceState.speakingPaused = false;
+            aiVoiceState.speechGeneration++;
             if (wantsSummary && aiVoiceState.lastAnswer) {
                 setAIVoiceUI('حاضر، هختصرهالك', 'بجهز ملخص سريع.', 'thinking');
                 try {
                     aiVoiceState.busy = true;
-                    const shortAnswer = await askRemoteAI(`من فضلك لخّص إجابتك السابقة باللهجة المصرية الطبيعية في 2 إلى 3 جمل قصيرة وواضحة، مع الحفاظ على المعلومة الأساسية. الإجابة السابقة: ${aiVoiceState.lastAnswer}`);
+                    const shortAnswer = await askRemoteAI(`لخّص إجابتك السابقة باللهجة المصرية الطبيعية في 2 إلى 3 جمل قصيرة وواضحة، مع الحفاظ على المعلومة الأساسية. الإجابة السابقة: ${aiVoiceState.lastAnswer}`);
                     aiVoiceState.lastAnswer = shortAnswer;
                     appendChatMessage('assistant', renderAIText(shortAnswer), false);
                     updateAIVoiceLive('assistant', shortAnswer);
                     await speakAIVoiceReply(shortAnswer);
-                } catch (e) {
-                    setAIVoiceUI('حصلت مشكلة في التلخيص', 'ممكن تطلب الملخص مرة تانية.');
-                } finally { aiVoiceState.busy = false; }
+                } catch (e) { setAIVoiceUI('حصلت مشكلة في التلخيص', 'ممكن تطلب الملخص مرة تانية.'); }
+                finally { aiVoiceState.busy = false; }
             } else {
-                setAIVoiceUI('حاضر، وقفت', 'أنا سامعك. كمل لما تحب.', 'listening');
+                setAIVoiceUI('حاضر، وقفت', 'أنا سامعك. تقدر تسأل سؤال جديد.', 'listening');
             }
             aiVoiceState.interruptHandled = false;
             if (aiVoiceState.enabled && !aiVoiceState.speaking) resumeAIVoiceListening();
@@ -4289,12 +4355,13 @@
 
         function getAIVoiceForLanguage(lang) {
             const voices = window.speechSynthesis?.getVoices?.() || [];
-            if (lang === 'ar') {
-                return voices.find(v => /^ar-EG$/i.test(v.lang) && /hoda|salma|egypt|egyptian/i.test(v.name)) ||
-                       voices.find(v => /^ar-EG$/i.test(v.lang)) ||
-                       voices.find(v => /^ar-/i.test(v.lang));
-            }
-            return voices.find(v => /^en-US/i.test(v.lang)) || voices.find(v => /^en-/i.test(v.lang));
+            const likelyMale = /male|man|david|mark|daniel|james|george|thomas|alex|guy|aaron|ryan|yusuf|youssef|hassan|ahmed|omar|karim/i;
+            const candidates = voices.filter(v => lang === 'ar' ? /^ar-/i.test(v.lang) : /^en-/i.test(v.lang));
+            return candidates.find(v => likelyMale.test(v.name) && (lang !== 'ar' || /^ar-EG$/i.test(v.lang))) ||
+                   candidates.find(v => likelyMale.test(v.name)) ||
+                   candidates.find(v => lang === 'ar' && /^ar-EG$/i.test(v.lang)) ||
+                   candidates.find(v => lang === 'en' && /^en-US/i.test(v.lang)) ||
+                   candidates[0];
         }
 
         function splitAIVoiceSegments(text) {
@@ -4319,36 +4386,50 @@
                     setAIVoiceUI('الرد جاهز', 'متصفحك لا يدعم إخراج الصوت.');
                     resolve(); return;
                 }
+                // Stop speech recognition during playback to prevent the assistant hearing its own speaker output.
+                try { aiVoiceState.recognition?.stop(); } catch (_) {}
                 const clean = String(text || '').replace(/[*#`]/g, ' ').replace(/<[^>]*>/g, ' ');
                 const parts = splitAIVoiceSegments(clean);
                 let index = 0, spoken = '';
+                const generation = ++aiVoiceState.speechGeneration;
                 aiVoiceState.speaking = true;
-                setAIVoiceUI('بكلمك', 'لو عايزني أوقف قول: خلاص أو بس. ولو عايز ملخص قول: اختصرها.', 'speaking');
-
+                aiVoiceState.speakingPaused = false;
+                setAIVoiceUI('بكلمك', 'لو عايز تقاطعني اتكلم؛ هقف وأسمعك. قول «كمل» عشان أتابع من نفس المكان.', 'speaking');
+                startAIVoiceInterruptionMonitor();
                 const speakNext = () => {
-                    if (!aiVoiceState.enabled || !aiVoiceState.speaking || index >= parts.length) {
-                        aiVoiceState.speaking = false;
+                    if (generation !== aiVoiceState.speechGeneration || !aiVoiceState.enabled || !aiVoiceState.speaking || index >= parts.length) {
+                        if (generation === aiVoiceState.speechGeneration) {
+                            aiVoiceState.speaking = false;
+                            aiVoiceState.speakingPaused = false;
+                            stopAIVoiceInterruptionMonitor();
+                        }
                         resolve(); return;
                     }
                     const part = parts[index++];
                     const utterance = new SpeechSynthesisUtterance(part.text);
+                    aiVoiceState.currentUtterance = utterance;
                     utterance.lang = part.lang === 'ar' ? 'ar-EG' : 'en-US';
                     const voice = getAIVoiceForLanguage(part.lang);
                     if (voice) utterance.voice = voice;
-                    utterance.rate = part.lang === 'ar' ? 0.92 : 0.98;
-                    utterance.pitch = part.lang === 'ar' ? 1.03 : 1;
-                    const spokenBefore = spoken;
-                    utterance.onstart = () => updateAIVoiceLive('assistant', spokenBefore);
+                    utterance.rate = part.lang === 'ar' ? 0.94 : 1.0;
+                    utterance.pitch = 0.88;
+                    const before = spoken;
+                    utterance.onstart = () => updateAIVoiceLive('assistant', before);
                     utterance.onboundary = (event) => {
-                        if (event.name !== 'word' || typeof event.charIndex !== 'number') return;
-                        updateAIVoiceLive('assistant', spokenBefore + part.text.slice(0, event.charIndex));
+                        if (generation !== aiVoiceState.speechGeneration || event.name !== 'word' || typeof event.charIndex !== 'number') return;
+                        updateAIVoiceLive('assistant', before + part.text.slice(0, event.charIndex));
                     };
-                    utterance.onend = () => { spoken = spokenBefore + part.text; updateAIVoiceLive('assistant', spoken); speakNext(); };
-                    utterance.onerror = speakNext;
+                    utterance.onend = () => {
+                        if (generation !== aiVoiceState.speechGeneration) return;
+                        spoken = before + part.text;
+                        updateAIVoiceLive('assistant', spoken);
+                        speakNext();
+                    };
+                    utterance.onerror = (event) => {
+                        if (generation === aiVoiceState.speechGeneration && event.error !== 'canceled' && event.error !== 'interrupted') speakNext();
+                    };
                     window.speechSynthesis.speak(utterance);
                 };
-                // Keep recognition active during speech so the user can interrupt naturally.
-                resumeAIVoiceListening();
                 window.speechSynthesis.cancel();
                 speakNext();
             });
