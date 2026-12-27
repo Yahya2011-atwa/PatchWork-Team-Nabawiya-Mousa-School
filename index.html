@@ -385,6 +385,27 @@
             }
         }
 
+
+        /* واجهة المحادثة الصوتية لمساعد المشروع */
+        .ai-voice-orb { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+        .ai-voice-orb.is-listening {
+            animation: aiVoicePulse 1.35s ease-in-out infinite;
+            border-color: rgba(56,189,248,.9);
+            box-shadow: 0 0 0 10px rgba(56,189,248,.07), 0 0 48px rgba(56,189,248,.3);
+        }
+        .ai-voice-orb.is-speaking {
+            animation: aiVoiceSpeak .75s ease-in-out infinite alternate;
+            border-color: rgba(245,158,11,.95);
+            box-shadow: 0 0 0 8px rgba(245,158,11,.07), 0 0 50px rgba(245,158,11,.28);
+        }
+        @keyframes aiVoicePulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.055); }
+        }
+        @keyframes aiVoiceSpeak {
+            from { transform: scale(.98); }
+            to { transform: scale(1.06); }
+        }
     </style>
 </head>
 <body class="cyber-grid-bg selection:bg-gold-500 selection:text-navy-950">
@@ -2296,6 +2317,16 @@
     <!-- مساعد الذكاء الاصطناعي العائم (Minimal Glassmorphic Popup) -->
     <!-- ========================================================= -->
     <div id="ai-floating-root" class="fixed bottom-16 lg:bottom-6 left-0 z-50 flex flex-col items-start gap-3">
+        <!-- اختيار طريقة استخدام المساعد -->
+        <div id="ai-mode-menu" class="hidden mb-1 flex items-center gap-2 self-start" aria-label="اختيار طريقة استخدام المساعد">
+            <button type="button" onclick="openAIAssistantMode('chat')" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-navy-950/95 border border-gold-400/40 text-white shadow-xl backdrop-blur-xl hover:bg-navy-800 transition">
+                <span class="text-lg">💬</span><span class="font-bold text-sm">شات</span>
+            </button>
+            <button type="button" onclick="openAIAssistantMode('voice')" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-navy-950/95 border border-cyber-400/40 text-white shadow-xl backdrop-blur-xl hover:bg-navy-800 transition">
+                <span class="text-lg">🎙️</span><span class="font-bold text-sm">فويس</span>
+            </button>
+        </div>
+
         <!-- نافذة الشات المنبثقة البسيطة والأنيقة -->
         <div id="ai-popup-panel" class="hidden ai-popup-enter w-[calc(100vw-0.75rem)] sm:w-[390px] md:w-[415px] max-h-[75vh] sm:max-h-[590px] rounded-3xl bg-navy-950/92 backdrop-blur-2xl border border-gold-400/35 shadow-[0_24px_70px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden">
             <!-- رأس النافذة -->
@@ -2313,8 +2344,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="clearAIChat()" title="مسح المحادثة" class="w-8 h-8 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-white/10 text-slate-300 hover:text-gold-300 text-xs font-bold transition">↺</button>
-                    <button onclick="toggleAIMopExpand()" id="ai-expand-btn" title="تكبير/تصغير" class="hidden sm:flex items-center justify-center w-8 h-8 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-white/10 text-slate-300 hover:text-cyber-300 text-xs font-bold transition">⤢</button>
+                    
+                    
+                    
                     <button onclick="toggleAIPopup(false)" title="إغلاق" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold transition">✕</button>
                 </div>
             </div>
@@ -2330,8 +2362,27 @@
                 </div>
             </div>
 
+            <!-- واجهة المحادثة الصوتية -->
+            <section id="ai-voice-panel" class="hidden flex-1 min-h-[300px] flex-col items-center justify-center gap-4 px-5 py-7 text-center bg-gradient-to-b from-navy-950 via-navy-900/70 to-navy-950" dir="rtl">
+                <div id="ai-voice-orb" class="ai-voice-orb flex items-center justify-center w-28 h-28 rounded-full border border-gold-300/50 bg-gradient-to-br from-gold-400/25 via-cyber-500/15 to-navy-800 shadow-[0_0_45px_rgba(245,158,11,.16)]">
+                    <span id="ai-voice-icon" class="text-4xl">🎙️</span>
+                </div>
+                <div class="space-y-1">
+                    <p id="ai-voice-status" class="text-base font-bold text-gold-300">جاهز للمحادثة</p>
+                    <p id="ai-voice-hint" class="text-xs text-slate-300">اسمح باستخدام الميكروفون وابدأ الكلام بشكل طبيعي</p>
+                </div>
+                <div id="ai-voice-transcript" class="w-full min-h-[58px] max-h-28 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 px-3 py-2 text-sm leading-relaxed text-slate-200">
+                    المحادثة الصوتية تستخدم نفس مساعد Gemini وسياق المشروع.
+                </div>
+                <div class="flex items-center justify-center gap-2">
+                    <button id="ai-voice-start" type="button" onclick="startAIVoiceConversation()" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-gold-400 to-amber-500 text-navy-950 font-bold text-sm">ابدأ التحدث</button>
+                    <button id="ai-voice-stop" type="button" onclick="stopAIVoiceConversation()" class="hidden px-5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 font-bold text-sm">إنهاء الصوت</button>
+                </div>
+                <p class="text-[10px] text-slate-400">يمكنك إنهاء المحادثة في أي وقت، والعودة للكتابة دون فقدان سجل الدردشة.</p>
+            </section>
+
             <!-- شريط الاعتماد السفلي المختصر -->
-            <div class="px-3 py-1.5 bg-navy-900/80 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug shrink-0">
+            <div id="ai-chat-credit-footer" class="px-3 py-1.5 bg-navy-900/80 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug shrink-0">
                 تطوير الطلاب الـ 5 (PatchWork) • إشراف: <span class="text-gold-300 font-semibold">م \ وائل عمر محمد</span> • المديرة: <span class="text-cyber-300 font-semibold">همت محمد قنديل</span>
             </div>
 
@@ -2356,7 +2407,7 @@
         </div>
 
         <!-- زر البوب أب العائم (FAB) -->
-        <button id="ai-toggle-btn" onclick="toggleAIPopup()" aria-label="فتح مساعد الذكاء الاصطناعي" class="group relative flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-gradient-to-l from-gold-400 via-amber-500 to-cyber-400 text-navy-950 font-heading font-black text-sm shadow-[0_12px_35px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 transition-all border border-gold-200/80">
+        <button id="ai-toggle-btn" onclick="toggleAIModeMenu()" aria-label="فتح مساعد الذكاء الاصطناعي" class="group relative flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-gradient-to-l from-gold-400 via-amber-500 to-cyber-400 text-navy-950 font-heading font-black text-sm shadow-[0_12px_35px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 transition-all border border-gold-200/80">
             <span class="text-lg leading-none">✦</span>
             <span class="hidden sm:inline">مساعد المشروع</span>
             <span class="absolute -top-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-navy-950"></span>
@@ -3702,6 +3753,10 @@
             if (!panel) return;
             const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !shouldOpen);
+            if (!shouldOpen) {
+                stopAIVoiceConversation();
+                document.getElementById('ai-mode-menu')?.classList.add('hidden');
+            }
             if (shouldOpen) {
                 bubble?.classList.add('hidden');
                 setTimeout(() => document.getElementById('ai-input')?.focus(), 80);
@@ -3710,26 +3765,45 @@
             }
         }
 
-        function toggleAIMopExpand() {
+        function toggleAIModeMenu() {
+            const menu = document.getElementById('ai-mode-menu');
             const panel = document.getElementById('ai-popup-panel');
-            const btn = document.getElementById('ai-expand-btn');
-            if (!panel) return;
-            const expanded = panel.classList.toggle('sm:w-[540px]');
-            panel.classList.toggle('md:w-[580px]', expanded);
-            panel.classList.toggle('sm:max-h-[700px]', expanded);
-            if (btn) btn.textContent = expanded ? '⤡' : '⤢';
+            if (!menu || !panel) return;
+            const shouldShow = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                panel.classList.add('hidden');
+                stopAIVoiceConversation();
+            }
         }
 
-        function clearAIChat() {
-            const container = document.getElementById('ai-messages');
-            if (!container) return;
-            aiSessionVars.pendingNavTarget = null;
-            aiSessionVars.pendingNavLabel = null;
-            container.innerHTML = `<div class="p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 text-slate-100">
-                <p class="font-heading font-bold text-gold-300 text-xs mb-1">✦ مساعد المشروع</p>
-                <p>بدأنا شات جديد على نظافة! اسألني عن أي جزء في مشروع <strong>HTTPS/TLS</strong> أو اطلب مكان أي قسم.</p>
-                ${getCreditsFooter()}
-            </div>`;
+        function openAIAssistantMode(mode) {
+            const menu = document.getElementById('ai-mode-menu');
+            const panel = document.getElementById('ai-popup-panel');
+            const voicePanel = document.getElementById('ai-voice-panel');
+            const messages = document.getElementById('ai-messages');
+            const form = document.getElementById('ai-chat-form');
+            const footer = document.getElementById('ai-chat-credit-footer');
+            if (!panel || !menu) return;
+            menu.classList.add('hidden');
+            panel.classList.remove('hidden');
+
+            const useVoice = mode === 'voice';
+            if (messages && voicePanel && form) {
+                messages.classList.toggle('hidden', useVoice);
+                voicePanel.classList.toggle('hidden', !useVoice);
+                voicePanel.classList.toggle('flex', useVoice);
+                form.classList.toggle('hidden', useVoice);
+                footer?.classList.toggle('hidden', useVoice);
+            }
+            if (useVoice) {
+                setAIVoiceTranscript('المحادثة الصوتية تستخدم نفس مساعد Gemini وسياق المشروع.');
+                setAIVoiceUI('جاهز للمحادثة', 'اضغط «ابدأ التحدث» واسمح باستخدام الميكروفون.');
+            } else {
+                stopAIVoiceConversation();
+                setTimeout(() => document.getElementById('ai-input')?.focus(), 80);
+            }
+            document.getElementById('ai-teaser-bubble')?.classList.add('hidden');
         }
 
         function showTypingIndicator() {
@@ -3995,6 +4069,215 @@
                     `من فضلك أعد المحاولة لاحقاً. لم يتم استخدام أي إجابة محلية أو تخمين بديل.`,
                     false
                 );
+            }
+        }
+
+
+        // =========================================================
+        // المحادثة الصوتية: SpeechRecognition + SpeechSynthesis
+        // تستخدم نفس Cloudflare Worker وسجل Gemini الموجودين بالفعل.
+        // =========================================================
+        const aiVoiceState = {
+            enabled: false,
+            listening: false,
+            busy: false,
+            recognition: null,
+            restartTimer: null,
+            lastTranscript: '',
+            supported: false
+        };
+
+        function setAIVoiceUI(status, hint, mode = 'idle') {
+            const statusEl = document.getElementById('ai-voice-status');
+            const hintEl = document.getElementById('ai-voice-hint');
+            const orb = document.getElementById('ai-voice-orb');
+            const icon = document.getElementById('ai-voice-icon');
+            if (statusEl) statusEl.textContent = status;
+            if (hintEl) hintEl.textContent = hint;
+            if (orb) orb.classList.toggle('is-listening', mode === 'listening');
+            if (orb) orb.classList.toggle('is-speaking', mode === 'speaking');
+            if (icon) icon.textContent = mode === 'listening' ? '🎧' : mode === 'speaking' ? '🔊' : mode === 'thinking' ? '✦' : '🎙️';
+        }
+
+        function setAIVoiceTranscript(text) {
+            const el = document.getElementById('ai-voice-transcript');
+            if (el) {
+                el.textContent = text || '';
+                el.scrollTop = el.scrollHeight;
+            }
+        }
+
+        function toggleAIVoiceMode() {
+            const messages = document.getElementById('ai-messages');
+            const voicePanel = document.getElementById('ai-voice-panel');
+            const form = document.getElementById('ai-chat-form');
+            const footer = document.getElementById('ai-chat-credit-footer');
+            const button = document.getElementById('ai-voice-toggle');
+            if (!messages || !voicePanel || !form) return;
+            const entering = voicePanel.classList.contains('hidden');
+            messages.classList.toggle('hidden', entering);
+            voicePanel.classList.toggle('hidden', !entering);
+            voicePanel.classList.toggle('flex', entering);
+            form.classList.toggle('hidden', entering);
+            footer?.classList.toggle('hidden', entering);
+            if (entering) {
+                setAIVoiceTranscript('المحادثة الصوتية تستخدم نفس مساعد Gemini وسياق المشروع.');
+                setAIVoiceUI('جاهز للمحادثة', 'اضغط «ابدأ التحدث» واسمح باستخدام الميكروفون.');
+            } else {
+                stopAIVoiceConversation();
+            }
+        }
+
+        function startAIVoiceConversation() {
+            const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!Recognition) {
+                setAIVoiceUI('التعرف الصوتي غير مدعوم', 'جرّب فتح الموقع في أحدث إصدار من Google Chrome أو Edge.');
+                setAIVoiceTranscript('المتصفح الحالي لا يوفر واجهة التعرف على الكلام. يمكنك العودة إلى المحادثة الكتابية.');
+                return;
+            }
+            if (!window.isSecureContext && location.hostname !== 'localhost') {
+                setAIVoiceUI('يلزم اتصال آمن', 'الميكروفون يحتاج إلى HTTPS. افتح الموقع من رابط HTTPS ثم أعد المحاولة.');
+                return;
+            }
+            if (aiVoiceState.enabled) return;
+
+            aiVoiceState.enabled = true;
+            aiVoiceState.supported = true;
+            const startBtn = document.getElementById('ai-voice-start');
+            const stopBtn = document.getElementById('ai-voice-stop');
+            startBtn?.classList.add('hidden');
+            stopBtn?.classList.remove('hidden');
+
+            const recognition = new Recognition();
+            recognition.lang = 'ar-EG';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+            aiVoiceState.recognition = recognition;
+
+            recognition.onstart = () => {
+                aiVoiceState.listening = true;
+                if (!aiVoiceState.busy) setAIVoiceUI('أنا أسمعك الآن', 'اتكلم بشكل طبيعي، وسأرد عليك صوتيًا.', 'listening');
+            };
+
+            recognition.onresult = (event) => {
+                let finalText = '';
+                let interimText = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0]?.transcript || '';
+                    if (event.results[i].isFinal) finalText += transcript;
+                    else interimText += transcript;
+                }
+                if (interimText) setAIVoiceTranscript(`أسمع: ${interimText}`);
+                if (finalText.trim()) {
+                    const clean = finalText.trim();
+                    if (clean === aiVoiceState.lastTranscript || aiVoiceState.busy) return;
+                    aiVoiceState.lastTranscript = clean;
+                    processAIVoiceQuestion(clean);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    aiVoiceState.enabled = false;
+                    setAIVoiceUI('إذن الميكروفون غير متاح', 'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح ثم حاول مرة أخرى.');
+                    startBtn?.classList.remove('hidden');
+                    stopBtn?.classList.add('hidden');
+                } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+                    setAIVoiceUI('حدثت مشكلة في الصوت', 'تأكد من الميكروفون والاتصال، ثم أعد تشغيل المحادثة.');
+                }
+            };
+
+            recognition.onend = () => {
+                aiVoiceState.listening = false;
+                if (aiVoiceState.enabled && !aiVoiceState.busy) {
+                    clearTimeout(aiVoiceState.restartTimer);
+                    aiVoiceState.restartTimer = setTimeout(() => {
+                        try { recognition.start(); } catch (_) {}
+                    }, 350);
+                }
+            };
+
+            try {
+                recognition.start();
+                setAIVoiceUI('جارٍ تشغيل الميكروفون', 'اسمح للمتصفح باستخدام الميكروفون عند ظهور الطلب.');
+            } catch (error) {
+                aiVoiceState.enabled = false;
+                setAIVoiceUI('تعذر تشغيل الميكروفون', 'أعد المحاولة وتأكد من عدم استخدام الميكروفون بواسطة تطبيق آخر.');
+                startBtn?.classList.remove('hidden');
+                stopBtn?.classList.add('hidden');
+            }
+        }
+
+        function stopAIVoiceConversation() {
+            aiVoiceState.enabled = false;
+            aiVoiceState.busy = false;
+            aiVoiceState.listening = false;
+            clearTimeout(aiVoiceState.restartTimer);
+            try { aiVoiceState.recognition?.stop(); } catch (_) {}
+            aiVoiceState.recognition = null;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('ai-voice-start')?.classList.remove('hidden');
+            document.getElementById('ai-voice-stop')?.classList.add('hidden');
+            setAIVoiceUI('تم إيقاف المحادثة الصوتية', 'يمكنك تشغيلها مرة أخرى أو الرجوع إلى الكتابة.');
+        }
+
+        function resumeAIVoiceListening() {
+            if (!aiVoiceState.enabled || !aiVoiceState.recognition) return;
+            try {
+                aiVoiceState.recognition.start();
+            } catch (_) {
+                // onend يعيد التشغيل تلقائياً عند الحاجة.
+            }
+        }
+
+        function speakAIVoiceReply(text) {
+            return new Promise((resolve) => {
+                if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
+                    setAIVoiceUI('الرد جاهز', 'متصفحك لا يدعم إخراج الصوت؛ يمكنك قراءة الرد في سجل المحادثة.');
+                    resolve();
+                    return;
+                }
+                const utterance = new SpeechSynthesisUtterance(String(text || '').replace(/[*#`]/g, ' '));
+                utterance.lang = 'ar-EG';
+                utterance.rate = 0.96;
+                utterance.pitch = 1;
+                utterance.onend = resolve;
+                utterance.onerror = resolve;
+                setAIVoiceUI('المساعد بيتكلم', 'استمع للرد، وبعد انتهائه سأستمع إلى كلامك مرة أخرى.', 'speaking');
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utterance);
+            });
+        }
+
+        async function processAIVoiceQuestion(question) {
+            if (!aiVoiceState.enabled || aiVoiceState.busy) return;
+            aiVoiceState.busy = true;
+            try { aiVoiceState.recognition?.stop(); } catch (_) {}
+            setAIVoiceTranscript(`أنت: ${question}`);
+            appendChatMessage('user', escapeHTML(question), false);
+            const statusEl = document.getElementById('ai-engine-status');
+            if (statusEl) statusEl.textContent = 'Gemini AI • يستمع إلى سؤالك الصوتي...';
+            setAIVoiceUI('بفكر في إجابتك', 'جاري الاتصال بـ Gemini عبر نفس خدمة الموقع.', 'thinking');
+
+            try {
+                const answer = await askRemoteAI(question);
+                appendChatMessage('assistant', renderAIText(answer), false);
+                setAIVoiceTranscript(`أنت: ${question}\n\nمساعد المشروع: ${answer}`);
+                if (statusEl) statusEl.textContent = 'Gemini AI • متصل';
+                await speakAIVoiceReply(answer);
+            } catch (error) {
+                const message = error?.message || 'حدث خطأ أثناء الاتصال.';
+                appendChatMessage('assistant', `⚠️ <strong>تعذر الحصول على رد من Gemini.</strong><br><br>${escapeHTML(message)}`, false);
+                setAIVoiceTranscript(`تعذر الحصول على رد من Gemini: ${message}`);
+                if (statusEl) statusEl.textContent = 'Gemini AI • غير متاح حالياً';
+                await speakAIVoiceReply(`تعذر الحصول على رد من Gemini. ${message}`);
+            } finally {
+                aiVoiceState.busy = false;
+                if (aiVoiceState.enabled) {
+                    setAIVoiceUI('أنا أسمعك الآن', 'اتكلم بشكل طبيعي لطرح سؤالك التالي.', 'listening');
+                    resumeAIVoiceListening();
+                }
             }
         }
 
