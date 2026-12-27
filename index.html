@@ -386,6 +386,11 @@
         }
 
 
+
+        #ai-voice-transcript { text-align: right; white-space: pre-wrap; }
+        #ai-voice-transcript .voice-live-user { color: #fde68a; }
+        #ai-voice-transcript .voice-live-assistant { color: #7dd3fc; }
+        #ai-voice-transcript .voice-word { display: inline; }
         /* واجهة المحادثة الصوتية لمساعد المشروع */
         .ai-voice-orb { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
         .ai-voice-orb.is-listening {
@@ -2371,7 +2376,7 @@
                     <p id="ai-voice-status" class="text-base font-bold text-gold-300">جاهز للمحادثة</p>
                     <p id="ai-voice-hint" class="text-xs text-slate-300">اسمح باستخدام الميكروفون وابدأ الكلام بشكل طبيعي</p>
                 </div>
-                <div id="ai-voice-transcript" class="w-full min-h-[58px] max-h-28 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 px-3 py-2 text-sm leading-relaxed text-slate-200">
+                <div id="ai-voice-transcript" class="w-full min-h-[100px] max-h-44 overflow-y-auto rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-8 text-slate-200 text-right">
                     المحادثة الصوتية تستخدم نفس مساعد Gemini وسياق المشروع.
                 </div>
                 <div class="flex items-center justify-center gap-2">
@@ -4078,13 +4083,10 @@
         // تستخدم نفس Cloudflare Worker وسجل Gemini الموجودين بالفعل.
         // =========================================================
         const aiVoiceState = {
-            enabled: false,
-            listening: false,
-            busy: false,
-            recognition: null,
-            restartTimer: null,
-            lastTranscript: '',
-            supported: false
+            enabled: false, listening: false, busy: false, speaking: false,
+            recognition: null, restartTimer: null, lastTranscript: '',
+            supported: false, lastAnswer: '', partialUser: '', spokenText: '',
+            interruptHandled: false, recognitionRestarting: false
         };
 
         function setAIVoiceUI(status, hint, mode = 'idle') {
@@ -4094,17 +4096,32 @@
             const icon = document.getElementById('ai-voice-icon');
             if (statusEl) statusEl.textContent = status;
             if (hintEl) hintEl.textContent = hint;
-            if (orb) orb.classList.toggle('is-listening', mode === 'listening');
-            if (orb) orb.classList.toggle('is-speaking', mode === 'speaking');
+            orb?.classList.toggle('is-listening', mode === 'listening');
+            orb?.classList.toggle('is-speaking', mode === 'speaking');
             if (icon) icon.textContent = mode === 'listening' ? '🎧' : mode === 'speaking' ? '🔊' : mode === 'thinking' ? '✦' : '🎙️';
         }
 
         function setAIVoiceTranscript(text) {
             const el = document.getElementById('ai-voice-transcript');
-            if (el) {
-                el.textContent = text || '';
-                el.scrollTop = el.scrollHeight;
-            }
+            if (!el) return;
+            el.textContent = text || '';
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function updateAIVoiceLive(role, text) {
+            const el = document.getElementById('ai-voice-transcript');
+            if (!el) return;
+            const label = role === 'user' ? 'أنت' : 'المساعد';
+            const cls = role === 'user' ? 'voice-live-user' : 'voice-live-assistant';
+            const safe = escapeHTML(text || '');
+            const previous = el.querySelector(`[data-role="${role}"]`);
+            if (previous) previous.remove();
+            const line = document.createElement('div');
+            line.dataset.role = role;
+            line.className = `${cls} mb-2`;
+            line.innerHTML = `<strong>${label}:</strong> <span>${safe}</span>`;
+            el.appendChild(line);
+            el.scrollTop = el.scrollHeight;
         }
 
         function toggleAIVoiceMode() {
@@ -4112,7 +4129,6 @@
             const voicePanel = document.getElementById('ai-voice-panel');
             const form = document.getElementById('ai-chat-form');
             const footer = document.getElementById('ai-chat-credit-footer');
-            const button = document.getElementById('ai-voice-toggle');
             if (!messages || !voicePanel || !form) return;
             const entering = voicePanel.classList.contains('hidden');
             messages.classList.toggle('hidden', entering);
@@ -4121,58 +4137,73 @@
             form.classList.toggle('hidden', entering);
             footer?.classList.toggle('hidden', entering);
             if (entering) {
-                setAIVoiceTranscript('المحادثة الصوتية تستخدم نفس مساعد Gemini وسياق المشروع.');
-                setAIVoiceUI('جاهز للمحادثة', 'اضغط «ابدأ التحدث» واسمح باستخدام الميكروفون.');
-            } else {
-                stopAIVoiceConversation();
-            }
+                setAIVoiceTranscript('المحادثة الصوتية جاهزة. تقدر تتكلم عربي وإنجليزي، وهتظهر الكلمات أثناء الكلام.');
+                setAIVoiceUI('جاهز للمحادثة', 'اضغط ابدأ التحدث واسمح باستخدام الميكروفون.');
+            } else stopAIVoiceConversation();
         }
 
         function startAIVoiceConversation() {
             const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!Recognition) {
-                setAIVoiceUI('التعرف الصوتي غير مدعوم', 'جرّب فتح الموقع في أحدث إصدار من Google Chrome أو Edge.');
-                setAIVoiceTranscript('المتصفح الحالي لا يوفر واجهة التعرف على الكلام. يمكنك العودة إلى المحادثة الكتابية.');
+                setAIVoiceUI('التعرف الصوتي غير مدعوم', 'جرّب أحدث Chrome أو Edge.');
+                setAIVoiceTranscript('المتصفح لا يوفر التعرف على الكلام. يمكنك العودة للمحادثة الكتابية.');
                 return;
             }
             if (!window.isSecureContext && location.hostname !== 'localhost') {
-                setAIVoiceUI('يلزم اتصال آمن', 'الميكروفون يحتاج إلى HTTPS. افتح الموقع من رابط HTTPS ثم أعد المحاولة.');
+                setAIVoiceUI('يلزم اتصال آمن', 'الميكروفون يحتاج إلى HTTPS.');
                 return;
             }
             if (aiVoiceState.enabled) return;
-
             aiVoiceState.enabled = true;
             aiVoiceState.supported = true;
-            const startBtn = document.getElementById('ai-voice-start');
-            const stopBtn = document.getElementById('ai-voice-stop');
-            startBtn?.classList.add('hidden');
-            stopBtn?.classList.remove('hidden');
+            document.getElementById('ai-voice-start')?.classList.add('hidden');
+            document.getElementById('ai-voice-stop')?.classList.remove('hidden');
 
             const recognition = new Recognition();
+            // Arabic (Egypt) is the base locale; mixed Arabic/English recognition depends on browser speech service.
             recognition.lang = 'ar-EG';
             recognition.continuous = true;
             recognition.interimResults = true;
-            recognition.maxAlternatives = 1;
+            recognition.maxAlternatives = 3;
             aiVoiceState.recognition = recognition;
 
             recognition.onstart = () => {
                 aiVoiceState.listening = true;
-                if (!aiVoiceState.busy) setAIVoiceUI('أنا أسمعك الآن', 'اتكلم بشكل طبيعي، وسأرد عليك صوتيًا.', 'listening');
+                if (!aiVoiceState.busy && !aiVoiceState.speaking)
+                    setAIVoiceUI('سامعك', 'اتكلم براحتك، والكلام هيظهر قدامك أول بأول.', 'listening');
             };
 
             recognition.onresult = (event) => {
-                let finalText = '';
-                let interimText = '';
+                let finalText = '', interimText = '';
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const transcript = event.results[i][0]?.transcript || '';
-                    if (event.results[i].isFinal) finalText += transcript;
+                    const result = event.results[i];
+                    const transcript = result[0]?.transcript || '';
+                    if (result.isFinal) finalText += transcript;
                     else interimText += transcript;
                 }
-                if (interimText) setAIVoiceTranscript(`أسمع: ${interimText}`);
+
+                if (interimText.trim()) {
+                    aiVoiceState.partialUser = interimText.trim();
+                    updateAIVoiceLive('user', aiVoiceState.partialUser);
+                    // Stop/summarize commands are handled even while the assistant is speaking.
+                    if (aiVoiceState.speaking && detectAIVoiceCommand(interimText)) {
+                        handleAIVoiceInterruption(interimText);
+                        return;
+                    }
+                }
                 if (finalText.trim()) {
                     const clean = finalText.trim();
-                    if (clean === aiVoiceState.lastTranscript || aiVoiceState.busy) return;
+                    updateAIVoiceLive('user', clean);
+                    if (aiVoiceState.speaking && detectAIVoiceCommand(clean)) {
+                        handleAIVoiceInterruption(clean);
+                        return;
+                    }
+                    if (aiVoiceState.busy || clean === aiVoiceState.lastTranscript) return;
                     aiVoiceState.lastTranscript = clean;
+                    if (detectAIVoiceCommand(clean)) {
+                        handleAIVoiceInterruption(clean);
+                        return;
+                    }
                     processAIVoiceQuestion(clean);
                 }
             };
@@ -4180,38 +4211,34 @@
             recognition.onerror = (event) => {
                 if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                     aiVoiceState.enabled = false;
-                    setAIVoiceUI('إذن الميكروفون غير متاح', 'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح ثم حاول مرة أخرى.');
-                    startBtn?.classList.remove('hidden');
-                    stopBtn?.classList.add('hidden');
-                } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
-                    setAIVoiceUI('حدثت مشكلة في الصوت', 'تأكد من الميكروفون والاتصال، ثم أعد تشغيل المحادثة.');
+                    setAIVoiceUI('إذن الميكروفون غير متاح', 'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح.');
+                    document.getElementById('ai-voice-start')?.classList.remove('hidden');
+                    document.getElementById('ai-voice-stop')?.classList.add('hidden');
                 }
             };
 
             recognition.onend = () => {
                 aiVoiceState.listening = false;
-                if (aiVoiceState.enabled && !aiVoiceState.busy) {
+                if (aiVoiceState.enabled) {
                     clearTimeout(aiVoiceState.restartTimer);
                     aiVoiceState.restartTimer = setTimeout(() => {
                         try { recognition.start(); } catch (_) {}
-                    }, 350);
+                    }, 250);
                 }
             };
-
-            try {
-                recognition.start();
-                setAIVoiceUI('جارٍ تشغيل الميكروفون', 'اسمح للمتصفح باستخدام الميكروفون عند ظهور الطلب.');
-            } catch (error) {
+            try { recognition.start(); setAIVoiceUI('سامعك', 'اتكلم براحتك، والكلام هيظهر قدامك أول بأول.', 'listening'); }
+            catch (_) {
                 aiVoiceState.enabled = false;
-                setAIVoiceUI('تعذر تشغيل الميكروفون', 'أعد المحاولة وتأكد من عدم استخدام الميكروفون بواسطة تطبيق آخر.');
-                startBtn?.classList.remove('hidden');
-                stopBtn?.classList.add('hidden');
+                setAIVoiceUI('تعذر تشغيل الميكروفون', 'تأكد من إذن الميكروفون وعدم استخدامه في تطبيق آخر.');
+                document.getElementById('ai-voice-start')?.classList.remove('hidden');
+                document.getElementById('ai-voice-stop')?.classList.add('hidden');
             }
         }
 
         function stopAIVoiceConversation() {
             aiVoiceState.enabled = false;
             aiVoiceState.busy = false;
+            aiVoiceState.speaking = false;
             aiVoiceState.listening = false;
             clearTimeout(aiVoiceState.restartTimer);
             try { aiVoiceState.recognition?.stop(); } catch (_) {}
@@ -4219,63 +4246,143 @@
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('ai-voice-start')?.classList.remove('hidden');
             document.getElementById('ai-voice-stop')?.classList.add('hidden');
-            setAIVoiceUI('تم إيقاف المحادثة الصوتية', 'يمكنك تشغيلها مرة أخرى أو الرجوع إلى الكتابة.');
+            setAIVoiceUI('تم إيقاف المحادثة', 'تقدر تشغلها تاني أو ترجع للكتابة.');
+        }
+
+        function detectAIVoiceCommand(text) {
+            const t = normalizeArabic(String(text || '')).replace(/[.,!?؟،]/g, ' ');
+            return /(^|\s)(خلاص|بس|كفايه|كفاية|وقف|اوقف|اسكت|اسكتي|انهى|انهي|stop|enough|shut up)(\s|$)/i.test(t) ||
+                   /(قولها|خليها|اعملها|اختصرها).{0,18}(ملخص|مختصر|باختصار)/i.test(t) ||
+                   /(ملخص|باختصار).{0,12}(من فضلك|لو سمحت)?/i.test(t);
+        }
+
+        async function handleAIVoiceInterruption(command) {
+            if (aiVoiceState.interruptHandled) return;
+            aiVoiceState.interruptHandled = true;
+            const wantsSummary = /(ملخص|باختصار|اختصر)/i.test(normalizeArabic(command));
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            aiVoiceState.speaking = false;
+            aiVoiceState.busy = false;
+            if (wantsSummary && aiVoiceState.lastAnswer) {
+                setAIVoiceUI('حاضر، هختصرهالك', 'بجهز ملخص سريع.', 'thinking');
+                try {
+                    aiVoiceState.busy = true;
+                    const shortAnswer = await askRemoteAI(`من فضلك لخّص إجابتك السابقة باللهجة المصرية الطبيعية في 2 إلى 3 جمل قصيرة وواضحة، مع الحفاظ على المعلومة الأساسية. الإجابة السابقة: ${aiVoiceState.lastAnswer}`);
+                    aiVoiceState.lastAnswer = shortAnswer;
+                    appendChatMessage('assistant', renderAIText(shortAnswer), false);
+                    updateAIVoiceLive('assistant', shortAnswer);
+                    await speakAIVoiceReply(shortAnswer);
+                } catch (e) {
+                    setAIVoiceUI('حصلت مشكلة في التلخيص', 'ممكن تطلب الملخص مرة تانية.');
+                } finally { aiVoiceState.busy = false; }
+            } else {
+                setAIVoiceUI('حاضر، وقفت', 'أنا سامعك. كمل لما تحب.', 'listening');
+            }
+            aiVoiceState.interruptHandled = false;
+            if (aiVoiceState.enabled && !aiVoiceState.speaking) resumeAIVoiceListening();
         }
 
         function resumeAIVoiceListening() {
-            if (!aiVoiceState.enabled || !aiVoiceState.recognition) return;
-            try {
-                aiVoiceState.recognition.start();
-            } catch (_) {
-                // onend يعيد التشغيل تلقائياً عند الحاجة.
+            if (!aiVoiceState.enabled || !aiVoiceState.recognition || aiVoiceState.listening) return;
+            try { aiVoiceState.recognition.start(); } catch (_) {}
+        }
+
+        function getAIVoiceForLanguage(lang) {
+            const voices = window.speechSynthesis?.getVoices?.() || [];
+            if (lang === 'ar') {
+                return voices.find(v => /^ar-EG$/i.test(v.lang) && /hoda|salma|egypt|egyptian/i.test(v.name)) ||
+                       voices.find(v => /^ar-EG$/i.test(v.lang)) ||
+                       voices.find(v => /^ar-/i.test(v.lang));
             }
+            return voices.find(v => /^en-US/i.test(v.lang)) || voices.find(v => /^en-/i.test(v.lang));
+        }
+
+        function splitAIVoiceSegments(text) {
+            const tokens = String(text || '').match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+|[A-Za-z0-9][A-Za-z0-9._-]*|[^\s]+|\s+/g) || [];
+            const chunks = [];
+            for (const token of tokens) {
+                if (!token.trim()) {
+                    if (chunks.length) chunks[chunks.length - 1].text += token;
+                    continue;
+                }
+                const lang = /[\u0600-\u06FF]/.test(token) ? 'ar' : /[A-Za-z0-9]/.test(token) ? 'en' : (chunks.at(-1)?.lang || 'ar');
+                const previous = chunks[chunks.length - 1];
+                if (previous && previous.lang === lang) previous.text += token;
+                else chunks.push({ lang, text: token });
+            }
+            return chunks;
         }
 
         function speakAIVoiceReply(text) {
             return new Promise((resolve) => {
                 if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
-                    setAIVoiceUI('الرد جاهز', 'متصفحك لا يدعم إخراج الصوت؛ يمكنك قراءة الرد في سجل المحادثة.');
-                    resolve();
-                    return;
+                    setAIVoiceUI('الرد جاهز', 'متصفحك لا يدعم إخراج الصوت.');
+                    resolve(); return;
                 }
-                const utterance = new SpeechSynthesisUtterance(String(text || '').replace(/[*#`]/g, ' '));
-                utterance.lang = 'ar-EG';
-                utterance.rate = 0.96;
-                utterance.pitch = 1;
-                utterance.onend = resolve;
-                utterance.onerror = resolve;
-                setAIVoiceUI('المساعد بيتكلم', 'استمع للرد، وبعد انتهائه سأستمع إلى كلامك مرة أخرى.', 'speaking');
+                const clean = String(text || '').replace(/[*#`]/g, ' ').replace(/<[^>]*>/g, ' ');
+                const parts = splitAIVoiceSegments(clean);
+                let index = 0, spoken = '';
+                aiVoiceState.speaking = true;
+                setAIVoiceUI('بكلمك', 'لو عايزني أوقف قول: خلاص أو بس. ولو عايز ملخص قول: اختصرها.', 'speaking');
+
+                const speakNext = () => {
+                    if (!aiVoiceState.enabled || !aiVoiceState.speaking || index >= parts.length) {
+                        aiVoiceState.speaking = false;
+                        resolve(); return;
+                    }
+                    const part = parts[index++];
+                    const utterance = new SpeechSynthesisUtterance(part.text);
+                    utterance.lang = part.lang === 'ar' ? 'ar-EG' : 'en-US';
+                    const voice = getAIVoiceForLanguage(part.lang);
+                    if (voice) utterance.voice = voice;
+                    utterance.rate = part.lang === 'ar' ? 0.92 : 0.98;
+                    utterance.pitch = part.lang === 'ar' ? 1.03 : 1;
+                    const spokenBefore = spoken;
+                    utterance.onstart = () => updateAIVoiceLive('assistant', spokenBefore);
+                    utterance.onboundary = (event) => {
+                        if (event.name !== 'word' || typeof event.charIndex !== 'number') return;
+                        updateAIVoiceLive('assistant', spokenBefore + part.text.slice(0, event.charIndex));
+                    };
+                    utterance.onend = () => { spoken = spokenBefore + part.text; updateAIVoiceLive('assistant', spoken); speakNext(); };
+                    utterance.onerror = speakNext;
+                    window.speechSynthesis.speak(utterance);
+                };
+                // Keep recognition active during speech so the user can interrupt naturally.
+                resumeAIVoiceListening();
                 window.speechSynthesis.cancel();
-                window.speechSynthesis.speak(utterance);
+                speakNext();
             });
         }
 
         async function processAIVoiceQuestion(question) {
             if (!aiVoiceState.enabled || aiVoiceState.busy) return;
             aiVoiceState.busy = true;
-            try { aiVoiceState.recognition?.stop(); } catch (_) {}
-            setAIVoiceTranscript(`أنت: ${question}`);
+            aiVoiceState.interruptHandled = false;
+            setAIVoiceTranscript('');
+            updateAIVoiceLive('user', question);
             appendChatMessage('user', escapeHTML(question), false);
             const statusEl = document.getElementById('ai-engine-status');
             if (statusEl) statusEl.textContent = 'Gemini AI • يستمع إلى سؤالك الصوتي...';
-            setAIVoiceUI('بفكر في إجابتك', 'جاري الاتصال بـ Gemini عبر نفس خدمة الموقع.', 'thinking');
-
+            setAIVoiceUI('بفكر في إجابتك', 'جاري تجهيز الرد باللهجة المصرية.', 'thinking');
             try {
-                const answer = await askRemoteAI(question);
+                // Voice-only instruction: keep the existing Gemini Worker and model configuration unchanged.
+                const voicePrompt = `أجب باللهجة المصرية الطبيعية المستخدمة في الكلام اليومي في مصر، بأسلوب واضح وبسيط وغير متكلف. تجنب الفصحى الثقيلة والتعبيرات المصطنعة. لو السؤال فيه مصطلحات English، احتفظ بها كما هي واشرحها بسلاسة. اجعل الرد مناسباً للنطق الصوتي. سؤال المستخدم: ${question}`;
+                const answer = await askRemoteAI(voicePrompt);
+                aiVoiceState.lastAnswer = answer;
                 appendChatMessage('assistant', renderAIText(answer), false);
-                setAIVoiceTranscript(`أنت: ${question}\n\nمساعد المشروع: ${answer}`);
+                updateAIVoiceLive('assistant', '');
                 if (statusEl) statusEl.textContent = 'Gemini AI • متصل';
                 await speakAIVoiceReply(answer);
             } catch (error) {
                 const message = error?.message || 'حدث خطأ أثناء الاتصال.';
                 appendChatMessage('assistant', `⚠️ <strong>تعذر الحصول على رد من Gemini.</strong><br><br>${escapeHTML(message)}`, false);
-                setAIVoiceTranscript(`تعذر الحصول على رد من Gemini: ${message}`);
+                updateAIVoiceLive('assistant', `حصلت مشكلة في الاتصال: ${message}`);
                 if (statusEl) statusEl.textContent = 'Gemini AI • غير متاح حالياً';
-                await speakAIVoiceReply(`تعذر الحصول على رد من Gemini. ${message}`);
+                await speakAIVoiceReply(`حصلت مشكلة في الاتصال. ${message}`);
             } finally {
                 aiVoiceState.busy = false;
-                if (aiVoiceState.enabled) {
-                    setAIVoiceUI('أنا أسمعك الآن', 'اتكلم بشكل طبيعي لطرح سؤالك التالي.', 'listening');
+                if (aiVoiceState.enabled && !aiVoiceState.speaking) {
+                    setAIVoiceUI('سامعك', 'اتكلم براحتك، والكلام هيظهر قدامك أول بأول.', 'listening');
                     resumeAIVoiceListening();
                 }
             }
