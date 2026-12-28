@@ -92,30 +92,6 @@
             overflow-x: hidden;
         }
 
-        /* إخفاء الماوس الافتراضي على الأجهزة ذات المؤشر الدقيق فقط مع الحفاظ على تجربة اللمس */
-        @media (hover: hover) and (pointer: fine) {
-            body.flame-cursor-active,
-            body.flame-cursor-active * {
-                cursor: none !important;
-            }
-        }
-
-        /* طبقة Canvas المخصصة لمؤشر النار الصفراء الناعمة */
-        #flame-cursor-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 99990;
-            display: none;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            #flame-cursor-canvas {
-                display: block;
-            }
-        }
 
         h1, h2, h3, h4, h5, h6, .font-heading {
             font-family: 'Cairo', sans-serif;
@@ -1068,8 +1044,6 @@ html[data-theme="light"] textarea::placeholder { color: #8b98ac !important; }
 /* selection */
 html[data-theme="light"] ::selection { background: #fbbf24; color: #1a1206; }
 
-/* scroll progress bar sits on a light track */
-html[data-theme="light"] .fixed.top-0.right-0.left-0.h-1\.5 { background-color: rgba(226, 232, 240, 0.9); }
 
 /* keep numbers/latin readable inside Arabic text */
 .pw-ltr-inline { direction: ltr; unicode-bidi: isolate; }
@@ -1677,16 +1651,9 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
     <div id="pw-lang-veil" class="pw-lang-veil" aria-hidden="true"></div>
 
 
-    <!-- طبقة الكانفاس المخصصة لمؤشر الماوس ذي اللهب الأصفر الناعم -->
-    <canvas id="flame-cursor-canvas" aria-hidden="true"></canvas>
 
     <!-- ستارة تدرّج خفيفة تحت الشريطين المثبتين -->
     <div class="pw-top-fade" aria-hidden="true"></div>
-
-    <!-- شريط تقدم القراءة العلوي المتوهج -->
-    <div class="fixed top-0 right-0 left-0 h-1.5 z-50 bg-navy-950/90">
-        <div id="scroll-progress" class="h-full bg-gradient-to-l from-gold-400 via-cyber-400 to-emerald-400 w-0 shadow-[0_0_14px_#38BDF8] transition-all duration-150"></div>
-    </div>
 
     <!-- ========================================================= -->
     <!-- شريط التنقل العلوي الثابت (Sticky Glass Navbar) -->
@@ -3492,7 +3459,7 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
                         حتى لو تسربت كلمة المرور، يتطلب الدخول رمز الحيازة المؤقت الظاهر على هاتفك:
                         <span id="tfa-live-token" class="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono font-black text-sm">743926</span>
                     </p>
-                    <div class="flex gap-2" dir="ltr">
+                    <div id="tfa-row" class="flex gap-2" dir="ltr">
                         <input id="tfa-code-input" type="text" maxlength="6" placeholder="أدخل الرمز المكون من 6 أرقام" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 border border-cyber-500/40 text-center font-mono text-base tracking-widest text-white focus:outline-none">
                         <button onclick="verify2FA()" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-navy-950 font-heading font-extrabold text-sm hover:bg-emerald-400 transition">
                             تحقق ✓
@@ -3711,310 +3678,6 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
     <!-- السكربتات التفاعلية المتكاملة + مؤشر النار + المساعد الذكي -->
     <!-- ========================================================= -->
     <script>
-        /**
-         * نظام مؤشر الماوس المخصص ذو اللهب الأصفر الناعم (Canvas Overlay)
-         */
-        function initFlameCursorCanvas() {
-            const canvas = document.getElementById('flame-cursor-canvas');
-            if (!canvas) return;
-
-            const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-            if (!isFinePointer) {
-                document.body.classList.remove('flame-cursor-active');
-                return;
-            }
-
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-
-            let dpr = Math.min(window.devicePixelRatio || 1, 2);
-            let width = window.innerWidth;
-            let height = window.innerHeight;
-
-            function resizeCursorCanvas() {
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
-                width = window.innerWidth;
-                height = window.innerHeight;
-                canvas.width = Math.floor(width * dpr);
-                canvas.height = Math.floor(height * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-            resizeCursorCanvas();
-            window.addEventListener('resize', resizeCursorCanvas);
-
-            const pointer = {
-                x: width * 0.5,
-                y: height * 0.5,
-                renderX: width * 0.5,
-                renderY: height * 0.5,
-                prevX: width * 0.5,
-                prevY: height * 0.5,
-                vx: 0,
-                vy: 0,
-                speed: 0,
-                opacity: 0,
-                targetOpacity: 0,
-                inside: false,
-                lastMoveTime: performance.now(),
-                clickPulse: 0,
-                detonated: false,
-                respawnTimerId: null
-            };
-
-            const particles = [];
-            const maxParticles = 190;
-
-            function spawnFlameParticle(x, y, burst = false, explosion = false) {
-                if (particles.length >= maxParticles) {
-                    particles.shift();
-                }
-                const angle = explosion
-                    ? Math.random() * Math.PI * 2
-                    : (-Math.PI / 2 + (Math.random() - 0.5) * (burst ? 1.8 : 0.95));
-                const speed = explosion
-                    ? (2.2 + Math.random() * 6.2)
-                    : (burst ? (1.2 + Math.random() * 2.4) : (0.55 + Math.random() * 1.35));
-                const palette = ['#FFFBEB', '#FDE68A', '#FBBF24', '#F59E0B'];
-                particles.push({
-                    x: x + (Math.random() - 0.5) * (explosion ? 6 : 14),
-                    y: y + (Math.random() - 0.5) * (explosion ? 6 : 14),
-                    vx: Math.cos(angle) * speed * (explosion ? 1 : 0.65) - (explosion ? 0 : pointer.vx * 0.05),
-                    vy: Math.sin(angle) * speed - (explosion ? 0.6 : 0.45),
-                    radius: explosion ? (3.2 + Math.random() * 5.2) : (burst ? (2.6 + Math.random() * 3.4) : (1.8 + Math.random() * 3.2)),
-                    life: 1,
-                    decay: explosion ? (0.022 + Math.random() * 0.02) : (burst ? (0.032 + Math.random() * 0.025) : (0.022 + Math.random() * 0.022)),
-                    color: palette[Math.floor(Math.random() * palette.length)],
-                    explosion
-                });
-            }
-
-            window.addEventListener('pointermove', (e) => {
-                if (e.pointerType && e.pointerType !== 'mouse') return;
-                if (pointer.detonated) return;
-                pointer.prevX = pointer.x;
-                pointer.prevY = pointer.y;
-                pointer.x = e.clientX;
-                pointer.y = e.clientY;
-                pointer.vx = pointer.x - pointer.prevX;
-                pointer.vy = pointer.y - pointer.prevY;
-                pointer.speed = Math.hypot(pointer.vx, pointer.vy);
-                pointer.inside = true;
-                pointer.lastMoveTime = performance.now();
-                pointer.targetOpacity = 1;
-                document.body.classList.add('flame-cursor-active');
-
-                const count = Math.min(6, Math.max(2, Math.floor(pointer.speed / 7)));
-                for (let i = 0; i < count; i++) {
-                    spawnFlameParticle(pointer.renderX + 7, pointer.renderY + 12, false, false);
-                }
-            }, { passive: true });
-
-            window.addEventListener('pointerdown', (e) => {
-                if (e.pointerType && e.pointerType !== 'mouse') return;
-                if (pointer.detonated) return;
-                pointer.clickPulse = 1;
-                pointer.targetOpacity = 1;
-                pointer.lastMoveTime = performance.now();
-                for (let i = 0; i < 10; i++) {
-                    spawnFlameParticle(pointer.x + 6, pointer.y + 10, true, false);
-                }
-            }, { passive: true });
-
-            window.addEventListener('contextmenu', (e) => {
-                if (e.pointerType && e.pointerType !== 'mouse') return;
-                if (e.target && e.target.closest && e.target.closest('#ai-floating-root')) return;
-                e.preventDefault();
-
-                const blastX = pointer.detonated ? pointer.renderX : (e.clientX || pointer.x);
-                const blastY = pointer.detonated ? pointer.renderY : (e.clientY || pointer.y);
-
-                pointer.x = blastX;
-                pointer.y = blastY;
-                pointer.renderX = blastX;
-                pointer.renderY = blastY;
-                pointer.vx = 0;
-                pointer.vy = 0;
-                pointer.detonated = true;
-                pointer.opacity = 0;
-                pointer.targetOpacity = 0;
-
-                for (let i = 0; i < 38; i++) {
-                    spawnFlameParticle(blastX + 6, blastY + 10, true, true);
-                }
-
-                if (pointer.respawnTimerId !== null) {
-                    clearTimeout(pointer.respawnTimerId);
-                    pointer.respawnTimerId = null;
-                }
-
-                pointer.respawnTimerId = setTimeout(() => {
-                    pointer.detonated = false;
-                    pointer.respawnTimerId = null;
-                    pointer.lastMoveTime = performance.now();
-                    if (pointer.inside) {
-                        pointer.targetOpacity = 1;
-                        document.body.classList.add('flame-cursor-active');
-                    }
-                }, 3000);
-            });
-
-            document.addEventListener('mouseleave', () => {
-                pointer.inside = false;
-                pointer.targetOpacity = 0;
-            });
-
-            window.addEventListener('blur', () => {
-                pointer.inside = false;
-                pointer.targetOpacity = 0;
-            });
-
-            function traceSoftPointerPath(ctx, scale = 1) {
-                const pts = [
-                    [0, 0], [0, 21.5], [5.3, 16.8], [9.6, 25.2],
-                    [13.4, 23.4], [9.1, 15.1], [16.6, 15.1]
-                ].map(([x, y]) => [x * scale, y * scale]);
-
-                ctx.beginPath();
-                const firstMidX = (pts[pts.length - 1][0] + pts[0][0]) / 2;
-                const firstMidY = (pts[pts.length - 1][1] + pts[0][1]) / 2;
-                ctx.moveTo(firstMidX, firstMidY);
-
-                for (let i = 0; i < pts.length; i++) {
-                    const curr = pts[i];
-                    const next = pts[(i + 1) % pts.length];
-                    const midX = (curr[0] + next[0]) / 2;
-                    const midY = (curr[1] + next[1]) / 2;
-                    ctx.quadraticCurveTo(curr[0], curr[1], midX, midY);
-                }
-                ctx.closePath();
-            }
-
-            function renderFlameCursor(now) {
-                ctx.clearRect(0, 0, width, height);
-
-                const idleMs = now - pointer.lastMoveTime;
-                if (pointer.detonated || !pointer.inside) {
-                    pointer.targetOpacity = 0;
-                } else if (idleMs > 1500) {
-                    pointer.targetOpacity = 0.18;
-                } else if (idleMs > 800) {
-                    pointer.targetOpacity = 0.65;
-                } else {
-                    pointer.targetOpacity = 1;
-                }
-
-                pointer.opacity += (pointer.targetOpacity - pointer.opacity) * (pointer.detonated ? 0.6 : 0.18);
-                if (!pointer.detonated) {
-                    pointer.renderX += (pointer.x - pointer.renderX) * 0.62;
-                    pointer.renderY += (pointer.y - pointer.renderY) * 0.62;
-                }
-                pointer.clickPulse *= 0.88;
-
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    const p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy -= p.explosion ? 0.01 : 0.025;
-                    p.vx *= p.explosion ? 0.94 : 0.96;
-                    p.life -= p.decay;
-
-                    if (p.life <= 0) {
-                        particles.splice(i, 1);
-                        continue;
-                    }
-
-                    const baseOpacity = p.explosion ? 1 : pointer.opacity;
-                    const alpha = Math.max(0, p.life * baseOpacity * 0.92);
-                    ctx.save();
-                    ctx.globalAlpha = alpha;
-                    ctx.globalCompositeOperation = 'lighter';
-                    const grad = ctx.createRadialGradient(p.x, p.y, 0.2, p.x, p.y, p.radius * 1.8);
-                    grad.addColorStop(0, '#FFFBEB');
-                    grad.addColorStop(0.45, p.color);
-                    grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius * 1.8, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                if (!pointer.detonated && pointer.opacity > 0.2 && Math.random() < 0.85) {
-                    spawnFlameParticle(pointer.renderX + 6, pointer.renderY + 11, false, false);
-                }
-
-                if (!pointer.detonated && pointer.opacity > 0.015) {
-                    const t = now * 0.008;
-                    const flicker = 1 + Math.sin(t * 2.3) * 0.06 + Math.cos(t * 4.1) * 0.04 + pointer.clickPulse * 0.14;
-                    const scale = 0.96;
-
-                    ctx.save();
-                    ctx.translate(pointer.renderX, pointer.renderY);
-                    ctx.globalAlpha = pointer.opacity;
-
-                    const auraGrad = ctx.createRadialGradient(8 * scale, 12 * scale, 1, 8 * scale, 12 * scale, 22 * scale * flicker);
-                    auraGrad.addColorStop(0, 'rgba(255, 251, 235, 0.55)');
-                    auraGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.34)');
-                    auraGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-                    ctx.fillStyle = auraGrad;
-                    ctx.beginPath();
-                    ctx.arc(8 * scale, 12 * scale, 22 * scale * flicker, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.save();
-                    ctx.translate(Math.sin(t * 1.9) * 1.1, -1.5 + Math.cos(t * 2.7) * 1.3);
-                    ctx.scale(1 + Math.sin(t * 3.1) * 0.05, 1 + Math.cos(t * 2.2) * 0.07);
-                    traceSoftPointerPath(ctx, scale * 1.04);
-                    ctx.lineJoin = 'round';
-                    ctx.lineCap = 'round';
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-                    ctx.lineWidth = 5.4;
-                    ctx.shadowColor = '#F59E0B';
-                    ctx.shadowBlur = 13;
-                    ctx.stroke();
-                    ctx.restore();
-
-                    const flameTips = [
-                        { x: 1.5, y: -4.5, rx: 3.4, ry: 7.2, phase: 0.4 },
-                        { x: 7.5, y: -2.2, rx: 2.8, ry: 5.5, phase: 1.8 },
-                        { x: 13.5, y: 6.5, rx: 2.5, ry: 4.5, phase: 3.1 }
-                    ];
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    flameTips.forEach(tip => {
-                        const sway = Math.sin(t * 2.6 + tip.phase) * 1.6;
-                        const stretch = 1 + Math.cos(t * 3.4 + tip.phase) * 0.22;
-                        const g = ctx.createRadialGradient(
-                            (tip.x + sway) * scale, tip.y * scale, 0.5,
-                            (tip.x + sway) * scale, tip.y * scale, tip.ry * scale * stretch
-                        );
-                        g.addColorStop(0, 'rgba(255, 251, 235, 0.85)');
-                        g.addColorStop(0.55, 'rgba(253, 230, 138, 0.55)');
-                        g.addColorStop(1, 'rgba(245, 158, 11, 0)');
-                        ctx.fillStyle = g;
-                        ctx.beginPath();
-                        ctx.ellipse((tip.x + sway) * scale, tip.y * scale, tip.rx * scale, tip.ry * scale * stretch, sway * 0.12, 0, Math.PI * 2);
-                        ctx.fill();
-                    });
-                    ctx.restore();
-
-                    traceSoftPointerPath(ctx, scale);
-                    ctx.fillStyle = '#070D1F';
-                    ctx.fill();
-                    ctx.lineJoin = 'round';
-                    ctx.lineCap = 'round';
-                    ctx.lineWidth = 2.1;
-                    ctx.strokeStyle = '#FDE68A';
-                    ctx.stroke();
-
-                    ctx.restore();
-                }
-
-                requestAnimationFrame(renderFlameCursor);
-            }
-
-            requestAnimationFrame(renderFlameCursor);
-        }
 
         const sectionIds = ['cover', 'team', 'toc', 'intro', 'student1', 'student2', 'student3', 'student4', 'student5', 'references', 'conclusion'];
 
@@ -4092,11 +3755,6 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
         }
 
         window.addEventListener('scroll', () => {
-            const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-            document.getElementById('scroll-progress').style.width = scrolled + '%';
-
             sectionIds.forEach(id => {
                 const sec = document.getElementById(id);
                 if (!sec || sec.classList.contains('hidden')) return;
@@ -5782,7 +5440,6 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            initFlameCursorCanvas();
             initCyberCanvas();
             initAISectionObserver();
             document.getElementById('cover').classList.add('active');
@@ -6126,4 +5783,351 @@ window.__PW_PATTERNS__ = [["⚠️ وصلت مكشوفة: ${payload}", "⚠️ A
 
 </script>
 
+
+<style id="pw-mobile-pass">
+/* ==========================================================================
+   Phones / tablets pass — 28 Dec
+   top bar unchanged in height, second bar one thin sideways-scrolling row,
+   team cards a clean grid, light-theme card text panel, nothing clipped
+   ========================================================================== */
+
+/* ---------- 1. the second bar: one thin row of pills that scrolls sideways ---------- */
+@media (max-width: 700px) {
+    .pw-filterbar {
+        top: 68px !important;
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-bottom: 4px;
+    }
+    .pw-filterbar > .glass-card {
+        padding: 7px 9px !important;
+        gap: 7px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        border-radius: 15px;
+    }
+    .pw-filterbar > .glass-card > div:first-child {
+        flex: 0 0 auto;
+        font-size: 10px !important;
+        line-height: 1.1;
+        white-space: nowrap;
+        max-width: 42vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .pw-filterbar > .glass-card > div:first-child .pw-ico { width: 0.95em; height: 0.95em; }
+    .pw-filterbar > .glass-card > div:last-child {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        align-items: center;
+        gap: 6px !important;
+        overflow-x: auto !important;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 1px 0 1px 1px;
+        min-width: 0;
+    }
+    .pw-filterbar > .glass-card > div:last-child::-webkit-scrollbar { display: none; height: 0; width: 0; }
+    .pw-filterbar .filter-pill {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        font-size: 11.5px !important;
+        line-height: 1;
+        padding: 9px 11px !important;
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* ---------- 1b. tablets: the pills keep their own width, so no text spills out of a pill ---------- */
+@media (min-width: 701px) and (max-width: 1023px) {
+    .pw-filterbar .filter-pill { flex: 0 1 auto !important; }
+    .pw-filterbar > .glass-card > div:last-child { justify-content: flex-start !important; }
+}
+
+/* ---------- 1c. the top bar contents fit at 360 without the controls covering the wordmark ---------- */
+@media (max-width: 700px) {
+    header.sticky > nav > a { gap: 6px !important; }
+    header.sticky > nav > a span { font-size: 15px !important; letter-spacing: 0; }
+    .pw-controls { gap: 5px !important; }
+    .pw-ctl { height: 40px !important; padding: 0 4px !important; }
+    .pw-theme-toggle { width: 48px !important; height: 26px !important; padding: 0 4px !important; }
+    .pw-theme-toggle .pw-knob { width: 20px !important; height: 20px !important; top: 2px !important; left: 2px !important; }
+    html[data-theme="light"] .pw-theme-toggle .pw-knob { transform: translateX(22px) !important; }
+    .pw-lang-ctl { padding: 0 3px !important; }
+    .pw-lang-seg { width: 23px !important; height: 21px !important; border-radius: 7px; }
+    .pw-lang-seg .pw-flag { width: 16px !important; height: 11px !important; }
+    .pw-nav-btn { min-height: 40px !important; min-width: 40px !important; padding: 0 8px !important; }
+    .pw-nav-actions { gap: 6px !important; }
+}
+@media (max-width: 345px) {
+    header.sticky > nav > a span { display: none !important; }
+}
+
+@media (max-width: 380px) {
+    header.sticky > nav > a span { font-size: 13px !important; }
+}
+
+/* ---------- 2. student cards: a clean grid at every width ---------- */
+@media (max-width: 700px) {
+    .team-regular-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        scroll-snap-type: none;
+    }
+    .team-regular-grid > .team-member-card {
+        flex: none !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .team-regular-grid .team-member-info { min-height: 100px; padding: 10px 8px 12px !important; }
+    .team-regular-grid .team-member-info h3 { font-size: 12.5px !important; line-height: 1.5; }
+    .team-regular-grid .team-member-info p { font-size: 11.5px !important; line-height: 1.5; }
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+    .team-regular-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        overflow: visible !important;
+    }
+    .team-regular-grid > .team-member-card { flex: none !important; min-width: 0 !important; }
+}
+
+/* ---------- 3. light theme only: the student card text panel is light, the text dark ---------- */
+html[data-theme="light"] .team-member-card {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 14px 30px -26px rgba(15, 23, 42, 0.5);
+}
+html[data-theme="light"] .team-member-card:hover,
+html[data-theme="light"] .team-member-card:focus-visible {
+    border-color: rgba(180, 83, 9, 0.6) !important;
+    box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.55);
+}
+html[data-theme="light"] .team-member-photo-wrap::after { background: none !important; }
+html[data-theme="light"] .team-member-info,
+html[data-theme="light"] .team-regular-grid .team-member-info {
+    background: #ffffff !important;
+}
+html[data-theme="light"] .team-member-card .team-member-info h3 {
+    color: #b45309 !important;      /* the page's gold, one shade darker so it reads on white */
+    text-shadow: none !important;
+}
+html[data-theme="dark"] .team-member-card .team-member-info h3,
+html:not([data-theme="light"]) .team-member-card .team-member-info h3 {
+    color: #facc15 !important;
+    text-shadow: 0 0 12px rgba(250, 204, 21, 0.18);
+}
+html[data-theme="light"] .team-member-card .team-member-info p {
+    color: #475569 !important;
+}
+
+/* ---------- 4. the cover headline must fit the phone, never bleed past the edge ---------- */
+@media (max-width: 700px) {
+    #cover h1 {
+        font-size: clamp(21px, 6.85vw, 30px) !important;
+        line-height: 1.3 !important;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+    #cover h1 span { overflow-wrap: anywhere; }
+}
+
+/* ---------- 5. the 2FA row: the input and its button both fit, button full width ---------- */
+@media (max-width: 700px) {
+    #tfa-row { flex-wrap: wrap !important; }
+    #tfa-code-input { flex: 1 1 100% !important; min-width: 0 !important; }
+    #tfa-row > button { flex: 1 1 100% !important; min-height: 44px; }
+}
+
+/* ---------- 6. the bottom Previous / Index / Next bar: comfortable taps, home-bar safe ---------- */
+@media (max-width: 700px) {
+    #pw-mobile-nav {
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+        gap: 6px;
+    }
+    #pw-mobile-nav > button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+}
+
+/* ---------- 7. anchors clear the two pinned bars ---------- */
+@media (max-width: 700px) {
+    .project-section { scroll-margin-top: 132px !important; }
+}
+
+/* ==========================================================================
+   the assistant on phones and small screens: a full-screen conversation
+   (header, scrolling messages, composer pinned above the safe area)
+   Tablet and desktop keep the floating popup exactly as it is.
+   ========================================================================== */
+@media (max-width: 767px) {
+    #ai-popup-panel {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: var(--pw-chat-h, 100dvh) !important;
+        max-height: var(--pw-chat-h, 100dvh) !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #040814 !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        z-index: 10050 !important;
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
+    #ai-popup-panel:not(.hidden) { display: flex !important; flex-direction: column !important; }
+
+    /* the chat bar at the top */
+    #ai-popup-panel > div:first-child {
+        padding-top: calc(12px + env(safe-area-inset-top)) !important;
+        padding-bottom: 12px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        background: #070d1f !important;
+        border-bottom: 1px solid rgba(245, 158, 11, 0.3) !important;
+        box-shadow: 0 10px 26px -22px #000;
+        position: relative;
+        z-index: 3;
+        flex: 0 0 auto;
+    }
+    #ai-popup-panel > div:first-child .pw-badge { width: 40px !important; height: 40px !important; }
+    #ai-popup-panel > div:first-child h3 { font-size: 15px !important; }
+    #ai-popup-panel > div:first-child button[title="إغلاق"] {
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 15px !important;
+        border-radius: 12px !important;
+    }
+
+    /* the conversation */
+    #ai-messages {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 14px 12px 18px !important;
+        background: #040814 !important;
+    }
+    /* the conversation fills from the bottom, like a chat app */
+    #ai-messages { display: flex !important; flex-direction: column !important; }
+    #ai-messages > :first-child { margin-top: auto; }
+    #ai-messages > div.rounded-tr-sm, #ai-messages > #ai-typing-indicator { margin-inline-start: 0 !important; }
+    #ai-voice-panel { overflow-y: auto; }
+
+    /* the composer, pinned above the home bar */
+    #ai-chat-form {
+        flex: 0 0 auto;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+        background: #070d1f !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+        position: relative;
+        z-index: 3;
+    }
+    #ai-chat-form input {
+        min-height: 46px;
+        font-size: 15px !important;
+    }
+    #ai-chat-form button[type="submit"] { min-height: 46px; min-width: 52px; }
+    #ai-chat-credit-footer { padding-bottom: 4px; }
+}
+
+/* the full-screen chat follows the light theme too */
+@media (max-width: 767px) {
+    html[data-theme="light"] #ai-popup-panel { background: #ffffff !important; }
+    html[data-theme="light"] #ai-popup-panel > div:first-child {
+        background: #f4f7fc !important;
+        border-bottom-color: rgba(180, 83, 9, 0.3) !important;
+    }
+    html[data-theme="light"] #ai-messages { background: #ffffff !important; }
+    html[data-theme="light"] #ai-popup-panel > div:first-child h3 { color: #0f172a !important; }
+    html[data-theme="light"] #ai-popup-panel > div:first-child #ai-engine-status { color: #0369a1 !important; }
+    html[data-theme="light"] #ai-chat-form {
+        background: #f4f7fc !important;
+        border-top-color: rgba(15, 23, 42, 0.1) !important;
+    }
+    html[data-theme="light"] #ai-chat-credit-footer {
+        background: #eef2f8 !important;
+        color: #475569 !important;
+    }
+}
+
+body.pw-chat-open { overflow: hidden !important; }
+
+/* ---------- 8. long latin strings (links, hashes) wrap instead of pushing the layout ---------- */
+@media (max-width: 700px) {
+    .luxury-table td, .luxury-table th { overflow-wrap: anywhere; }
+    #url-inspector-result, #tfa-result, #sig-result, #sim1-output { overflow-wrap: anywhere; }
+}
+</style>
+
+
+<script id="pw-chat-sheet">
+(function () {
+    var panel = document.getElementById('ai-popup-panel');
+    if (!panel) return;
+    var mq = window.matchMedia('(max-width: 767px)');
+    var root = document.documentElement;
+
+    function isOpen() { return !panel.classList.contains('hidden') && mq.matches; }
+
+    function sync() {
+        var open = isOpen();
+        document.body.classList.toggle('pw-chat-open', open);
+        if (open) {
+            var m = document.getElementById('ai-messages');
+            if (m) m.scrollTop = m.scrollHeight;
+            applyHeight();
+        } else {
+            root.style.removeProperty('--pw-chat-h');
+        }
+    }
+
+    /* on iOS the keyboard shrinks the visual viewport, not the layout: follow it
+       so the composer never ends up under the keyboard */
+    function applyHeight() {
+        if (!isOpen()) return;
+        var vv = window.visualViewport;
+        if (!vv) return;
+        root.style.setProperty('--pw-chat-h', Math.round(vv.height) + 'px');
+    }
+
+    new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['class'] });
+    if (mq.addEventListener) mq.addEventListener('change', sync); else mq.addListener(sync);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', applyHeight);
+        window.visualViewport.addEventListener('scroll', applyHeight);
+    }
+    window.addEventListener('resize', applyHeight);
+    document.addEventListener('focusin', function (e) {
+        if (e.target && e.target.id === 'ai-input') setTimeout(applyHeight, 60);
+    });
+    sync();
+})();
+</script>
 </body></html>
