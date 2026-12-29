@@ -1645,6 +1645,52 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
 }
 
 </style>
+
+    <style id="pw-ebook-button-css">
+        #pw-ebook-link {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 12px);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 52px;
+            max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+            padding: 12px 17px;
+            border: 1px solid rgba(186, 230, 253, .76);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+            color: #071321;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+            font-family: 'Cairo', 'Sora', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            line-height: 1.2;
+            text-decoration: none;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            transition: filter .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+        @media (min-width: 701px) {
+            html[dir="ltr"] #pw-ebook-link { right: auto; left: 0; }
+        }
+        @media (max-width: 700px) {
+            #pw-ebook-link { right: 8px; min-height: 48px; padding: 11px 14px; }
+            html[dir="ltr"] #pw-ebook-link { right: 8px; left: auto; }
+        }
+        #pw-ebook-link:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+            transform: translateY(-1px);
+        }
+        #pw-ebook-link:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
+        #pw-ebook-link svg { width: 19px; height: 19px; flex: 0 0 auto; stroke: currentColor; }
+        html[data-lang="en"] #pw-ebook-link .pw-ebook-label-ar { display: none; }
+        html:not([data-lang="en"]) #pw-ebook-link .pw-ebook-label-en { display: none; }
+        html[lang="en"] #pw-ebook-link { font-family: 'Sora', sans-serif; letter-spacing: .005em; }
+        @media (prefers-reduced-motion: reduce) { #pw-ebook-link { transition: none; } }
+    </style>
 </head>
 <body class="cyber-grid-bg selection:bg-gold-500 selection:text-navy-950">
 
@@ -3714,7 +3760,12 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
         </div>
 
         <!-- زر البوب أب العائم (FAB) -->
-        <button id="ai-toggle-btn" onclick="toggleAIModeMenu()" aria-label="فتح مساعد الذكاء الاصطناعي" class="group relative flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-gradient-to-l from-gold-400 via-amber-500 to-cyber-400 text-navy-950 font-heading font-black text-sm shadow-[0_12px_35px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 transition-all border border-gold-200/80">
+        <a id="pw-ebook-link" href="https://online.fliphtml5.com/qixyu/cslv/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2c-2.1-1.5-4.7-2-8-1.4v13.3c3.3-.6 5.9-.1 8 1.4 2.1-1.5 4.7-2 8-1.4V4.8c-3.3-.6-5.9-.1-8 1.4Z"></path><path d="M12 6.2v13.3"></path><path d="M6.7 8.2c1.5-.1 2.8.1 4 .7M17.3 8.2c-1.5-.1-2.8.1-4 .7"></path></svg>
+            <span class="pw-ebook-label-ar" lang="ar">الكتاب الإلكتروني</span>
+            <span class="pw-ebook-label-en" lang="en">eBook</span>
+        </a>
+                <button id="ai-toggle-btn" onclick="toggleAIModeMenu()" aria-label="فتح مساعد الذكاء الاصطناعي" class="group relative flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-gradient-to-l from-gold-400 via-amber-500 to-cyber-400 text-navy-950 font-heading font-black text-sm shadow-[0_12px_35px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 transition-all border border-gold-200/80">
             <span class="text-lg leading-none"><span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"></path></svg></span></span>
             <span class="hidden sm:inline">مساعد المشروع</span>
             <span class="absolute -top-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-navy-950"></span>
