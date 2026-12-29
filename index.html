@@ -1648,7 +1648,11 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
 
     <style id="pw-ebook-button-css">
         #pw-ebook-link {
-            position: static;
+            position: fixed;
+            left: max(22px, env(safe-area-inset-left));
+            right: auto;
+            bottom: max(22px, env(safe-area-inset-bottom));
+            z-index: 9999;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1670,12 +1674,19 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
             -webkit-tap-highlight-color: transparent;
             transition: filter .2s ease, box-shadow .2s ease, transform .2s ease;
         }
-        @media (min-width: 701px) {
-            html[dir="ltr"] #pw-ebook-link { right: auto; left: 0; }
+        html[dir="ltr"] #pw-ebook-link {
+            right: max(22px, env(safe-area-inset-right));
+            left: auto;
         }
         @media (max-width: 700px) {
-            #pw-ebook-link { right: 8px; min-height: 48px; padding: 11px 14px; }
-            html[dir="ltr"] #pw-ebook-link { right: 8px; left: auto; }
+            #pw-ebook-link { bottom: max(84px, calc(env(safe-area-inset-bottom) + 80px)); }
+        }
+        @media (max-width: 640px) {
+            #pw-ebook-link { left: max(16px, env(safe-area-inset-left)); }
+            html[dir="ltr"] #pw-ebook-link { right: max(16px, env(safe-area-inset-right)); left: auto; }
+        }
+        @media (max-width: 700px) {
+            #pw-ebook-link { left: max(16px, env(safe-area-inset-left)); right: auto; min-height: 48px; padding: 11px 14px; }
         }
         #pw-ebook-link:hover {
             filter: brightness(1.06);
