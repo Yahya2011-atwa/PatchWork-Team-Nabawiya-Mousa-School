@@ -1648,6 +1648,7 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
 
     <style id="pw-ebook-button-css">
         #pw-ebook-link {
+            display: none !important;
             position: absolute;
             right: 0;
             bottom: calc(100% + 12px);
@@ -3709,6 +3710,7 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
                 <div class="p-3.5 rounded-2xl rounded-tr-sm bg-navy-900/90 border border-gold-400/20 text-slate-100">
                     <p class="font-heading font-bold text-gold-300 text-xs mb-1"><span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"></path></svg></span> مساعد المشروع</p>
                     <p>أهلاً! 👋 أنا مساعد المشروع السادس. كل إجابة على أسئلتك يتم توليدها عبر Gemini من خلال الاتصال الآمن. إذا تعذر الاتصال، سأوضح سبب المشكلة وأطلب منك إعادة المحاولة لاحقاً؛ لا أستخدم إجابات محلية بديلة.</p>
+                    <p class="mt-2 text-sky-200 font-semibold">تحب تشوف نسخة المشروع الأصلية بصيغة كتاب رقمي (eBook)؟</p>
                     <div class="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-slate-300 leading-relaxed">
                         تم التطوير بواسطة الطلاب الـ 5 (فريق PatchWork بمجمع مدارس نبوية موسى بمدينة الشروق): يحيى عطوه، يحيى رمضان، يوسف غمري، يوسف إبراهيم، محمد سلامة • تحت إشراف <strong class="text-gold-300">م \ وائل عمر محمد</strong> • ومديرة المدرسة <strong class="text-cyber-300">همت محمد قنديل</strong>.
                     </div>
@@ -4290,13 +4292,43 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
             }).join('\n').slice(0, 26000);
         }
 
+        const PW_EBOOK_URL = 'https://online.fliphtml5.com/qixyu/cslv/';
+
+        function buildEbookChatButton() {
+            const label = document.documentElement.getAttribute('data-lang') === 'en'
+                ? '📖 Explore the project eBook'
+                : '📖 استعراض المشروع – eBook';
+            return `<div class="mt-3"><a href="${PW_EBOOK_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200/70 bg-gradient-to-l from-sky-300 to-sky-500 px-4 py-3 font-black text-sm text-slate-950 shadow-lg hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-amber-300">${label}</a></div>`;
+        }
+
         function renderAIText(text) {
-            let safe = escapeHTML(String(text || '').trim());
+            const raw = String(text || '').trim();
+            const markerPattern = /\[\s*SHOW_EBOOK_BUTTON\s*\]/gi;
+            const hasMarker = markerPattern.test(raw);
+            markerPattern.lastIndex = 0;
+            let safe = escapeHTML(raw.replace(markerPattern, '').trim());
             safe = safe.replace(/^###?\s+(.+)$/gm, '<strong>$1</strong>')
                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
                        .replace(/^\s*[-•]\s+/gm, '• ')
                        .replace(/\n/g, '<br>');
+            // Also support a plain-text Worker response that explicitly offers the eBook.
+            const offersEbook = /(تحب|هل ترغب|هل تريد|حابب|عايز تشوف|يمكنك مشاهدة|استعراض|مشاهدة).{0,100}(كتاب رقمي|الكتاب الإلكتروني|ebook|e-book)/i.test(raw)
+                || /(would you like|want to|you can view|explore).{0,100}(ebook|digital book)/i.test(raw);
+            if (hasMarker || offersEbook) safe += buildEbookChatButton();
             return safe;
+        }
+
+        function isEbookAcceptance(text) {
+            const n = normalizeArabic(text);
+            return /^(اه|اه اكيد|ايوه|ايوا|أيوه|نعم|تمام|اكيد|موافق|موافقه|عايز|عاوز|حابب|وريني|افتحه|افتح الكتاب|عايز اشوفه|عاوز اشوفه|خليني اشوفه|yes|yeah|yep|sure|okay|ok|show me|open it)([!.،\s]|$)/i.test(n);
+        }
+
+        function assistantPreviouslyOfferedEbook() {
+            const messages = document.getElementById('ai-messages');
+            if (!messages) return false;
+            const lastAssistant = [...messages.children].filter(el => !el.classList.contains('mr-8')).pop();
+            const content = lastAssistant?.innerText || '';
+            return /(كتاب رقمي|الكتاب الإلكتروني|ebook|e-book)/i.test(content) && /(تحب|هل ترغب|هل تريد|حابب|عايز|مشاهدة|استعراض|would you like|want to)/i.test(content);
         }
 
         async function askRemoteAI(question) {
@@ -5084,6 +5116,11 @@ html[data-theme="light"] .pw-pie-track { color: rgba(15, 23, 42, 0.13); }
 
             input.value = '';
             appendChatMessage('user', escapeHTML(question), false);
+
+            if (assistantPreviouslyOfferedEbook() && isEbookAcceptance(question)) {
+                appendChatMessage('assistant', `تمام، تقدر تتصفح نسخة المشروع الرقمية من هنا:${buildEbookChatButton()}`, false);
+                return;
+            }
 
             if (sendBtn) sendBtn.disabled = true;
             if (statusEl) statusEl.textContent = 'Gemini AI • جاري الاتصال...';
