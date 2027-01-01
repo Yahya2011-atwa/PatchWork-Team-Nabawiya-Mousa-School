@@ -6453,4 +6453,583 @@ body.pw-chat-open { overflow: hidden !important; }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
+<style id="pw-tour-css">
+/* ===== PW guided tour v3 ===== */
+#pwt-btn{flex:0 0 auto;gap:7px}
+#pwt-btn svg{width:15px;height:15px;flex:0 0 auto}
+#pwt-btn.pwt-pulse{animation:pwtPulse 2.4s ease-in-out infinite}
+@keyframes pwtPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.42)}
+  50%{box-shadow:0 0 0 7px rgba(251,191,36,0)}}
+/* phone: sits in the bottom quick-nav bar, same size as its neighbours */
+#pwt-btn.pwt-mbtn{width:36px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+  background:#122044;border:1px solid rgba(245,158,11,.45);color:#fbbf24;padding:0}
+#pwt-btn.pwt-mbtn svg{width:17px;height:17px}
+
+/* ---------- welcome card ---------- */
+#pwt-welcome{position:fixed;inset:0;z-index:999980;display:none;align-items:center;justify-content:center;
+  background:rgba(2,5,14,.72);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;direction:rtl}
+#pwt-welcome.on{display:flex}
+#pwt-welcome .pwt-wc{width:min(420px,calc(100vw - 32px));background:linear-gradient(180deg,#0d1728,#0a1220);
+  border:1px solid rgba(251,191,36,.30);border-radius:22px;padding:22px 22px 18px;
+  box-shadow:0 40px 90px -40px #000,0 0 0 1px rgba(255,255,255,.03) inset;color:#e6edf6}
+#pwt-welcome .pwt-wc-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fbbf24;margin-bottom:12px}
+#pwt-welcome .pwt-wc-ico svg{width:24px;height:24px}
+#pwt-welcome h3{margin:0 0 8px;font-family:'Cairo',sans-serif;font-size:18px;font-weight:900;color:#f8fafc}
+#pwt-welcome p{margin:0;font-size:13.5px;line-height:1.95;color:#b9c6d6}
+#pwt-welcome .pwt-wc-note{margin-top:10px;font-size:11.5px;color:#7c8ba1}
+#pwt-welcome .pwt-wc-foot{display:flex;gap:8px;margin-top:16px}
+#pwt-welcome button{font-family:inherit;font-weight:800;font-size:13px;border-radius:12px;padding:11px 16px;
+  min-height:44px;cursor:pointer;border:1px solid transparent;transition:background .16s,transform .16s}
+#pwt-welcome .pwt-wc-go{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#0b1220;flex:1;
+  box-shadow:0 10px 26px -14px rgba(251,191,36,.9)}
+#pwt-welcome .pwt-wc-go:hover{transform:translateY(-1px)}
+#pwt-welcome .pwt-wc-later{background:rgba(255,255,255,.06);color:#c7d2e0;border-color:rgba(255,255,255,.10)}
+
+/* ---------- tour layers ---------- */
+#pwt-root{position:fixed;inset:0;z-index:999990;display:none;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+#pwt-root.on{display:block}
+.pwt-mask{display:none !important}
+.pwt-mask-off{position:fixed;background:rgba(2,5,14,.86);z-index:999991;pointer-events:none;
+  transition:top .3s cubic-bezier(.22,.8,.28,1),left .3s cubic-bezier(.22,.8,.28,1),width .3s cubic-bezier(.22,.8,.28,1),height .3s cubic-bezier(.22,.8,.28,1)}
+#pwt-hole{position:fixed;border-radius:18px;border:2px solid #fbbf24;background:transparent;pointer-events:none;z-index:999992;
+  box-shadow:0 0 0 6px rgba(251,191,36,.14),0 0 40px rgba(251,191,36,.34),0 0 0 9999px rgba(2,5,14,.86);
+  transition:top .3s cubic-bezier(.22,.8,.28,1),left .3s cubic-bezier(.22,.8,.28,1),width .3s cubic-bezier(.22,.8,.28,1),height .3s cubic-bezier(.22,.8,.28,1),box-shadow .3s ease;
+  animation:pwtGlow 2.6s ease-in-out infinite alternate}
+@keyframes pwtGlow{from{box-shadow:0 0 0 6px rgba(251,191,36,.12),0 0 30px rgba(251,191,36,.26),0 0 0 9999px rgba(2,5,14,.86)}
+  to{box-shadow:0 0 0 9px rgba(251,191,36,.18),0 0 52px rgba(251,191,36,.44),0 0 0 9999px rgba(2,5,14,.86)}}
+html[data-theme="light"] #pwt-hole{border-color:#d97706;
+  animation:pwtGlowLight 2.6s ease-in-out infinite alternate}
+@keyframes pwtGlowLight{from{box-shadow:0 0 0 6px rgba(217,119,6,.14),0 0 30px rgba(217,119,6,.22),0 0 0 9999px rgba(9,14,26,.55)}
+  to{box-shadow:0 0 0 9px rgba(217,119,6,.20),0 0 52px rgba(217,119,6,.34),0 0 0 9999px rgba(9,14,26,.55)}}
+
+#pwt-tip{position:fixed;z-index:999993;width:min(372px,calc(100vw - 28px));
+  background:linear-gradient(180deg,#0e1a2c,#0a1220);border:1px solid rgba(251,191,36,.34);border-radius:18px;
+  padding:15px 16px 13px;box-shadow:0 30px 70px -30px #000,0 0 0 1px rgba(255,255,255,.03) inset;color:#e6edf6;
+  transition:top .38s cubic-bezier(.22,.8,.28,1),left .38s cubic-bezier(.22,.8,.28,1)}
+#pwt-tip .pwt-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#pwt-chip{font-size:10.5px;font-weight:800;color:#0b1220;background:linear-gradient(180deg,#fbbf24,#f59e0b);
+  border-radius:999px;padding:4px 9px;line-height:1;white-space:nowrap}
+#pwt-tip h4{margin:0;font-family:'Cairo',sans-serif;font-size:15.5px;font-weight:900;color:#fbbf24;flex:1}
+#pwt-tip p{margin:0;font-size:13px;line-height:1.95;color:#c3cfdd}
+#pwt-bar{height:3px;border-radius:999px;background:rgba(255,255,255,.09);margin-top:12px;overflow:hidden}
+#pwt-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#fbbf24);
+  transition:width .3s cubic-bezier(.22,.8,.28,1)}
+#pwt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+#pwt-count{font-size:11px;color:#7c8ba1;font-weight:800}
+#pwt-btns{display:flex;align-items:center;gap:6px}
+#pwt-btns button{font-family:inherit;font-size:12.5px;font-weight:800;border-radius:11px;padding:9px 14px;
+  min-height:40px;cursor:pointer;border:1px solid transparent;transition:background .16s,transform .16s}
+#pwt-prev{background:rgba(255,255,255,.07);color:#c7d2e0}
+#pwt-prev:hover{background:rgba(255,255,255,.12)}
+#pwt-next{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#0b1220;
+  box-shadow:0 10px 24px -14px rgba(251,191,36,.95)}
+#pwt-next:hover{transform:translateY(-1px)}
+#pwt-skip{background:transparent;color:#8b9aae;padding:9px 6px}
+#pwt-skip:hover{color:#c7d2e0}
+#pwt-arrow{position:fixed;z-index:999993;width:0;height:0;border:9px solid transparent}
+#pwt-tip.pwt-below #pwt-arrow{border-bottom-color:rgba(251,191,36,.40);top:-18px}
+#pwt-tip.pwt-above #pwt-arrow{border-top-color:rgba(251,191,36,.40);bottom:-18px}
+
+@media (max-width:700px){
+  #pwt-tip{max-height:46vh;overflow:auto}
+  #pwt-tip p{font-size:12.5px;line-height:1.85}
+}
+@media (max-width:520px){
+  #pwt-btn{padding:0;width:38px;justify-content:center;background:linear-gradient(180deg,#fbbf24,#f59e0b);
+    border-color:rgba(251,191,36,.95);color:#0b1220;box-shadow:0 8px 20px -10px rgba(251,191,36,.9)}
+  #pwt-btn .pwt-btn-txt{display:none}
+  #pwt-welcome .pwt-wc{padding:18px 16px 14px;border-radius:18px}
+  #pwt-welcome h3{font-size:16px}
+  #pwt-welcome p{font-size:12.5px;line-height:1.85}
+}
+#pwt-root.pwt-notrans .pwt-mask,#pwt-root.pwt-notrans #pwt-hole{transition:none!important}
+
+/* ---------- leave confirmation ---------- */
+#pwt-confirm{position:fixed;inset:0;z-index:999995;display:none;align-items:center;justify-content:center;
+  background:rgba(2,5,14,.55);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;direction:inherit}
+#pwt-confirm.on{display:flex}
+#pwt-confirm .pwt-cf{width:min(360px,calc(100vw - 32px));background:linear-gradient(180deg,#0e1a2c,#0a1220);
+  border:1px solid rgba(251,191,36,.34);border-radius:18px;padding:18px 18px 14px;
+  box-shadow:0 40px 90px -40px #000;color:#e6edf6;animation:pwtPop .18s ease-out}
+@keyframes pwtPop{from{transform:translateY(6px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
+#pwt-confirm h4{margin:0 0 6px;font-family:'Cairo',sans-serif;font-size:16px;font-weight:900;color:#fbbf24}
+#pwt-confirm p{margin:0;font-size:12.5px;line-height:1.85;color:#b9c6d6}
+#pwt-confirm .pwt-cf-foot{display:flex;gap:8px;margin-top:14px}
+#pwt-confirm button{font-family:inherit;font-weight:800;font-size:12.5px;border-radius:11px;padding:10px 14px;
+  min-height:42px;cursor:pointer;border:1px solid transparent}
+#pwt-cf-stay{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#0b1220;flex:1}
+#pwt-cf-leave{background:rgba(255,255,255,.07);color:#c7d2e0;border-color:rgba(255,255,255,.10)}
+#pwt-tip .pwt-hint{margin-top:6px;font-size:11.5px;font-weight:800;color:#fbbf24}
+
+/* ---------- light theme: the whole overlay follows the page ---------- */
+html[data-theme="light"] #pwt-tip{background:linear-gradient(180deg,#ffffff,#f2f6fb);border-color:rgba(217,119,6,.42);
+  color:#0f172a;box-shadow:0 26px 60px -30px rgba(15,23,42,.45)}
+html[data-theme="light"] #pwt-tip h4{color:#b45309}
+html[data-theme="light"] #pwt-tip p{color:#33415a}
+html[data-theme="light"] #pwt-count{color:#64748b}
+html[data-theme="light"] #pwt-prev{background:rgba(15,23,42,.06);color:#33415a}
+html[data-theme="light"] #pwt-prev:hover{background:rgba(15,23,42,.10)}
+html[data-theme="light"] #pwt-skip{color:#64748b}
+html[data-theme="light"] #pwt-bar{background:rgba(15,23,42,.10)}
+html[data-theme="light"] #pwt-tip.pwt-below #pwt-arrow{border-bottom-color:rgba(217,119,6,.45)}
+html[data-theme="light"] #pwt-tip.pwt-above #pwt-arrow{border-top-color:rgba(217,119,6,.45)}
+html[data-theme="light"] #pwt-welcome .pwt-wc{background:linear-gradient(180deg,#ffffff,#f2f6fb);
+  border-color:rgba(217,119,6,.35);color:#0f172a;box-shadow:0 40px 90px -40px rgba(15,23,42,.5)}
+html[data-theme="light"] #pwt-welcome h3{color:#0f172a}
+html[data-theme="light"] #pwt-welcome p{color:#33415a}
+html[data-theme="light"] #pwt-welcome .pwt-wc-note{color:#64748b}
+html[data-theme="light"] #pwt-welcome .pwt-wc-later{background:rgba(15,23,42,.06);color:#33415a;border-color:rgba(15,23,42,.10)}
+html[data-theme="light"] #pwt-confirm{background:rgba(15,23,42,.35)}
+html[data-theme="light"] #pwt-confirm .pwt-cf{background:linear-gradient(180deg,#ffffff,#f2f6fb);border-color:rgba(217,119,6,.35);color:#0f172a}
+html[data-theme="light"] #pwt-confirm h4{color:#b45309}
+html[data-theme="light"] #pwt-confirm p{color:#33415a}
+html[data-theme="light"] #pwt-cf-leave{background:rgba(15,23,42,.06);color:#33415a;border-color:rgba(15,23,42,.10)}
+/* English: the guide runs left-to-right, text starts at the left */
+html[lang="en"] #pwt-root, html[dir="ltr"] #pwt-root,
+html[lang="en"] #pwt-welcome, html[dir="ltr"] #pwt-welcome,
+html[lang="en"] #pwt-confirm, html[dir="ltr"] #pwt-confirm { direction: ltr; }
+html[lang="en"] #pwt-tip h4, html[lang="en"] #pwt-tip p, html[lang="en"] #pwt-tip .pwt-hint,
+html[lang="en"] #pwt-welcome h3, html[lang="en"] #pwt-welcome p, html[lang="en"] #pwt-welcome .pwt-wc-note,
+html[lang="en"] #pwt-confirm h4, html[lang="en"] #pwt-confirm p { text-align: left; }
+</style>
+<script id="pw-tour-js">
+/* ===== PW guided tour v4 — site guide, intro step, leave confirm, AR/EN ===== */
+(function () {
+  'use strict';
+
+  var BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .9 1.6l.2 1.1h5l.2-1.1c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3z"></path></svg>';
+
+  var STEPS = [
+    { sel: '#cover h1',
+      ar: { t: 'المشروع السادس: PatchWork', b: 'الصفحة دي هي مشروع التخرج السادس: آليات التشفير والمصادقة وتأمين الاتصال عبر الإنترنت (HTTPS/TLS). الجولة دي هتمشي معاك على الصفحة كلها في دقيقة، تعرّفك كل قسم بيعمل إيه وإزاي تستخدم الأدوات التفاعلية اللي جوّاها.' },
+      en: { t: 'Project six: PatchWork', b: 'This page is the sixth project: encryption, authentication and securing the connection over HTTPS/TLS. The guide walks you through the whole page in a minute and shows what each part and each interactive tool does.' } },
+    { sel: '.pw-credit-wrap',
+      ar: { t: 'بيانات العمل والمدرسة', b: 'هنا اسم الفريق، المدرسة وإدارتها، والمشرفين على المشروع، ومكان المشروع (محافظة القاهرة). كل جهة مكتوبة باسمها زي ما العمل بيطلب.' },
+      en: { t: 'Who made it', b: 'The team name, the school and its administration, the project supervisors and the governorate — each credited by name.' } },
+    { sel: '#pw-theme-btn',
+      ar: { t: 'الوضع الليلي والنهاري', b: 'الزرار ده بيبدّل الصفحة بين الوضع الليلي والنهاري. منه تقدر تبدّل وتشوف الشكل بيتغير إزاي — كل الألوان بتتظبط مع بعض.' },
+      en: { t: 'Dark and light mode', b: 'Switches the page between dark and light. From here you can flip it and watch every colour follow.' } },
+    { sel: '#pw-lang-ctl',
+      ar: { t: 'اللغة: عربي / إنجليزي', b: 'وجنبه زرار اللغة. منه تقدر تحوّل الصفحة كلها إنجليزي، وترجع عربي بنفس الضغطة.' },
+      en: { t: 'Language: Arabic / English', b: 'The language switch sits next to it — from it you can flip the whole page to English and back.' } },
+    { sel: '#pwt-btn', noScroll: true, hint: true,
+      ar: { t: 'ده «دليل الموقع»', b: 'من الزرار ده تقدر تبدأ الجولة في أي وقت — وأنا بدأتها لك دلوقتي، فتقدر تكمل على طول من غير ما تدوس على حاجة.' },
+      en: { t: 'This is the "Site guide"', b: 'You can start the guide from this button any time — I have already started it for you, so you can just carry on.' } },
+    { sel: '#team .team-regular-grid',
+      ar: { t: 'أعضاء الفريق', b: 'خمس كروت، كل طالب له كارت فيه اسمه ودوره ونبذة عن مشروعه. ومن أي كارت تقدر تفتح مشروع الطالب وصفحاته لوحده.' },
+      en: { t: 'The team', b: 'Five cards, one per student, with the name, role and a short note on their project. From any card you can open that student project on its own.' } },
+    { sel: '#toc table, #toc .pw-table-scroll',
+      ar: { t: 'فهرس المشروع', b: 'جدول فيه كل صفحات المشروع بأرقامها وروابطها. بدل ما تنزل بالصفحة سكرول، من هنا تقدر توصل لأي صفحة على طول.' },
+      en: { t: 'Table of contents', b: 'Every page of the project with its number and link — from here you can jump straight to any page.' } },
+    { sel: '#intro .glass-card',
+      ar: { t: 'مقدمة المشروع', b: 'الخلفية والفكرة: ليه التشفير بقى ضروري في كل تعامل رقمي، وإيه اللي المشروع بيغطيه من مفاهيم ومصطلحات.' },
+      en: { t: 'Introduction', b: 'The background: why encryption now matters in every digital interaction, and what the project covers.' } },
+    { sel: '#student1',
+      ar: { t: 'مشاريع الطلاب', b: 'كل طالب عنده قسم كامل: شرح من المنهج، رسومات وجداول، وأسئلة وتقييم. وجوّه الأقسام دي فيه مختبرات حية — تجارب تفاعلية تجرّبها بإيدك. هنمرّ عليها واحدة واحدة دلوقتي.' },
+      en: { t: 'Student projects', b: 'Each student has a full section: explanation, diagrams and assessment. Inside them are live labs — interactive experiments you try yourself. We will walk through them now.' } },
+    { sel: '#student4 .book-section-banner',
+      ar: { t: 'ده الاستبيان ودي نتايجه', b: 'الطالب الرابع عمل استبيان إلكتروني على طلاب المدرسة عشان يقيس ثقتهم في علامة القفل وhttps. ده الاستبيان وأسئلته، ودي نتايجه اللي في الرسوم تحت.' },
+      en: { t: 'The survey and its results', b: 'Student four ran an online survey on school students to measure trust in the padlock and https. This is the survey and its questions, with the results in the charts below.' } },
+    { sel: '#lab-http-tls',
+      ar: { t: 'المختبرات الحية: جرّبها بنفسك', b: 'دي المختبرات الحية: الجزء التفاعلي في المشروع. كل مختبر بيشرح فكرة واحدة (HTTP ضد HTTPS، التشفير الهجين، الشهادات الرقمية، التوقيع الرقمي)، وبتجربها بنفسك: تكتب أو تختار، وتشوف النتيجة على طول من غير ما تحتاج تفهم كل خانة. جرّب واحد، والباقي هيكون مفهوم.' },
+      en: { t: 'The live labs: try them yourself', b: 'These are the live labs: the interactive part of the project. Each one explains a single idea (HTTP vs HTTPS, hybrid encryption, digital certificates, digital signature) and lets you try it yourself: you type or pick something and see the result right away, without needing to understand every field. Try one, and the rest will make sense.' } },
+    { sel: '#references',
+      ar: { t: 'المصادر والمراجع', b: 'قائمة المصادر والمراجع اللي المشروع اتبنى عليها، مرتّبة ومرقّمة عشان أي حد يقدر يرجع لها ويتأكد.' },
+      en: { t: 'Sources and references', b: 'Every source the project is built on, numbered so anyone can check it.' } },
+    { sel: '#chart-bar-view',
+      ar: { t: 'النتايج في رسوم بيانية', b: 'النتايج متحوّلة لأعمدة ومخططات دائرية، وبتوضّح فجوة الوعي: ناس كتير فاكرة إن القفل معناه إن الموقع آمن أخلاقيًا ١٠٠٪. تقدر تبدّل بين الأعمدة والدائري من الأزرار اللي فوق.' },
+      en: { t: 'Results in charts', b: 'Results as bars and pie charts, showing the awareness gap: many assume the padlock means a site is fully trustworthy. Switch views with the buttons above.' } },
+    { sel: '#conclusion',
+      ar: { t: 'الخاتمة', b: 'وفي الآخر الخاتمة اللي بتجمّع نتيجة المشروع في سطور. كده الجولة خلصت — تقدر تعيدها في أي وقت من زرار «دليل الموقع».' },
+      en: { t: 'Conclusion', b: 'The conclusion wraps up the project. That is the guide — replay it any time from the "Site guide" button.' } },
+    { sel: '#ai-floating-root',
+      ar: { t: 'مساعد المشروع', b: 'الزرار اللي تحت ده مساعد ذكي جوّه الصفحة. منه تقدر تسأله أي حاجة عن المشروع وهو يجاوبك من محتوى الصفحة نفسها، ويقدر يسمعك لو حبيت تتكلم.' },
+      en: { t: 'Project assistant', b: 'A built-in assistant. From it you can ask anything about the project and it answers from the page itself — it can listen too.' } },
+    { sel: '#pw-ebook-link',
+      ar: { t: 'الكتاب الإلكتروني', b: 'نسخة الكتاب كاملة بتتقلب زي الكتاب الورقي. من هنا تقدر تفتحها وتقرأ المشروع من أوله لآخره.' },
+      en: { t: 'The eBook', b: 'The full book, flipping like a real one — from here you can open it and read the project end to end.' } }
+  ];
+
+  var root, hole, tip, tipTitle, tipBody, countEl, chipEl, barEl, arrow, btn, btnTxt, welc, confirmBox;
+  var mTop, mBottom, mLeft, mRight;
+  var idx = 0, steps = [], open = false, tweenTimer = null, confirmOpen = false;
+
+  function isEn() {
+    return document.documentElement.getAttribute('data-lang') === 'en' || document.documentElement.getAttribute('lang') === 'en';
+  }
+  function txt(s) { return isEn() ? s.en : s.ar; }
+  function reduced() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function btnLabel() { return isEn() ? 'Site guide' : 'دليل الموقع'; }
+
+  function build() {
+    btn = document.createElement('button');
+    btn.id = 'pwt-btn';
+    btn.type = 'button';
+    btn.className = 'pw-nav-btn pw-nav-btn--ghost';
+    btn.setAttribute('aria-label', btnLabel());
+    btn.title = btnLabel();
+    btn.innerHTML = BULB + '<span class="pw-btn-label"></span>';
+    btnTxt = btn.querySelector('.pw-btn-label');
+    btnTxt.textContent = btnLabel();
+    var actions = document.querySelector('.pw-nav-actions');
+    var mobileNav = document.getElementById('pw-mobile-nav');
+    var narrow = false;
+    try { narrow = window.matchMedia('(max-width: 720px)').matches; } catch (e) {}
+    if (narrow && mobileNav) {
+      btn.className = 'pwt-mbtn';
+      btn.innerHTML = BULB;
+      mobileNav.insertBefore(btn, mobileNav.firstChild);
+    } else if (actions) {
+      btn.className = 'pw-nav-btn pw-nav-btn--ghost';
+      btn.innerHTML = BULB + '<span class="pw-btn-label"></span>';
+      actions.insertBefore(btn, actions.firstChild);
+    } else {
+      btn.className = 'pw-nav-btn pw-nav-btn--ghost';
+      btn.innerHTML = BULB + '<span class="pw-btn-label"></span>';
+      document.body.appendChild(btn);
+    }
+    btnTxt = btn.querySelector('.pw-btn-label');
+
+    welc = document.createElement('div');
+    welc.id = 'pwt-welcome';
+    welc.innerHTML =
+      '<div class="pwt-wc">' +
+        '<div class="pwt-wc-ico">' + BULB + '</div>' +
+        '<h3></h3><p></p>' +
+        '<div class="pwt-wc-note"></div>' +
+        '<div class="pwt-wc-foot">' +
+          '<button class="pwt-wc-go" type="button"></button>' +
+          '<button class="pwt-wc-later" type="button"></button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(welc);
+
+    root = document.createElement('div');
+    root.id = 'pwt-root';
+    root.innerHTML =
+      '<div class="pwt-mask" id="pwt-m-top"></div>' +
+      '<div class="pwt-mask" id="pwt-m-bottom"></div>' +
+      '<div class="pwt-mask" id="pwt-m-left"></div>' +
+      '<div class="pwt-mask" id="pwt-m-right"></div>' +
+      '<div id="pwt-hole"></div>' +
+      '<div id="pwt-tip">' +
+        '<div id="pwt-arrow"></div>' +
+        '<div class="pwt-top"><span id="pwt-chip"></span><h4></h4></div>' +
+        '<p></p>' +
+        '<div class="pwt-hint"></div>' +
+        '<div id="pwt-bar"><i></i></div>' +
+        '<div id="pwt-foot">' +
+          '<span id="pwt-count"></span>' +
+          '<span id="pwt-btns">' +
+            '<button id="pwt-skip" type="button"></button>' +
+            '<button id="pwt-prev" type="button"></button>' +
+            '<button id="pwt-next" type="button"></button>' +
+          '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div id="pwt-confirm">' +
+        '<div class="pwt-cf">' +
+          '<h4></h4><p></p>' +
+          '<div class="pwt-cf-foot">' +
+            '<button id="pwt-cf-stay" type="button"></button>' +
+            '<button id="pwt-cf-leave" type="button"></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+
+    hole = root.querySelector('#pwt-hole');
+    mTop = root.querySelector('#pwt-m-top');
+    mBottom = root.querySelector('#pwt-m-bottom');
+    mLeft = root.querySelector('#pwt-m-left');
+    mRight = root.querySelector('#pwt-m-right');
+    tip = root.querySelector('#pwt-tip');
+    tipTitle = tip.querySelector('h4');
+    tipBody = tip.querySelector('p');
+    countEl = tip.querySelector('#pwt-count');
+    chipEl = tip.querySelector('#pwt-chip');
+    barEl = tip.querySelector('#pwt-bar > i');
+    arrow = tip.querySelector('#pwt-arrow');
+    confirmBox = root.querySelector('#pwt-confirm');
+
+    tip.querySelector('#pwt-next').addEventListener('click', function () { go(1); });
+    tip.querySelector('#pwt-prev').addEventListener('click', function () { go(-1); });
+    tip.querySelector('#pwt-skip').addEventListener('click', askLeave);
+    btn.addEventListener('click', function () {
+      hideWelcome();
+      if (open) { go(1); return; }
+      start(0);
+    });
+    welc.querySelector('.pwt-wc-go').addEventListener('click', function () { hideWelcome(); start(0); });
+    welc.querySelector('.pwt-wc-later').addEventListener('click', function () {
+      hideWelcome();
+      try { sessionStorage.setItem('pwt-welc-off', '1'); } catch (e) {}
+    });
+    root.addEventListener('click', function (e) {
+      if (e.target === root || e.target.classList.contains('pwt-mask')) askLeave();
+    });
+    confirmBox.addEventListener('click', function (e) {
+      if (e.target === confirmBox) closeConfirm();
+    });
+    confirmBox.querySelector('#pwt-cf-stay').addEventListener('click', closeConfirm);
+    confirmBox.querySelector('#pwt-cf-leave').addEventListener('click', function () { closeConfirm(); stop(); });
+    document.addEventListener('keydown', function (e) {
+      if (!open) return;
+      if (e.key === 'Escape') { if (confirmOpen) closeConfirm(); else askLeave(); return; }
+      if (confirmOpen) return;
+      if (e.key === 'ArrowLeft') go(isEn() ? 1 : -1);
+      else if (e.key === 'ArrowRight') go(isEn() ? -1 : 1);
+    });
+    window.addEventListener('resize', function () { if (open) place(); });
+
+    refreshStatic();
+    try {
+      new MutationObserver(refreshStatic).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-lang'] });
+    } catch (e) {}
+  }
+
+  function refreshStatic() {
+    if (btnTxt) btnTxt.textContent = btnLabel();
+    if (btn) { btn.title = btnLabel(); btn.setAttribute('aria-label', btnLabel()); }
+    if (welc) {
+      welc.querySelector('h3').textContent = isEn() ? 'Would you like a look around the site?' : 'تحب تتعرف على الموقع؟';
+      welc.querySelector('p').textContent = isEn()
+        ? 'A one-minute guided look that goes down the page in order: the project first, then the team, the index, the student projects, the live labs, the survey and its results, and the page tools at the end.'
+        : 'جولة دقيقة واحدة بتمشي على الموقع من فوق لتحت من غير ما تتوه: نبدأ بتعريف المشروع، وبعدها الفريق والفهرس ومشاريع الطلاب والمختبرات الحية والاستبيان ونتايجه، ونخلّص بأدوات الصفحة.';
+      welc.querySelector('.pwt-wc-note').textContent = isEn()
+        ? 'You can replay it any time from the "Site guide" button in the page bar.'
+        : 'تقدر تعيدها في أي وقت من زرار «دليل الموقع» اللي في شريط الصفحة.';
+      welc.querySelector('.pwt-wc-go').textContent = isEn() ? 'Yes, show me' : 'أيوه عرّفني';
+      welc.querySelector('.pwt-wc-later').textContent = isEn() ? 'Not now' : 'مش دلوقتي';
+    }
+    if (confirmBox) {
+      confirmBox.querySelector('h4').textContent = isEn() ? 'Leave the guide?' : 'تخرج من الجولة؟';
+      confirmBox.querySelector('p').textContent = isEn()
+        ? 'There are still a few steps left. Do you want to keep going?'
+        : 'لسه فاضل خطوات قليلة. تحب تكمّل؟';
+      confirmBox.querySelector('#pwt-cf-stay').textContent = isEn() ? 'Keep going' : 'كمّل';
+      confirmBox.querySelector('#pwt-cf-leave').textContent = isEn() ? 'Leave' : 'اخرج';
+    }
+    if (open && steps.length) renderStep();
+  }
+
+  function collect() {
+    steps = [];
+    for (var i = 0; i < STEPS.length; i++) {
+      var el = document.querySelector(STEPS[i].sel);
+      if (el) steps.push({ el: el, s: STEPS[i] });
+    }
+  }
+
+  function start(at) {
+    collect();
+    if (!steps.length) return;
+    idx = Math.min(Math.max(0, at || 0), steps.length - 1);
+    open = true;
+    closeConfirm();
+    root.classList.add('on');
+    btn.classList.remove('pwt-pulse');
+    try { localStorage.setItem('pwt-seen', '1'); } catch (e) {}
+    show();
+  }
+
+  function stop() {
+    open = false;
+    confirmOpen = false;
+    root.classList.remove('on');
+    confirmBox.classList.remove('on');
+    clearTimeout(tweenTimer);
+  }
+
+  function askLeave() {
+    if (!open) return;
+    confirmOpen = true;
+    confirmBox.classList.add('on');
+  }
+  function closeConfirm() {
+    confirmOpen = false;
+    confirmBox.classList.remove('on');
+  }
+
+  function go(d) {
+    if (confirmOpen) return;
+    var n = idx + d;
+    if (n < 0) return;
+    if (n >= steps.length) { stop(); return; }
+    idx = n;
+    show();
+  }
+
+  function targetTop(el) {
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight;
+    if (r.height > vh - 160) return Math.max(0, window.pageYOffset + r.top - 76);
+    return Math.max(0, window.pageYOffset + r.top - Math.max(96, (vh - r.height) / 2));
+  }
+
+  function glideTo(target) {
+    var startY = window.pageYOffset;
+    var dist = target - startY;
+    clearTimeout(tweenTimer);
+    if (Math.abs(dist) < 4 || reduced()) { window.scrollTo(0, target); place(); return; }
+    var de = document.documentElement;
+    var prevBehavior = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    root.classList.add('pwt-notrans');
+    var n = Math.max(12, Math.min(30, Math.round(Math.abs(dist) / 55))), i = 0;
+    function tick() {
+      i++;
+      var p = Math.min(1, i / n);
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo(0, Math.round(startY + dist * e));
+      place();
+      if (p < 1) { tweenTimer = setTimeout(tick, 16); }
+      else {
+        de.style.scrollBehavior = prevBehavior;
+        root.classList.remove('pwt-notrans');
+        place();
+      }
+    }
+    tick();
+  }
+
+  function renderStep() {
+    var st = steps[idx];
+    var t = txt(st.s);
+    tipTitle.textContent = t.t;
+    tipBody.textContent = t.b;
+    countEl.textContent = (idx + 1) + ' / ' + steps.length;
+    chipEl.textContent = (isEn() ? 'Step ' : 'خطوة ') + (idx + 1);
+    barEl.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
+    var hint = tip.querySelector('.pwt-hint');
+    var narrow = false;
+    try { narrow = window.matchMedia('(max-width: 720px)').matches; } catch (e) {}
+    if (st.s.hint) {
+      if (narrow) {
+        tipBody.textContent = isEn()
+          ? 'The bulb in the bottom bar is the "Site guide" — you can start the tour from it any time. It is already running now, so just carry on.'
+          : 'زرار اللمبة اللي في شريط التنقل اللي تحت ده هو «دليل الموقع» — تقدر تبدأ منه الجولة في أي وقت. وهي شغالة دلوقتي، فتقدر تكمل على طول.';
+        hint.textContent = isEn() ? 'You can start it from here any time.' : 'تقدر تبدأ الجولة من هنا في أي وقت.';
+      } else {
+        hint.textContent = isEn() ? 'You can start it from here any time.' : 'تقدر تبدأ الجولة من هنا في أي وقت.';
+      }
+    } else { hint.textContent = ''; }
+    tip.querySelector('#pwt-next').textContent = idx === steps.length - 1 ? (isEn() ? 'Finish' : 'خلصنا') : (isEn() ? 'Next' : 'التالي');
+    tip.querySelector('#pwt-prev').textContent = isEn() ? 'Back' : 'السابق';
+    tip.querySelector('#pwt-skip').textContent = isEn() ? 'Skip' : 'تخطي';
+    tip.querySelector('#pwt-prev').style.display = idx === 0 ? 'none' : '';
+  }
+
+  function show() {
+    renderStep();
+    place();
+    if (steps[idx].s.noScroll) { place(); return; }
+    glideTo(targetTop(steps[idx].el));
+  }
+
+  function place() {
+    if (!open) return;
+    var el = steps[idx].el;
+    var r = el.getBoundingClientRect();
+    var pad = 8;
+    var vh = window.innerHeight, vw = window.innerWidth;
+    var top = Math.max(6, r.top - pad);
+    var left = Math.max(6, r.left - pad);
+    var width = Math.min(r.width + pad * 2, vw - 12);
+    var height = Math.min(r.height + pad * 2, vh - 24);
+    if (r.height + pad * 2 > vh - 24) { top = 12; }
+
+    hole.style.top = top + 'px';
+    hole.style.left = left + 'px';
+    hole.style.width = width + 'px';
+    hole.style.height = height + 'px';
+
+    mTop.style.top = '0px'; mTop.style.left = '0px'; mTop.style.width = vw + 'px';
+    mTop.style.height = Math.max(0, top) + 'px';
+    mBottom.style.top = (top + height) + 'px'; mBottom.style.left = '0px'; mBottom.style.width = vw + 'px';
+    mBottom.style.height = Math.max(0, vh - (top + height)) + 'px';
+    mLeft.style.top = top + 'px'; mLeft.style.left = '0px';
+    mLeft.style.width = Math.max(0, left) + 'px'; mLeft.style.height = height + 'px';
+    mRight.style.top = top + 'px'; mRight.style.left = (left + width) + 'px';
+    mRight.style.width = Math.max(0, vw - (left + width)) + 'px'; mRight.style.height = height + 'px';
+
+    if (vw <= 700) {
+      tip.style.left = '12px'; tip.style.right = '12px'; tip.style.width = 'auto';
+      var holeMid = top + height / 2;
+      if (holeMid > vh * 0.55) { tip.style.top = '74px'; tip.style.bottom = 'auto'; }
+      else { tip.style.top = 'auto'; tip.style.bottom = '14px'; }
+      tip.classList.remove('pwt-below'); tip.classList.add('pwt-above');
+      arrow.style.display = 'none';
+      return;
+    }
+    arrow.style.display = '';
+    tip.style.bottom = '';
+    var tipW = Math.min(372, vw - 24);
+    var tipH = tip.offsetHeight || 210;
+    var spaceBelow = vh - (top + height);
+    var below = spaceBelow > tipH + 20 || (top + height + 20 + tipH) < vh;
+    if (!below && top < tipH + 20) { below = true; }
+    tip.classList.toggle('pwt-below', below);
+    tip.classList.toggle('pwt-above', !below);
+    var ty = below ? Math.min(top + height + 14, vh - tipH - 12) : Math.max(12, top - 14 - tipH);
+    var tx = Math.min(Math.max(12, left + width / 2 - tipW / 2), vw - tipW - 12);
+    tip.style.top = ty + 'px';
+    tip.style.left = tx + 'px';
+    arrow.style.left = Math.min(Math.max(18, (left + width / 2) - tx - 9), tipW - 26) + 'px';
+  }
+
+  function showWelcome() { if (open) return; welc.classList.add('on'); }
+  function hideWelcome() { welc.classList.remove('on'); }
+
+  function boot() {
+    build();
+    var seen = false, dismissed = false;
+    try { seen = !!localStorage.getItem('pwt-seen'); dismissed = sessionStorage.getItem('pwt-welc-off') === '1'; } catch (e) {}
+    if (!seen) btn.classList.add('pwt-pulse');
+    if (!dismissed) setTimeout(showWelcome, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<style id="pw-perf-css">
+/* perf: identical look, less work. offscreen sections are not laid out or painted until they are needed */
+.project-section:not(#cover) { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+html.pw-cv-off .project-section { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+@media (prefers-reduced-motion: reduce) { .project-section:not(#cover) { content-visibility: visible; } }
+</style>
+
+<script id="pw-perf-js">
+(function () {
+    if (window.__pwPerf) return;
+    window.__pwPerf = 1;
+    var rafNative = window.requestAnimationFrame.bind(window);
+    var canvas = document.getElementById('cyber-canvas');
+    var onScreen = true;
+    if (canvas && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; }, { threshold: 0 }).observe(canvas);
+    }
+    window.requestAnimationFrame = function (cb) {
+        if (!onScreen) return setTimeout(function () { cb(performance.now()); }, 250);
+        return rafNative(cb);
+    };
+    function cvOff() { document.documentElement.classList.add('pw-cv-off'); }
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('[class*="pwt-"], [id^="pwt-"], #pw-tour-btn, a[href^="#"]')) cvOff();
+    }, true);
+    if (location.hash) cvOff();
+    var imgs = document.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+        var im = imgs[i];
+        if (i > 1 && !im.hasAttribute('loading')) im.setAttribute('loading', 'lazy');
+        if (!im.hasAttribute('decoding')) im.setAttribute('decoding', 'async');
+    }
+})();
+</script>
+
 </body></html>
